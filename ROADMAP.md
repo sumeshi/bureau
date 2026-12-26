@@ -2,7 +2,7 @@
 
 Bureau is the workstation assigned to Investigator A in a fictional state bureau. The operator reads case files, narrows down events and records findings inside a VM. The desktop should feel spare and purposeful. Before adding a tool, name one task the current set cannot handle well.
 
-## First prototype
+## First prototype (Plasma on develop)
 
 - [x] Prepare an Arch Linux x86_64 live profile for BIOS and UEFI.
 - [x] Set up Plasma 6 and KWin with a single bottom panel and a small, centered logo.
@@ -36,7 +36,11 @@ The first test build used archiso 92-1 and the 2026-12-20 Arch Linux Archive sna
 
 ## Desktop
 
-The live profile uses Hack Nerd Font Mono in Yakuake. The launcher, Dolphin, Trivium, VSCodium, Yakuake and Neovim use [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) from `@carbon/icons` 11.94.0. Check legibility at 24 px and test the terminal shortcuts in the next VM trial.
+The `i3` branch uses LightDM, i3, Polybar, Rofi, Alacritty, Thunar and Dunst. The top panel uses Hack Nerd Font glyphs. The application launcher uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) from `@carbon/icons` 11.94.0. VSCodium keeps the Explorer, menu and toolbar visible.
+
+- [x] Test automatic sign-in, workspace switching, the launcher and F12 on an offline i3 test guest.
+- [ ] Compare startup, idle RAM and resizing on the same hardware-accelerated VM for both ISO variants.
+- [ ] Check guest key capture, clipboard behavior and display scaling on additional hypervisors.
 
 ## Next candidates
 

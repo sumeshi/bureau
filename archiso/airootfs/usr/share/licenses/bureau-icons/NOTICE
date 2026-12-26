@@ -11,8 +11,8 @@ Their geometry is unchanged. No affiliation or endorsement is implied.
 
 Source SVGs from package/svg/32 and the corresponding theme names
 switcher          bureau-menu
-folder            org.kde.dolphin
+folder            org.xfce.thunar
 document--view    trivium
 code              codium
-terminal          yakuake, utilities-terminal
+terminal          Alacritty, utilities-terminal
 edit              nvim

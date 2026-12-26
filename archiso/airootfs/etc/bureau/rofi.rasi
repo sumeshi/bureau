@@ -1,0 +1,12 @@
+configuration {
+    modi: "drun,window,run";
+    show-icons: true;
+    icon-theme: "Bureau";
+    terminal: "alacritty";
+    drun-categories: "TerminalEmulator,FileManager,TextEditor,Development,Utility";
+    drun-display-format: "{name}";
+    display-drun: "Applications";
+    display-window: "Windows";
+    display-run: "Run";
+}
+@theme "/etc/bureau/launcher.rasi"

@@ -1,0 +1,53 @@
+* {
+    font: "Noto Sans 11";
+    background-color: transparent;
+    text-color: #d9dfe7;
+}
+window {
+    width: 46%;
+    location: center;
+    background-color: #111926;
+    border: 1px;
+    border-color: #394761;
+}
+mainbox {
+    padding: 14px;
+    spacing: 12px;
+    children: [ inputbar, listview, message ];
+}
+inputbar {
+    background-color: #0c111b;
+    padding: 12px;
+    spacing: 14px;
+    children: [ prompt, entry ];
+}
+prompt {
+    font: "Hack Nerd Font Mono Bold 11";
+    text-color: #f4b765;
+}
+entry {
+    placeholder: "Type to filter";
+    placeholder-color: #94a3b8;
+}
+listview {
+    lines: 7;
+    fixed-height: false;
+    spacing: 2px;
+    scrollbar: false;
+}
+element {
+    spacing: 14px;
+    padding: 9px 12px;
+    border: 0px 0px 0px 2px;
+    border-color: transparent;
+}
+element selected {
+    background-color: #202c40;
+    border-color: #f4b765;
+}
+element-icon {
+    size: 22px;
+}
+element-text {
+    vertical-align: 0.5;
+}

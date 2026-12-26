@@ -2,7 +2,7 @@ name: Build live ISO
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, i3]
   workflow_dispatch:
 
 permissions:

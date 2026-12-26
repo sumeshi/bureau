@@ -82,7 +82,7 @@ def stage(tools):
         profile = Path(work) / "profile"
         shutil.copytree(ROOT / "archiso", profile, symlinks=True)
         root = profile / "airootfs"
-        wallpaper = root / "usr/share/wallpapers/SIPDEP/contents/images/3840x2160.png"
+        wallpaper = root / "usr/share/backgrounds/bureau.png"
         wallpaper.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "branding/wallpaper.png", wallpaper)
         for name, tool in tools.items():

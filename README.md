@@ -1,31 +1,55 @@
-# SIPDEP Bureau
+# SIPDEP Bureau (i3)
 
 SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual machine. The operator works with data that has already been collected. Acquisition and preservation are outside the scope of the project.
 
 ![SIPDEP Bureau desktop](docs/desktop.png)
 
-[Drop-down terminal](docs/terminal.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
+[Launcher](docs/launcher.png) | [Drop-down terminal](docs/terminal.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-The desktop and terminal screenshots show the live image in an offline UEFI QEMU guest. The VSCodium screenshot shows the bundled editor in a separate offline display test with sample events.
+This branch runs i3 on X11 with a single top panel. The screenshots show a QEMU guest using the profile's packages and settings on a test disk. The [Plasma build](https://github.com/sumeshi/bureau/tree/develop) remains on `develop`.
 
 ## Download a development image
 
-Each push to `develop` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Adevelop). Sign in to GitHub with read access to this repository, open a successful **Build live ISO** run and scroll to **Artifacts**. The downloads expire after seven days.
+Each push to `i3` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Ai3). Sign in to GitHub with read access to this repository, open a successful **Build live ISO** run and scroll to **Artifacts**. The downloads expire after seven days.
 
-- Download the `.iso` file directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
+- Download the `sipdep-bureau-i3-*.iso` file directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
 - Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, the installed Arch package versions and the tool lock file.
 
 To check the image, extract the metadata beside it and run the following command in that directory.
 
 ```sh
-sha256sum -c sipdep-bureau-*.iso.sha256
+sha256sum -c sipdep-bureau-i3-*.iso.sha256
 ```
 
 ## Using the live session
 
 The desktop signs in as `operator` and displays times in UTC. **Save results on a separate work disk.** Changes in the live home directory disappear on reboot. The default writable overlay is 256 MiB. For a larger temporary workspace, add `cow_spacesize=1G` to the boot options on a VM with sufficient RAM.
 
-Press **F12** to show or hide Yakuake. Fish starts tmux in the drop-down terminal. Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
+### Window controls
+
+Click **BUREAU** to launch an app or use the icons next to the workspace numbers for Thunar, Alacritty, Trivium and VSCodium. Click the title in the middle of the panel to switch windows. The power button opens a menu with Cancel selected.
+
+**Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts it.
+
+| Shortcut | Action |
+| --- | --- |
+| Super-D, Super-Tab | Search applications or open windows with Rofi. |
+| Super-Enter, F12 | Start a tiled terminal or toggle the drop-down terminal. |
+| Super-E, Super-C | Open Thunar or VSCodium. |
+| Super-H/J/K/L | Focus left, down, up or right. Add Shift to move the window. |
+| Super-1 through Super-9 | Switch workspaces. Add Shift to send the current window there. |
+| Super-B, Super-V | Split horizontally or vertically for the next window. |
+| Super-W, Super-T | Use tabs or return to a split layout. |
+| Super-Shift-Space, Super-Space | Toggle floating or switch focus between floating and tiled windows. |
+| Super-R, then H/J/K/L | Resize. Press Enter or Esc to finish. |
+| Super-F, Super-Shift-Q | Toggle fullscreen or close the window. |
+| Super-Shift-E | Open the power menu. |
+
+To change the bindings during a session, edit `~/.config/i3/config` and press Super-Shift-C. Hold Super and drag with the left or right mouse button to move or resize a floating window.
+
+### Terminal and search
+
+Alacritty starts tmux with Fish. **F12** brings the same terminal to the current workspace. Hiding it leaves the session running. Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
 
 | In Fish | Action |
 | --- | --- |
@@ -55,11 +79,10 @@ Open the same file in Trivium to review and annotate the events. This workflow r
 
 ## Reviewing logs in VSCodium
 
-Open a file with `codium events.json`. The **SIPDEP Bureau** theme uses the desktop background, amber highlights and Hack Nerd Font Mono. Tabs, line numbers, encoding and line endings stay visible. The menu and activity bar are hidden by default.
+Open a file with `codium events.json`. The **SIPDEP Bureau** theme uses the desktop background, amber highlights and Hack Nerd Font Mono. Tabs, line numbers, encoding and line endings stay visible. The menu, Activity Bar, Explorer and editor controls are available. AI features and the layout controls in the title bar are disabled. Open a directory with `codium path/to/folder` to browse its files.
 
 | Shortcut | Action |
 | --- | --- |
-| Alt | Show the menu bar. |
 | Ctrl-Shift-E, Ctrl-Shift-F | Open Explorer or Search. |
 | Ctrl-B | Toggle the side bar. |
 | Ctrl-K, then Ctrl-T | Switch color themes. |
@@ -105,19 +128,19 @@ sudo mkarchiso -v -r -w "$work/archiso" \
 Install `qemu-desktop` on an Arch host for the graphical test. This BIOS example starts the most recent image without a network interface or a host disk attached.
 
 ```sh
-iso=$(find out -name 'sipdep-bureau-*-x86_64.iso' | sort | tail -n 1)
+iso=$(find out -name 'sipdep-bureau-i3-*-x86_64.iso' | sort | tail -n 1)
 make check-iso ISO="$iso"
 qemu-system-x86_64 -cpu max -m 4G -smp 2 -vga virtio -nic none -boot d -cdrom "$iso"
 ```
 
-For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. Both boot entries set the default systemd service startup timeout to five minutes. This gives the namespace resource manager time to initialize under CPU emulation. Enable hardware virtualization when available. With software emulation, Plasma can show a black screen for several minutes while it starts.
+For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. Both boot entries set the default systemd service startup timeout to five minutes. This gives the namespace resource manager time to initialize under CPU emulation. Enable hardware virtualization when available. Software rendering can delay the first launch of graphical applications.
 
 ## Maintaining the profile
 
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
-- [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses six [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Breeze.
+- [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses six [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
 - The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 
 The repository code is available under the [MIT License](LICENSE). The logo and bundled software have their own terms. See the [release checklist](ROADMAP.md#before-distribution) before redistributing an image.

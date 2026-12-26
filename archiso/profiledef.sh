@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sourced by mkarchiso from the staged profile directory.
-iso_name="sipdep-bureau"
+iso_name="sipdep-bureau-i3"
 iso_label="SIPDEP_BUREAU"
 iso_publisher="SIPDEP"
 iso_application="SIPDEP Bureau"

@@ -39,16 +39,18 @@ check_file() {
 }
 
 check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
-check_file usr/share/wallpapers/SIPDEP/contents/images/3840x2160.png branding/wallpaper.png
+check_file usr/share/backgrounds/bureau.png branding/wallpaper.png
 for file in package.json bureau-color-theme.json; do
     check_file "opt/bureau/vscodium/resources/app/extensions/theme-bureau/$file" "branding/theme-bureau/$file"
 done
 for path in \
     etc/tmpfiles.d/bureau.conf usr/local/share/bureau/vscodium/settings.json \
-    etc/locale.conf etc/sddm.conf.d/10-bureau.conf etc/xdg/yakuakerc \
+    etc/locale.conf etc/sysusers.d/bureau.conf etc/lightdm/lightdm.conf.d/10-bureau.conf \
+    etc/bureau/{i3.conf,polybar.ini,rofi.rasi,launcher.rasi,dunstrc} \
+    etc/alacritty/alacritty.toml etc/gtk-3.0/settings.ini usr/local/share/bureau/{dropdown,power,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
-    usr/share/konsole/Bureau.profile usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
-    usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.kde.dolphin,trivium,codium,yakuake,nvim}.svg; do
+    usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
+    usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.xfce.thunar,trivium,codium,Alacritty,nvim}.svg; do
     check_file "$path" "archiso/airootfs/$path"
 done
 unsquashfs -cat "$work/airootfs.sfs" usr/share/licenses/superfile/LICENSE >"$work/superfile"

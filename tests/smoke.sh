@@ -5,6 +5,9 @@ cd "$1"
 declare -A file_permissions=()
 source ./profiledef.sh
 bin="$PWD/airootfs/usr/local/bin"
+for script in airootfs/usr/local/share/bureau/*.sh; do
+    bash -n "$script"
+done
 
 for command in evtx2es evtx2json mft2es mft2json prefetch2es prefetch2json reg2es reg2json ntfsfind ntfsdump qlt; do
     "$bin/$command" --help >/dev/null

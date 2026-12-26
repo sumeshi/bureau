@@ -6,22 +6,24 @@ mkinitcpio
 mkinitcpio-archiso
 syslinux
 
-# Plasma Wayland, with an X11 login screen and XWayland support
-plasma-desktop
-plasma-workspace
-kwin
-systemsettings
-sddm
+# X11, i3 and the top panel
+lightdm
+lightdm-gtk-greeter
 xorg-server
+xf86-input-libinput
 xorg-xauth
-xorg-xwayland
+xorg-xrandr
 mesa
-breeze
-breeze-icons
-dolphin
-udisks2
-yakuake
-xdg-desktop-portal-kde
+i3-wm
+polybar
+rofi
+dunst
+feh
+alacritty
+thunar
+adwaita-icon-theme
+librsvg
+xclip
 noto-fonts
 ttf-dejavu
 ttf-hack-nerd

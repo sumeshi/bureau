@@ -64,24 +64,45 @@ class Assets(unittest.TestCase):
 class Desktop(unittest.TestCase):
     def test_live_user_and_session(self):
         config = configparser.ConfigParser()
-        config.read(ROOT / "etc/sddm.conf.d/10-bureau.conf")
-        user = config["Autologin"]["User"]
+        config.read(ROOT / "etc/lightdm/lightdm.conf.d/10-bureau.conf")
+        user = config["Seat:*"]["autologin-user"]
+        self.assertEqual(config["Seat:*"]["autologin-session"], "i3")
+        self.assertIn(f"m {user} autologin", (ROOT / "etc/sysusers.d/bureau.conf").read_text())
         self.assertEqual(user, "operator")
         self.assertIn(f"/home/{user} /usr/bin/fish", (ROOT / "etc/sysusers.d/bureau.conf").read_text())
         self.assertIn(f"/home/{user} 0750 {user} {user}", (ROOT / "etc/tmpfiles.d/bureau.conf").read_text())
-        self.assertEqual((ROOT / "etc/systemd/system/display-manager.service").readlink().name, "sddm.service")
-        self.assertIn("Exec=yakuake", (ROOT / "etc/xdg/autostart/org.kde.yakuake.desktop").read_text())
+        self.assertEqual((ROOT / "etc/systemd/system/display-manager.service").readlink().name, "lightdm.service")
+        self.assertIn(
+            f"C /home/{user}/.config/i3/config 0600 {user} {user} - /etc/bureau/i3.conf",
+            (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines(),
+        )
         packages = set((PROFILE / "packages.x86_64").read_text().splitlines())
         required = {
-            "kwin", "yakuake", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
+            "lightdm", "lightdm-gtk-greeter", "xorg-server", "i3-wm", "polybar", "alacritty",
+            "thunar", "feh", "rofi", "dunst", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
             "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd",
         }
         self.assertFalse(required - packages)
+        self.assertFalse({"plasma-desktop", "plasma-workspace", "kwin", "yakuake"} & packages)
+
+    def test_panel_and_keys(self):
+        panel = configparser.ConfigParser(interpolation=None)
+        panel.read(ROOT / "etc/bureau/polybar.ini")
+        bar = panel["bar/bureau"]
+        self.assertFalse(bar.getboolean("bottom"))
+        for part in ("modules-left", "modules-center", "modules-right"):
+            for name in bar[part].split():
+                self.assertIn("module/" + name, panel)
+        config = (ROOT / "etc/bureau/i3.conf").read_text()
+        self.assertIn("polybar --config=/etc/bureau/polybar.ini bureau", config)
+        self.assertIn("bindsym F12 exec --no-startup-id bash $tools/dropdown.sh", config)
+        self.assertIn("bindsym $mod+Shift+space floating toggle", config)
+        self.assertIn("bindsym $mod+d exec --no-startup-id $rofi -show drun", config)
 
     def test_terminal_profile(self):
-        profile = configparser.ConfigParser()
-        profile.read(ROOT / "usr/share/konsole/Bureau.profile")
-        self.assertEqual(profile["Appearance"]["Font"].split(",")[0], "Hack Nerd Font Mono")
+        profile = tomllib.loads((ROOT / "etc/alacritty/alacritty.toml").read_text())
+        self.assertEqual(profile["font"]["normal"]["family"], "Hack Nerd Font Mono")
+        self.assertEqual(profile["terminal"]["shell"]["program"], "/usr/bin/tmux")
         picker = "/usr/local/share/bureau/pick.fish"
         self.assertTrue((ROOT / picker.lstrip("/")).is_file())
         tmux = (ROOT / "etc/tmux.conf").read_text()
@@ -95,9 +116,10 @@ class Desktop(unittest.TestCase):
             f"C /home/operator/.config/VSCodium/User/settings.json 0600 operator operator - /{source}",
             (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines(),
         )
-        self.assertEqual(settings["window.menuBarVisibility"], "toggle")
-        self.assertEqual(settings["workbench.activityBar.location"], "hidden")
-        self.assertFalse(settings["editor.minimap.enabled"])
+        self.assertEqual(settings["window.menuBarVisibility"], "visible")
+        self.assertEqual(settings["workbench.activityBar.location"], "default")
+        self.assertTrue(settings.get("window.commandCenter", True))
+        self.assertFalse(settings["workbench.layoutControl.enabled"])
         self.assertTrue(settings["chat.disableAIFeatures"])
         self.assertIn("Hack Nerd Font Mono", settings["editor.fontFamily"])
 
@@ -116,17 +138,13 @@ class Desktop(unittest.TestCase):
     def test_wallpaper_and_theme(self):
         shared = ROOT / "usr/share"
         config = configparser.ConfigParser()
-        config.read(ROOT / "etc/xdg/kdeglobals")
-        theme = shared / "plasma/look-and-feel" / config["KDE"]["LookAndFeelPackage"]
-        self.assertEqual(loads((theme / "metadata.json").read_text())["KPlugin"]["Id"], theme.name)
-        config.read(theme / "contents/defaults")
-        self.assertTrue((shared / "wallpapers" / config["Wallpaper"]["Image"] / "metadata.json").is_file())
-        icons = shared / "icons" / config["Icons"]["Theme"] / "scalable/apps"
-        for name in ["bureau-menu", "org.kde.dolphin", "trivium", "codium", "yakuake", "nvim"]:
+        config.read(ROOT / "etc/gtk-3.0/settings.ini")
+        icons = shared / "icons" / config["Settings"]["gtk-icon-theme-name"] / "scalable/apps"
+        for name in ["bureau-menu", "org.xfce.thunar", "trivium", "codium", "Alacritty", "nvim"]:
             svg = ET.parse(icons / f"{name}.svg").getroot()
             self.assertEqual(svg.get("viewBox"), "0 0 32 32")
             self.assertEqual(svg.get("fill"), "#d9dfe7")
-        self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "yakuake.svg"))
+        self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "Alacritty.svg"))
         notices = shared / "licenses/bureau-icons"
         self.assertIn("@carbon/icons", (notices / "NOTICE").read_text())
         self.assertIn("Apache License", (notices / "LICENSE").read_text())

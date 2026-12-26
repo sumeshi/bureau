@@ -1,8 +1,0 @@
-{
-    "KPackageStructure": "Plasma/LookAndFeel",
-    "KPlugin": {
-        "Id": "io.github.sumeshi.bureau.desktop",
-        "Name": "SIPDEP Bureau",
-        "License": "MIT"
-    }
-}

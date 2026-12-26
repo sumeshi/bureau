@@ -1,0 +1,33 @@
+[window]
+padding = { x = 12, y = 10 }
+dynamic_padding = true
+
+[font]
+normal = { family = "Hack Nerd Font Mono", style = "Regular" }
+size = 11.5
+
+[terminal.shell]
+program = "/usr/bin/tmux"
+args = ["new-session"]
+
+[colors.primary]
+background = "#151D2A"
+foreground = "#E3E8EF"
+
+[colors.cursor]
+text = "#0C111B"
+cursor = "#F4B765"
+
+[colors.selection]
+text = "CellForeground"
+background = "#334967"
+
+[colors.normal]
+black = "#0C111B"
+red = "#F28D8D"
+green = "#87CEAC"
+yellow = "#F4B765"
+blue = "#93B9E3"
+magenta = "#B8A4DB"
+cyan = "#8ACED6"
+white = "#D9DFE7"
