@@ -71,7 +71,21 @@ class Desktop(unittest.TestCase):
         self.assertEqual((ROOT / "etc/systemd/system/display-manager.service").readlink().name, "sddm.service")
         self.assertIn("Exec=yakuake", (ROOT / "etc/xdg/autostart/org.kde.yakuake.desktop").read_text())
         packages = set((PROFILE / "packages.x86_64").read_text().splitlines())
-        self.assertTrue({"kwin", "yakuake", "fish", "tmux", "neovim", "fd", "eza", "ripgrep"} <= packages)
+        required = {
+            "kwin", "yakuake", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
+            "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd",
+        }
+        self.assertFalse(required - packages)
+
+    def test_terminal_profile(self):
+        profile = configparser.ConfigParser()
+        profile.read(ROOT / "usr/share/konsole/Bureau.profile")
+        self.assertEqual(profile["Appearance"]["Font"].split(",")[0], "Hack Nerd Font Mono")
+        picker = "/usr/local/share/bureau/pick.fish"
+        self.assertTrue((ROOT / picker.lstrip("/")).is_file())
+        tmux = (ROOT / "etc/tmux.conf").read_text()
+        for mode in ("session", "window", "pane"):
+            self.assertIn(f"fish {picker} {mode}", tmux)
 
     def test_english_session_in_utc(self):
         self.assertEqual((ROOT / "etc/locale.conf").read_text().strip(), "LANG=C.UTF-8")
@@ -88,7 +102,13 @@ class Desktop(unittest.TestCase):
         self.assertTrue((shared / "wallpapers" / config["Wallpaper"]["Image"] / "metadata.json").is_file())
         icons = shared / "icons" / config["Icons"]["Theme"] / "scalable/apps"
         for name in ["bureau-menu", "org.kde.dolphin", "trivium", "codium", "yakuake", "nvim"]:
-            self.assertEqual(ET.parse(icons / f"{name}.svg").getroot().get("viewBox"), "0 0 32 32")
+            svg = ET.parse(icons / f"{name}.svg").getroot()
+            self.assertEqual(svg.get("viewBox"), "0 0 32 32")
+            self.assertEqual(svg.get("fill"), "#d9dfe7")
+        self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "yakuake.svg"))
+        notices = shared / "licenses/bureau-icons"
+        self.assertIn("@carbon/icons", (notices / "NOTICE").read_text())
+        self.assertIn("Apache License", (notices / "LICENSE").read_text())
         png = (tools.ROOT / "branding/wallpaper.png").read_bytes()
         self.assertEqual(struct.unpack(">II", png[16:24]), (3840, 2160))
         background, logo = ET.fromstring(wallpaper.wallpaper(1920, 1080, 16))

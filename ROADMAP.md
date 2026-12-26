@@ -16,7 +16,7 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 - [ ] Launch Trivium and VSCodium without a network connection and open a sample log.
 - [ ] Write output to a separate virtual disk and reopen it after a reboot.
 
-The first test build used archiso 92-1 and the 2026-12-20 Arch Linux Archive snapshot. The ISO contains 630 Arch packages and the nine releases in the tool lock file.
+The first test build used archiso 92-1 and the 2026-12-20 Arch Linux Archive snapshot. That initial image contained 630 Arch packages and nine pinned releases.
 
 ## Current tools
 
@@ -27,24 +27,16 @@ The first test build used archiso 92-1 and the 2026-12-20 Arch Linux Archive sna
 | Transform CSV and JSONL data | Quilt (`qlt`) |
 | Read logs, annotate events and review timelines | Trivium |
 | Search paths, text and documents | fd, ripgrep, ripgrep-all |
-| List files, unpack archives and inspect file types and strings | eza, 7-Zip, file, strings |
+| Browse directories and preview files in the terminal | Superfile (`spf`), eza, bat, zoxide |
+| Unpack archives and inspect file types and strings | 7-Zip, file, strings |
 | Query JSON, YAML and SQLite files | jq, Mike Farah's yq, sqlite3 |
-| Run commands, manage sessions and write scripts | Fish, tmux, Python |
+| Run commands, search history, manage sessions and write scripts | Fish, fzf, tmux, Python |
+| Review Git changes | lazygit |
 | Edit files in a terminal or a graphical workspace | Neovim, VSCodium |
 
-## Desktop icons under consideration
+## Desktop
 
-IBM Carbon is the preferred candidate for the next trial. Compare monochrome icons at 24 px, then check them on the live panel before changing the theme. Start with the launcher, Dolphin, Trivium and VSCodium. Check the terminal and Neovim at the same size. Keep the current theme for the first VM trial.
-
-| Candidate | What to evaluate | License |
-| --- | --- | --- |
-| [IBM Carbon](https://github.com/carbon-design-system/carbon/tree/main/packages/icons) | Square launcher grid and thin outlines | [Apache 2.0](https://github.com/carbon-design-system/carbon/blob/main/LICENSE) |
-| [Google Material Symbols Sharp](https://github.com/google/material-design-icons) | Angular corners and stronger strokes at small sizes | [Apache 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE) |
-| [Phosphor Regular](https://github.com/phosphor-icons/core) | Open shapes and small-size legibility | [MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE) |
-
-The optional Bureau Mono preview uses the 32 px SVGs from `@carbon/icons` 11.94.0. The source icons are `switcher`, `folder`, `document--view`, `code`, `terminal` and `edit`, with a shared foreground of `#D9DFE7`. The preview stays outside the live image.
-
-For distribution, pin the source version and keep the license and copyright notices with the icons. For Apache-licensed assets, preserve applicable NOTICE entries and mark modified files. Use generic symbols to avoid brand marks.
+The live profile uses Hack Nerd Font Mono in Yakuake. The launcher, Dolphin, Trivium, VSCodium, Yakuake and Neovim use [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) from `@carbon/icons` 11.94.0. Check legibility at 24 px and test the terminal shortcuts in the next VM trial.
 
 ## Next candidates
 

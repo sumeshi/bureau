@@ -1,0 +1,18 @@
+SIPDEP Bureau desktop icons
+
+The icons come from IBM Carbon, @carbon/icons 11.94.0.
+Copyright 2015 IBM Corp.
+Licensed under the Apache License, Version 2.0. See LICENSE.
+https://github.com/carbon-design-system/carbon/tree/472442bb88ab79334bf413b51665615cb06d44bd/packages/icons
+https://registry.npmjs.org/@carbon/icons/-/icons-11.94.0.tgz
+
+The SVG filenames and foreground color were changed for the dark desktop.
+Their geometry is unchanged. No affiliation or endorsement is implied.
+
+Source SVGs from package/svg/32 and the corresponding theme names
+switcher          bureau-menu
+folder            org.kde.dolphin
+document--view    trivium
+code              codium
+terminal          yakuake, utilities-terminal
+edit              nvim

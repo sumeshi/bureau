@@ -6,15 +6,30 @@ SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review in 
 
 [Drop-down terminal](docs/terminal.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-Both screenshots show the live ISO running Plasma on Wayland in a UEFI QEMU guest with networking disabled.
+The screenshots show the first offline UEFI test in QEMU. The current profile uses monochrome IBM Carbon icons and Hack Nerd Font Mono in the terminal.
 
 ## Using the live session
 
 The desktop signs in as `operator` and displays times in UTC. **Save results on a separate work disk.** Changes in the live home directory disappear on reboot. The default writable overlay is 256 MiB. For a larger temporary workspace, add `cow_spacesize=1G` to the boot options on a VM with sufficient RAM.
 
-- Press **F12** to show or hide Yakuake. Fish starts tmux in the terminal so work continues while the window is hidden.
-- Search filenames with `fd`, text with `rg` and documents with `rga`. Type `ll` for a long listing with directories first.
-- Use Neovim in the terminal or open VSCodium with `codium`. The panel also provides shortcuts to Dolphin and Trivium.
+Press **F12** to show or hide Yakuake. Fish starts tmux in the drop-down terminal. Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
+
+| In Fish | Action |
+| --- | --- |
+| Ctrl-R, Ctrl-T, Alt-C | Search history, insert a path or change directories with fzf. |
+| `z name`, `zi` | Jump to a visited directory or choose one interactively. |
+| `ll`, `la`, `llt`, `llg` | Expand to eza listings with details, hidden files, a tree or Git status. |
+
+Fish keeps the standard editing keys and the usual `ls`, `cat` and `cd` commands. Run `fish_vi_key_bindings` to enable vi mode with `jj` to leave insert mode. Run `fish_default_key_bindings` to restore the defaults.
+
+In tmux, press **Ctrl-B** or **Ctrl-A**, release it, then press one of the keys below. Press the same prefix twice to send it to the application.
+
+| After the prefix | Action |
+| --- | --- |
+| `c`, `\|`, `-` | Open a window, split left and right or split top and bottom in the current directory. |
+| `h`, `j`, `k`, `l` | Move left, down, up or right between panes. |
+| `s`, `w`, `f` | Search sessions, windows or panes with a preview. Press Enter to switch or Esc to cancel. |
+| `?` | List key bindings. |
 
 To convert a Windows event log to JSON Lines and inspect the first ten records, run the following commands in a writable directory.
 
@@ -75,6 +90,7 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
-- [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses Breeze for icons it does not define.
+- [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses six [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Breeze.
+- The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 
 The repository code is available under the [MIT License](LICENSE). The logo and bundled software have their own terms. See the [release checklist](ROADMAP.md#before-distribution) before redistributing an image.

@@ -40,7 +40,15 @@ check_file() {
 
 check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
 check_file usr/share/wallpapers/SIPDEP/contents/images/3840x2160.png branding/wallpaper.png
-for path in etc/locale.conf etc/sddm.conf.d/10-bureau.conf etc/xdg/yakuakerc; do
+for path in \
+    etc/locale.conf etc/sddm.conf.d/10-bureau.conf etc/xdg/yakuakerc \
+    etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
+    usr/share/konsole/Bureau.profile usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
+    usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.kde.dolphin,trivium,codium,yakuake,nvim}.svg; do
     check_file "$path" "archiso/airootfs/$path"
 done
+unsquashfs -cat "$work/airootfs.sfs" usr/share/licenses/superfile/LICENSE >"$work/superfile"
+grep -Fq 'MIT License' "$work/superfile"
+unsquashfs -cat "$work/airootfs.sfs" usr/share/licenses/ttf-hack-nerd/LICENSE.md >"$work/hack"
+grep -Fq 'Bitstream Vera License' "$work/hack"
 echo 'ISO checks passed'

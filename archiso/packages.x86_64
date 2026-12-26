@@ -24,6 +24,7 @@ yakuake
 xdg-desktop-portal-kde
 noto-fonts
 ttf-dejavu
+ttf-hack-nerd
 
 # Trivium AppImage and VSCodium
 gtk3
@@ -42,6 +43,10 @@ tmux
 neovim
 fd
 eza
+fzf
+bat
+zoxide
+superfile
 
 # Search, transform and inspect
 ripgrep
@@ -55,3 +60,4 @@ file
 7zip
 less
 git
+lazygit

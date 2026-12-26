@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#97a5b9" d="M3 6h10l3 3h13v16H3Z"/>
-  <path fill="#0c111b" d="M3 12h26v14H3Z"/>
-  <path fill="#e3e8ef" d="M2 14h28l-2 12H4Z"/>
-  <path fill="#0c111b" d="M7 17h9v4H7Z"/>
-  <path fill="#f4b765" d="M8 18h7v2H8Z"/>
-</svg>
+<svg fill="#d9dfe7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><!-- Modified for SIPDEP Bureau. Carbon folder, renamed and recolored. --><path d="M11.17,6l3.42,3.41.58.59H28V26H4V6h7.17m0-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2H16L12.59,4.59A2,2,0,0,0,11.17,4Z"/></svg>
