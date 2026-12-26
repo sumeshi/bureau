@@ -6,7 +6,7 @@ SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review in 
 
 [Drop-down terminal](docs/terminal.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-These design previews use the Bureau profile on Plasma 6 under X11 on Debian. The live ISO uses Plasma on Wayland.
+Both screenshots show the live ISO running Plasma on Wayland in a UEFI QEMU guest with networking disabled.
 
 ## Using the live session
 
@@ -68,7 +68,7 @@ make check-iso ISO="$iso"
 qemu-system-x86_64 -cpu max -m 4G -smp 2 -vga virtio -nic none -boot d -cdrom "$iso"
 ```
 
-For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. Both boot entries set the default systemd service startup timeout to five minutes. This gives the namespace resource manager time to initialize under CPU emulation. Hardware acceleration is recommended.
+For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. Both boot entries set the default systemd service startup timeout to five minutes. This gives the namespace resource manager time to initialize under CPU emulation. Enable hardware virtualization when available. With software emulation, Plasma can show a black screen for several minutes while it starts.
 
 ## Maintaining the profile
 

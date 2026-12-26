@@ -10,7 +10,9 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 - [x] Pin Linux releases of the SIPDEP tools and VSCodium for offline use.
 - [x] Resolve the package list against a dated Arch Linux Archive snapshot.
 - [x] Build the live ISO and inspect its contents.
-- [ ] Boot with BIOS and UEFI in QEMU. Check Wayland sign-in and toggle the terminal with F12.
+- [x] Boot the kernel from both BIOS and UEFI in QEMU.
+- [x] Verify automatic Wayland sign-in as `operator`, the desktop, the F12 toggle and `qlt --version` in the offline UEFI guest.
+- [ ] Repeat the full desktop test with BIOS and measure startup on a hardware-accelerated VM.
 - [ ] Launch Trivium and VSCodium without a network connection and open a sample log.
 - [ ] Write output to a separate virtual disk and reopen it after a reboot.
 
@@ -32,7 +34,7 @@ The first test build used archiso 92-1 and the 2026-12-20 Arch Linux Archive sna
 
 ## Desktop icons under consideration
 
-Compare monochrome icons at 24 px, then check them on the live panel before changing the theme. Start with the launcher, Dolphin, Trivium and VSCodium. Check the terminal and Neovim at the same size. Keep the current theme for the first VM trial.
+IBM Carbon is the preferred candidate for the next trial. Compare monochrome icons at 24 px, then check them on the live panel before changing the theme. Start with the launcher, Dolphin, Trivium and VSCodium. Check the terminal and Neovim at the same size. Keep the current theme for the first VM trial.
 
 | Candidate | What to evaluate | License |
 | --- | --- | --- |
@@ -40,7 +42,9 @@ Compare monochrome icons at 24 px, then check them on the live panel before chan
 | [Google Material Symbols Sharp](https://github.com/google/material-design-icons) | Angular corners and stronger strokes at small sizes | [Apache 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE) |
 | [Phosphor Regular](https://github.com/phosphor-icons/core) | Open shapes and small-size legibility | [MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE) |
 
-If selected, pin the source version and keep the license and copyright notices with the icons. For Apache-licensed assets, preserve applicable NOTICE entries and mark modified files. Use generic symbols to avoid brand marks.
+The optional Bureau Mono preview uses the 32 px SVGs from `@carbon/icons` 11.94.0. The source icons are `switcher`, `folder`, `document--view`, `code`, `terminal` and `edit`, with a shared foreground of `#D9DFE7`. The preview stays outside the live image.
+
+For distribution, pin the source version and keep the license and copyright notices with the icons. For Apache-licensed assets, preserve applicable NOTICE entries and mark modified files. Use generic symbols to avoid brand marks.
 
 ## Next candidates
 
