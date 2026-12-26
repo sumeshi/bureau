@@ -29,12 +29,18 @@ The desktop signs in as `operator` and displays times in UTC. **Save results on 
 
 ### Window controls
 
-Click **BUREAU** to launch an app or use the icons next to the workspace numbers for Thunar, Alacritty, Trivium and VSCodium. Click the title in the middle of the panel to switch windows. The power button opens a menu with Cancel selected.
-
 **Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts it.
+
+1. Click **?** on the top panel or press **Super-/** to open the shortcut guide over your work. Type a word such as `terminal` or `float` to filter the list. Press **Esc** or **Super-/** to dismiss it.
+2. Click **BUREAU** to launch an app or use the icons for Thunar, Alacritty, Trivium and VSCodium. New windows tile by default. Press **Super-Shift-Space** to float the current window, then hold Super and drag with the left mouse button to move it or the right button to resize it.
+3. Press **F12** or **Super-Backtick** for a terminal on top of your application. Press either shortcut again to hide it. The same tmux session follows you between workspaces. Right-click the terminal icon for the same toggle. Opening the overlay leaves i3 fullscreen mode.
+4. Click a window to focus it. The top panel shows its title. Click the title to switch windows or the **×** next to it to close that window. This is a Polybar control that asks i3 to close the displayed window. VSCodium has its own close button. **Super-Shift-Q** also works with the panel hidden.
+
+The power button opens a menu with Cancel selected.
 
 | Shortcut | Action |
 | --- | --- |
+| Super-/ | Toggle the searchable shortcut guide. |
 | Super-D, Super-Tab | Search applications or open windows with Rofi. |
 | Super-Enter, F12 | Start a tiled terminal or toggle the drop-down terminal. |
 | Super-E, Super-C | Open Thunar or VSCodium. |
@@ -47,7 +53,7 @@ Click **BUREAU** to launch an app or use the icons next to the workspace numbers
 | Super-F, Super-Shift-Q | Toggle fullscreen or close the window. |
 | Super-Shift-E | Open the power menu. |
 
-To change the bindings during a session, edit `~/.config/i3/config` and press Super-Shift-C. Hold Super and drag with the left or right mouse button to move or resize a floating window.
+To change the bindings during a session, edit `~/.config/i3/config` and press Super-Shift-C. The shortcut guide describes the defaults.
 
 ### Terminal and search
 

@@ -12,6 +12,7 @@ lightdm-gtk-greeter
 xorg-server
 xf86-input-libinput
 xorg-xauth
+xorg-xprop
 xorg-xrandr
 mesa
 i3-wm

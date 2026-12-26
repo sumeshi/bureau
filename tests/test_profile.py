@@ -1,8 +1,10 @@
 import configparser
 import hashlib
 from json import loads
+import os
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import tomllib
 import unittest
@@ -78,7 +80,7 @@ class Desktop(unittest.TestCase):
         )
         packages = set((PROFILE / "packages.x86_64").read_text().splitlines())
         required = {
-            "lightdm", "lightdm-gtk-greeter", "xorg-server", "i3-wm", "polybar", "alacritty",
+            "lightdm", "lightdm-gtk-greeter", "xorg-server", "xorg-xprop", "i3-wm", "polybar", "alacritty",
             "thunar", "feh", "rofi", "dunst", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
             "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd",
         }
@@ -96,8 +98,46 @@ class Desktop(unittest.TestCase):
         config = (ROOT / "etc/bureau/i3.conf").read_text()
         self.assertIn("polybar --config=/etc/bureau/polybar.ini bureau", config)
         self.assertIn("bindsym F12 exec --no-startup-id bash $tools/dropdown.sh", config)
+        self.assertIn("bindsym $mod+grave exec --no-startup-id bash $tools/dropdown.sh", config)
         self.assertIn("bindsym $mod+Shift+space floating toggle", config)
         self.assertIn("bindsym $mod+d exec --no-startup-id $rofi -show drun", config)
+
+    def test_shortcuts_and_close_button(self):
+        panel = configparser.ConfigParser(interpolation=None)
+        panel.read(ROOT / "etc/bureau/polybar.ini")
+        bar = panel["bar/bureau"]
+        self.assertIn("title close", bar["modules-center"])
+        self.assertIn("help", bar["modules-left"].split())
+        self.assertEqual(panel["module/close"]["tail"], "true")
+        self.assertTrue(panel["module/close"]["exec"].endswith("/close.sh"))
+        self.assertTrue(panel["module/help"]["click-left"].endswith("/shortcuts.sh"))
+        config = (ROOT / "etc/bureau/i3.conf").read_text()
+        self.assertIn("bindsym $mod+slash exec --no-startup-id bash $tools/shortcuts.sh", config)
+        guide = (ROOT / "usr/local/share/bureau/shortcuts.sh").read_text()
+        self.assertIn("Escape,Super+slash", guide)
+        for key in ("F12", "Super + Shift + Q", "Super + Shift + Space"):
+            self.assertIn(key, guide)
+
+    def test_close_targets_only_the_displayed_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            xprop = Path(tmp) / "xprop"
+            xprop.write_text("""#!/bin/sh
+case "$1" in
+    -root) for id in 0x0 0x2a 0x2b 0x2c; do echo "window id # $id"; done ;;
+    -id) case "$2" in
+        0x2a) echo 'WM_CLASS(STRING) = "thunar", "Thunar"' ;;
+        0x2b) echo 'WM_CLASS(STRING) = "codium", "VSCodium"' ;;
+        *) exit 1 ;;
+    esac ;;
+esac
+""")
+            xprop.chmod(0o755)
+            result = subprocess.run(
+                ["bash", ROOT / "usr/local/share/bureau/close.sh"],
+                env=dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"]),
+                capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(result.stdout.splitlines(), ["", "%{A1:i3-msg '[id=42] kill':}  ×  %{A}", "", ""])
 
     def test_terminal_profile(self):
         profile = tomllib.loads((ROOT / "etc/alacritty/alacritty.toml").read_text())

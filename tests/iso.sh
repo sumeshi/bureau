@@ -61,7 +61,8 @@ for path in \
     etc/locale.conf etc/sysusers.d/bureau.conf etc/lightdm/lightdm.conf.d/10-bureau.conf \
     etc/mkinitcpio.conf.d/archiso.conf \
     etc/bureau/{i3.conf,polybar.ini,rofi.rasi,launcher.rasi,dunstrc} \
-    etc/alacritty/alacritty.toml etc/gtk-3.0/settings.ini usr/local/share/bureau/{dropdown,power,wallpaper}.sh \
+    etc/alacritty/alacritty.toml etc/gtk-3.0/settings.ini \
+    usr/local/share/bureau/{close,dropdown,power,shortcuts,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
     usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
     usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.xfce.thunar,trivium,codium,Alacritty,nvim}.svg; do
