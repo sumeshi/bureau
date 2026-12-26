@@ -12,6 +12,8 @@ This branch runs i3 on X11 with a single top panel. The screenshots show a QEMU 
 
 Each push to `i3` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Ai3). Sign in to GitHub with read access to this repository, open a successful **Build live ISO** run and scroll to **Artifacts**. The downloads expire after seven days.
 
+The complete ISO has a **1 GB limit (1,000,000,000 bytes)**, including BIOS and UEFI boot files. The checksum and manifests download separately.
+
 - Download the `sipdep-bureau-i3-*.iso` file directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
 - Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, the installed Arch package versions and the tool lock file.
 
@@ -108,7 +110,7 @@ make iso
 | `make profile` | Fetch and verify the tools, then stage a fresh profile in `build/profile/`. |
 | `make smoke` | Run 11 command-line tools, process JSONL with Quilt, check the AppImage runtime and VSCodium CLI, and verify executable permissions. |
 | `make iso` | Stage the profile and run `mkarchiso` in a fresh work directory. The image goes in `out/`. |
-| `make check-iso ISO=path/to/image.iso` | Check both boot entries, the live filesystem checksum, package list, tool lock file and desktop settings. |
+| `make check-iso ISO=path/to/image.iso` | Check the size limit, both boot entries, the live filesystem checksum, package list, tool lock file and desktop settings. |
 | `make wallpaper` | Regenerate the checked-in wallpaper with Inkscape. |
 
 The ISO check uses `xorriso`, `unsquashfs` and `cmp` and needs about 2 GiB of temporary space. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
@@ -137,6 +139,9 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 
 ## Maintaining the profile
 
+- The root filesystem and initramfs use XZ compression. Budget extra build time and CPU for decompression in software-emulated VMs. The live root skips the kernel copy already provided to both boot loaders.
+- The English VM profile omits non-English message catalogs, most regional fonts, development headers, static libraries, man and info pages, Wi-Fi and hardware capture drivers. Some scripts may lack font coverage. Keep licenses and notices when changing the exclusions in `pacman.conf`.
+- Trivium uses its bundled WebKit. Check that the AppImage opens offline after updating it. Keep the sandbox helpers installed.
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.

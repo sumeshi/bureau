@@ -18,6 +18,10 @@ record=$(echo '{"host":"operator","count":1}' |
     "$bin/qlt" load --stdin-format jsonl - select host - show --format jsonl)
 [[ $record == '{"host":"operator"}' ]]
 "$bin/trivium" --appimage-version
+locales=(airootfs/opt/bureau/vscodium/locales/*.pak)
+[[ ${#locales[@]} == 2 ]]
+test -s airootfs/opt/bureau/vscodium/locales/en-US.pak
+test -s airootfs/opt/bureau/vscodium/locales/en-GB.pak
 "$bin/codium" --version
 
 for executable in "$bin"/* airootfs/opt/bureau/vscodium/{codium,chrome_crashpad_handler}; do

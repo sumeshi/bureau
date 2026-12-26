@@ -88,6 +88,10 @@ def stage(tools):
         for name, tool in tools.items():
             print(f"Staging {name}", flush=True)
             install(name, tool, root)
+        # Keep Electron's English UI resources, including the fallback locale.
+        for pack in (root / "opt/bureau/vscodium/locales").glob("*.pak"):
+            if not pack.name.startswith("en-"):
+                pack.unlink()
         extensions = root / "opt/bureau/vscodium/resources/app/extensions"
         shutil.copytree(ROOT / "branding/theme-bureau", extensions / "theme-bureau")
         shutil.copyfile(LOCK, root / "opt/bureau" / LOCK.name)

@@ -9,7 +9,11 @@ install_dir="bureau"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
-airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '3' '-b' '1M')
+airootfs_image_tool_options=(
+    '-comp' 'xz' '-b' '1M'
+    # Both boot loaders already have the kernel by the time the live root is packed.
+    '-wildcards' '-e' 'usr/lib/modules/*/vmlinuz'
+)
 
 # archiso resets overlay modes. Include the editor's helper executables too.
 file_permissions=()

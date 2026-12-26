@@ -28,9 +28,12 @@ noto-fonts
 ttf-dejavu
 ttf-hack-nerd
 
-# Trivium AppImage and VSCodium
+# Trivium bundles WebKit. Keep the system sandbox helpers for web processes.
 gtk3
-webkit2gtk-4.1
+bubblewrap
+xdg-dbus-proxy
+
+# VSCodium
 alsa-lib
 nss
 libxss

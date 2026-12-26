@@ -7,6 +7,14 @@ if [[ ! -f ${1:-} ]]; then
     exit 2
 fi
 
+# Apply the decimal 1 GB limit to the entire download, including both boot paths.
+size=$(stat -c %s -- "$1")
+echo "ISO size: $size bytes"
+if (( size > 1000000000 )); then
+    echo "ISO exceeds the 1 GB limit (1,000,000,000 bytes)" >&2
+    exit 1
+fi
+
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 xorriso -osirrox on -indev "$1" -report_el_torito plain \
@@ -39,6 +47,11 @@ check_file() {
 }
 
 check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
+for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
+    usr/share/fonts/noto/NotoSans-Regular.ttf usr/share/fonts/TTF/HackNerdFontMono-Regular.ttf; do
+    unsquashfs -cat "$work/airootfs.sfs" "$path" >"$work/resource"
+    test -s "$work/resource"
+done
 check_file usr/share/backgrounds/bureau.png branding/wallpaper.png
 for file in package.json bureau-color-theme.json; do
     check_file "opt/bureau/vscodium/resources/app/extensions/theme-bureau/$file" "branding/theme-bureau/$file"
@@ -46,6 +59,7 @@ done
 for path in \
     etc/tmpfiles.d/bureau.conf usr/local/share/bureau/vscodium/settings.json \
     etc/locale.conf etc/sysusers.d/bureau.conf etc/lightdm/lightdm.conf.d/10-bureau.conf \
+    etc/mkinitcpio.conf.d/archiso.conf \
     etc/bureau/{i3.conf,polybar.ini,rofi.rasi,launcher.rasi,dunstrc} \
     etc/alacritty/alacritty.toml etc/gtk-3.0/settings.ini usr/local/share/bureau/{dropdown,power,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \

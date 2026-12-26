@@ -96,5 +96,7 @@ jobs:
             echo "## SIPDEP Bureau"
             echo "[Download ISO]($IMAGE_URL) | [Checksum and manifests]($METADATA_URL)"
             echo
+            stat --format='ISO size in bytes: %s / 1000000000' out/*.iso
+            echo
             sed "s/^/    /" out/*.sha256
           } >> "$GITHUB_STEP_SUMMARY"
