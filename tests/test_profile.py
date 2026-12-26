@@ -1,5 +1,6 @@
 import configparser
 import hashlib
+from json import loads
 from pathlib import Path
 import struct
 import tempfile
@@ -87,12 +88,32 @@ class Desktop(unittest.TestCase):
         for mode in ("session", "window", "pane"):
             self.assertIn(f"fish {picker} {mode}", tmux)
 
+    def test_vscodium_defaults(self):
+        source = "usr/local/share/bureau/vscodium/settings.json"
+        settings = loads((ROOT / source).read_text())
+        self.assertIn(
+            f"C /home/operator/.config/VSCodium/User/settings.json 0600 operator operator - /{source}",
+            (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines(),
+        )
+        self.assertEqual(settings["window.menuBarVisibility"], "toggle")
+        self.assertEqual(settings["workbench.activityBar.location"], "hidden")
+        self.assertFalse(settings["editor.minimap.enabled"])
+        self.assertTrue(settings["chat.disableAIFeatures"])
+        self.assertIn("Hack Nerd Font Mono", settings["editor.fontFamily"])
+
+        extension = tools.ROOT / "branding/theme-bureau"
+        manifest = loads((extension / "package.json").read_text())
+        theme, = manifest["contributes"]["themes"]
+        self.assertEqual(theme["label"], settings["workbench.colorTheme"])
+        colors = loads((extension / theme["path"]).read_text())["colors"]
+        self.assertEqual(colors["editor.background"].lower(), "#0c111b")
+        self.assertEqual(colors["tab.activeForeground"].lower(), "#f4b765")
+
     def test_english_session_in_utc(self):
         self.assertEqual((ROOT / "etc/locale.conf").read_text().strip(), "LANG=C.UTF-8")
         self.assertEqual((ROOT / "etc/localtime").readlink(), Path("/usr/share/zoneinfo/UTC"))
 
     def test_wallpaper_and_theme(self):
-        from json import loads
         shared = ROOT / "usr/share"
         config = configparser.ConfigParser()
         config.read(ROOT / "etc/xdg/kdeglobals")

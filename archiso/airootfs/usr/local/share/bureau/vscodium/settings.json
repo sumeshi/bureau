@@ -1,0 +1,21 @@
+{
+  "workbench.colorTheme": "SIPDEP Bureau",
+  "workbench.iconTheme": "vs-minimal",
+  "editor.fontFamily": "'Hack Nerd Font Mono', monospace",
+  "terminal.integrated.fontFamily": "Hack Nerd Font Mono",
+
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "workbench.welcomePage.walkthroughs.openOnInstall": false,
+  "extensions.ignoreRecommendations": true,
+  "chat.disableAIFeatures": true,
+
+  "window.menuBarVisibility": "toggle",
+  "window.commandCenter": false,
+  "workbench.layoutControl.enabled": false,
+  "workbench.activityBar.location": "hidden",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "editor.minimap.enabled": false,
+  "editor.stickyScroll.enabled": false,
+  "breadcrumbs.enabled": false
+}

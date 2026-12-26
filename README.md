@@ -4,9 +4,9 @@ SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review in 
 
 ![SIPDEP Bureau desktop](docs/desktop.png)
 
-[Drop-down terminal](docs/terminal.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
+[Drop-down terminal](docs/terminal.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-The screenshots show the first offline UEFI test in QEMU. The current profile uses monochrome IBM Carbon icons and Hack Nerd Font Mono in the terminal.
+The desktop and terminal screenshots show the live image in an offline UEFI QEMU guest. The VSCodium screenshot shows the bundled editor in a separate offline display test with sample events.
 
 ## Download a development image
 
@@ -52,6 +52,20 @@ qlt load events.jsonl - head 10 - show --format jsonl
 ```
 
 Open the same file in Trivium to review and annotate the events. This workflow runs locally without an Elasticsearch server.
+
+## Reviewing logs in VSCodium
+
+Open a file with `codium events.json`. The **SIPDEP Bureau** theme uses the desktop background, amber highlights and Hack Nerd Font Mono. Tabs, line numbers, encoding and line endings stay visible. The menu and activity bar are hidden by default.
+
+| Shortcut | Action |
+| --- | --- |
+| Alt | Show the menu bar. |
+| Ctrl-Shift-E, Ctrl-Shift-F | Open Explorer or Search. |
+| Ctrl-B | Toggle the side bar. |
+| Ctrl-K, then Ctrl-T | Switch color themes. |
+| Ctrl-, | Edit user settings. |
+
+The [color theme](branding/theme-bureau) ships with the editor and works offline. At startup, systemd copies the [default settings](archiso/airootfs/usr/local/share/bureau/vscodium/settings.json) to `~/.config/VSCodium/User/settings.json` only if the file is missing. User changes last for the live session.
 
 ## Building an ISO
 

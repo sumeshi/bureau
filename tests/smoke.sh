@@ -22,5 +22,10 @@ for executable in "$bin"/* airootfs/opt/bureau/vscodium/{codium,chrome_crashpad_
     [[ $path == "$PWD/airootfs/opt/bureau/"* ]]
     [[ ${file_permissions[${path#"$PWD/airootfs"}]} == 0:0:755 ]]
 done
+extensions=airootfs/opt/bureau/vscodium/resources/app/extensions
+test -s "$extensions/theme-defaults/themes/dark_modern.json"
+for file in package.json bureau-color-theme.json; do
+    cmp "$extensions/theme-bureau/$file" "../../branding/theme-bureau/$file"
+done
 cmp airootfs/opt/bureau/tools.lock.toml ../../manifests/tools.lock.toml
 echo 'Profile smoke test passed'

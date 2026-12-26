@@ -40,7 +40,11 @@ check_file() {
 
 check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
 check_file usr/share/wallpapers/SIPDEP/contents/images/3840x2160.png branding/wallpaper.png
+for file in package.json bureau-color-theme.json; do
+    check_file "opt/bureau/vscodium/resources/app/extensions/theme-bureau/$file" "branding/theme-bureau/$file"
+done
 for path in \
+    etc/tmpfiles.d/bureau.conf usr/local/share/bureau/vscodium/settings.json \
     etc/locale.conf etc/sddm.conf.d/10-bureau.conf etc/xdg/yakuakerc \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
     usr/share/konsole/Bureau.profile usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \

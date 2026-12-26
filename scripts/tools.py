@@ -88,6 +88,8 @@ def stage(tools):
         for name, tool in tools.items():
             print(f"Staging {name}", flush=True)
             install(name, tool, root)
+        extensions = root / "opt/bureau/vscodium/resources/app/extensions"
+        shutil.copytree(ROOT / "branding/theme-bureau", extensions / "theme-bureau")
         shutil.copyfile(LOCK, root / "opt/bureau" / LOCK.name)
         # Start each build with just the selected tools, even after removals.
         if PROFILE.exists():
