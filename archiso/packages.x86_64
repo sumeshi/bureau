@@ -1,0 +1,57 @@
+# Live guest (x86_64 VM)
+base
+linux
+fuse3
+mkinitcpio
+mkinitcpio-archiso
+syslinux
+
+# Plasma Wayland, with an X11 login screen and XWayland support
+plasma-desktop
+plasma-workspace
+kwin
+systemsettings
+sddm
+xorg-server
+xorg-xauth
+xorg-xwayland
+mesa
+breeze
+breeze-icons
+dolphin
+udisks2
+yakuake
+xdg-desktop-portal-kde
+noto-fonts
+ttf-dejavu
+
+# Trivium AppImage and VSCodium
+gtk3
+webkit2gtk-4.1
+alsa-lib
+nss
+libxss
+libxtst
+libxkbfile
+libsecret
+xdg-utils
+
+# Interactive shell and terminal editor
+fish
+tmux
+neovim
+fd
+eza
+
+# Search, transform and inspect
+ripgrep
+ripgrep-all
+jq
+go-yq
+sqlite
+python
+binutils
+file
+7zip
+less
+git

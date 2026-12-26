@@ -1,0 +1,5 @@
+[KDE]
+LookAndFeelPackage=io.github.sumeshi.bureau.desktop
+
+[Icons]
+Theme=Bureau

@@ -1,0 +1,116 @@
+"""Stage the locked Linux releases in a disposable archiso profile."""
+
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+import tarfile
+import tempfile
+import tomllib
+from urllib.request import urlopen
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCK = ROOT / "manifests/tools.lock.toml"
+BUILD = ROOT / "build"
+CACHE = BUILD / "cache"
+PROFILE = BUILD / "profile"
+
+
+def verify(path, expected):
+    with path.open("rb") as stream:
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+    if actual != expected:
+        raise ValueError(f"SHA-256 mismatch for {path.name}: {actual}")
+
+
+def asset(spec, download=False):
+    # The digest also distinguishes files with common names such as LICENSE.
+    if not re.fullmatch(r"[0-9a-f]{64}", spec["sha256"]) or not spec["url"].startswith("https://"):
+        raise ValueError("Each asset needs a SHA-256 digest and an HTTPS URL")
+    path = CACHE / spec["sha256"]
+    if download and not path.exists():
+        print(f"Fetching {spec['url']}", flush=True)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+            part = Path(tmp) / "download"
+            with urlopen(spec["url"], timeout=90) as response, part.open("wb") as out:
+                shutil.copyfileobj(response, out)
+            verify(part, spec["sha256"])
+            part.replace(path)
+    else:
+        verify(path, spec["sha256"])
+    return path
+
+
+def install(name, tool, root):
+    archive = asset(tool)
+    dest = root / "opt/bureau" / name
+    dest.mkdir(parents=True)
+    if "file" in tool:
+        shutil.copyfile(archive, dest / tool["file"])
+    elif tool["url"].endswith(".zip"):
+        with zipfile.ZipFile(archive) as bundle:
+            for item in bundle.namelist():
+                if Path(item).is_absolute() or ".." in Path(item).parts:
+                    raise ValueError(f"Unsafe zip entry: {item}")
+            bundle.extractall(dest)
+    elif tool["url"].endswith(".tar.gz"):
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(dest, filter="data")
+    else:
+        raise ValueError(f"Unknown asset format for {name}")
+
+    for filename, spec in tool.get("files", {}).items():
+        shutil.copyfile(asset(spec), dest / filename)
+
+    bindir = root / "usr/local/bin"
+    bindir.mkdir(parents=True, exist_ok=True)
+    for command, filename in tool["commands"].items():
+        target = dest / filename
+        if not target.is_file() or not target.resolve().is_relative_to(dest.resolve()):
+            raise ValueError(f"Invalid executable for {command}: {filename}")
+        target.chmod(0o755)
+        (bindir / command).symlink_to(os.path.relpath(target, bindir))
+
+
+def stage(tools):
+    BUILD.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=BUILD) as work:
+        profile = Path(work) / "profile"
+        shutil.copytree(ROOT / "archiso", profile, symlinks=True)
+        root = profile / "airootfs"
+        wallpaper = root / "usr/share/wallpapers/SIPDEP/contents/images/3840x2160.png"
+        wallpaper.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / "branding/wallpaper.png", wallpaper)
+        for name, tool in tools.items():
+            print(f"Staging {name}", flush=True)
+            install(name, tool, root)
+        shutil.copyfile(LOCK, root / "opt/bureau" / LOCK.name)
+        # Start each build with just the selected tools, even after removals.
+        if PROFILE.exists():
+            PROFILE.rename(Path(work) / "previous")
+        profile.rename(PROFILE)
+
+
+def main(action):
+    with LOCK.open("rb") as stream:
+        tools = tomllib.load(stream)
+    if action == "profile":
+        stage(tools)
+    elif action in ("fetch", "verify"):
+        for name, tool in tools.items():
+            for spec in [tool, *tool.get("files", {}).values()]:
+                asset(spec, download=action == "fetch")
+            print(f"Verified {name}")
+    else:
+        raise SystemExit("Expected fetch, verify or profile")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1])
+    except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as exc:
+        raise SystemExit(f"tools: {exc}") from exc

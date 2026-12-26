@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Bureau
+Comment=SIPDEP Bureau operator workstation
+Inherits=breeze-dark,breeze,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Context=Applications
+Type=Scalable
+Size=32
+MinSize=16
+MaxSize=512

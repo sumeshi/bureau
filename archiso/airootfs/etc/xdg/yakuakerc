@@ -1,0 +1,18 @@
+[Dialogs]
+FirstRun=false
+
+[Behavior]
+OpenAfterStart=false
+
+[Window]
+Width=92
+Height=44
+ShowTitleBar=false
+ShowTabBar=false
+ShowSystrayIcon=false
+
+[Appearance]
+HideSkinBorders=true
+
+[Desktop Entry]
+DefaultProfile=Bureau.profile

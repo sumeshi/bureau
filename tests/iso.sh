@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Inspect the finished image without mounting it or running guest code.
+set -euo pipefail
+
+if [[ ! -f ${1:-} ]]; then
+    echo 'Usage: make check-iso ISO=path/to/image.iso' >&2
+    exit 2
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+xorriso -osirrox on -indev "$1" -report_el_torito plain \
+    -extract /bureau/x86_64/airootfs.sfs "$work/airootfs.sfs" \
+    -extract /bureau/x86_64/airootfs.sha512 "$work/airootfs.sha512" \
+    -extract /bureau/pkglist.x86_64.txt "$work/packages" \
+    -extract /bureau/boot/x86_64/vmlinuz-linux "$work/kernel" \
+    -extract /bureau/boot/x86_64/initramfs-linux.img "$work/initrd" >"$work/boot"
+
+for firmware in BIOS UEFI; do
+    grep -E "^El Torito boot img .* $firmware +y " "$work/boot"
+done
+[[ -s $work/kernel && -s $work/initrd ]]
+(cd "$work" && sha512sum -c airootfs.sha512)
+
+cut -d " " -f1 "$work/packages" >"$work/names"
+while read -r package _; do
+    [[ -z $package || $package == '#'* ]] && continue
+    grep -Fxq "$package" "$work/names" || { echo "Missing package $package" >&2; exit 1; }
+done < archiso/packages.x86_64
+
+check_file() {
+    unsquashfs -cat "$work/airootfs.sfs" "$1" | cmp "$2" -
+}
+
+check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
+check_file usr/share/wallpapers/SIPDEP/contents/images/3840x2160.png branding/wallpaper.png
+for path in etc/locale.conf etc/sddm.conf.d/10-bureau.conf etc/xdg/yakuakerc; do
+    check_file "$path" "archiso/airootfs/$path"
+done
+echo 'ISO checks passed'

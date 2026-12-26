@@ -1,0 +1,55 @@
+# x86_64 Linux. GitHub release assets are pinned by tag and published SHA-256.
+# Commands point to files relative to each tool's installation directory.
+[evtx2es]
+url = "https://github.com/sumeshi/evtx2es/releases/download/v1.15.2/evtx2es-linux-x64-v1.15.2.zip"
+sha256 = "e5b8e5f86e42c5b2204cea45c7f4688c1258ee20ea3f294c5eb9e486e16d3ca8"
+commands = { evtx2es = "evtx2es", evtx2json = "evtx2json" }
+
+[mft2es]
+url = "https://github.com/sumeshi/mft2es/releases/download/v1.14.2/mft2es-linux-x64-v1.14.2.zip"
+sha256 = "d4dfd53598106897da68799d943c803cf6f0b6272dbc14bdc4df901e6f86507c"
+commands = { mft2es = "mft2es", mft2json = "mft2json" }
+
+[prefetch2es]
+url = "https://github.com/sumeshi/prefetch2es/releases/download/v2.10.2/prefetch2es-linux-x64-v2.10.2.zip"
+sha256 = "4e18917e749ed691b614b7619e51cb5bcd888e9c4060313756fdfdc3558a24eb"
+commands = { prefetch2es = "prefetch2es", prefetch2json = "prefetch2json" }
+
+[reg2es]
+url = "https://github.com/sumeshi/reg2es/releases/download/v2.7.2/reg2es-linux-x64-v2.7.2.zip"
+sha256 = "a8a64adbaf478123c52dafa54d6752cf8afe9b0d6333bb20a0ad60f021419154"
+commands = { reg2es = "reg2es", reg2json = "reg2json" }
+
+[ntfsfind]
+url = "https://github.com/sumeshi/ntfsfind/releases/download/v3.4.0/ntfsfind-linux-x64-v3.4.0.zip"
+sha256 = "e6a057a9badf860cb34c85eba2635312e0a634f5491786db9dd5b2d409f3cc83"
+commands = { ntfsfind = "ntfsfind" }
+
+[ntfsdump]
+url = "https://github.com/sumeshi/ntfsdump/releases/download/v3.4.0/ntfsdump-linux-x64-v3.4.0.zip"
+sha256 = "e84bb8805ff4d903b7d6bf8b01400242aa06d14ed6290ad131f1a6c77ba05122"
+commands = { ntfsdump = "ntfsdump" }
+
+[quilt]
+url = "https://github.com/sumeshi/quilt/releases/download/v0.10.0/quilt-linux-x64-v0.10.0"
+sha256 = "0389af73bc51a07c4c8dc0a97043f855507b8612234fcfc9b9f4df6834c8dca4"
+file = "qlt"
+commands = { qlt = "qlt" }
+
+[quilt.files.LICENSE]
+url = "https://raw.githubusercontent.com/sumeshi/quilt/v0.10.0/LICENSE"
+sha256 = "89ed1c1198f08b58a7622f236bdc23af991504a6fa3b0cf52d75b8e67037ddbc"
+
+[trivium]
+url = "https://github.com/sumeshi/trivium/releases/download/0.7.0/trivium-linux-x64-v0.7.0.zip"
+sha256 = "0e09e463906d219dee3413a9c14d1dd8c578a7eb3c6cf88217cbc76a4a543b5e"
+commands = { trivium = "Trivium_0.7.0_amd64.AppImage" }
+
+[vscodium]
+url = "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-x64-1.143.17232.tar.gz"
+sha256 = "ca1895aa040bd91a09c709d79eac7862d8c1aa0237fdc25b503deeb8bcd87efd"
+commands = { codium = "bin/codium" }
+
+[vscodium.files.LICENSE]
+url = "https://raw.githubusercontent.com/VSCodium/vscodium/1.143.17232/LICENSE"
+sha256 = "2fa3f8948a0a17ea30b62845caf1ee8aae8b55b5417273920ca2df2642209e0e"
