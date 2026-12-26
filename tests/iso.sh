@@ -12,6 +12,8 @@ trap 'rm -rf -- "$work"' EXIT
 xorriso -osirrox on -indev "$1" -report_el_torito plain \
     -extract /bureau/x86_64/airootfs.sfs "$work/airootfs.sfs" \
     -extract /bureau/x86_64/airootfs.sha512 "$work/airootfs.sha512" \
+    -extract /boot/syslinux/syslinux.cfg "$work/bios" \
+    -extract /loader/entries/bureau.conf "$work/uefi" \
     -extract /bureau/pkglist.x86_64.txt "$work/packages" \
     -extract /bureau/boot/x86_64/vmlinuz-linux "$work/kernel" \
     -extract /bureau/boot/x86_64/initramfs-linux.img "$work/initrd" >"$work/boot"
@@ -20,6 +22,10 @@ for firmware in BIOS UEFI; do
     grep -E "^El Torito boot img .* $firmware +y " "$work/boot"
 done
 [[ -s $work/kernel && -s $work/initrd ]]
+bios=$(sed -n 's/^APPEND //p' "$work/bios")
+uefi=$(sed -n 's/^options //p' "$work/uefi")
+[[ -n $bios && $bios == "$uefi" && $bios != *%* ]]
+grep -Fq 'systemd.default_timeout_start_sec=5min' "$work/bios"
 (cd "$work" && sha512sum -c airootfs.sha512)
 
 cut -d " " -f1 "$work/packages" >"$work/names"

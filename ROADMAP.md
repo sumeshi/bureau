@@ -9,10 +9,12 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 - [x] Configure the `operator` account, Fish, Yakuake on F12, tmux and Neovim.
 - [x] Pin Linux releases of the SIPDEP tools and VSCodium for offline use.
 - [x] Resolve the package list against a dated Arch Linux Archive snapshot.
-- [ ] Build the live ISO and inspect its contents.
+- [x] Build the live ISO and inspect its contents.
 - [ ] Boot with BIOS and UEFI in QEMU. Check Wayland sign-in and toggle the terminal with F12.
 - [ ] Launch Trivium and VSCodium without a network connection and open a sample log.
 - [ ] Write output to a separate virtual disk and reopen it after a reboot.
+
+The first test build used archiso 92-1 and the 2026-12-20 Arch Linux Archive snapshot. The ISO contains 630 Arch packages and the nine releases in the tool lock file.
 
 ## Current tools
 
@@ -27,6 +29,18 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 | Query JSON, YAML and SQLite files | jq, Mike Farah's yq, sqlite3 |
 | Run commands, manage sessions and write scripts | Fish, tmux, Python |
 | Edit files in a terminal or a graphical workspace | Neovim, VSCodium |
+
+## Desktop icons under consideration
+
+Compare monochrome icons at 24 px, then check them on the live panel before changing the theme. Start with the launcher, Dolphin, Trivium and VSCodium. Check the terminal and Neovim at the same size. Keep the current theme for the first VM trial.
+
+| Candidate | What to evaluate | License |
+| --- | --- | --- |
+| [IBM Carbon](https://github.com/carbon-design-system/carbon/tree/main/packages/icons) | Square launcher grid and thin outlines | [Apache 2.0](https://github.com/carbon-design-system/carbon/blob/main/LICENSE) |
+| [Google Material Symbols Sharp](https://github.com/google/material-design-icons) | Angular corners and stronger strokes at small sizes | [Apache 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE) |
+| [Phosphor Regular](https://github.com/phosphor-icons/core) | Open shapes and small-size legibility | [MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE) |
+
+If selected, pin the source version and keep the license and copyright notices with the icons. For Apache-licensed assets, preserve applicable NOTICE entries and mark modified files. Use generic symbols to avoid brand marks.
 
 ## Next candidates
 
