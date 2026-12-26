@@ -8,6 +8,19 @@ SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review in 
 
 The screenshots show the first offline UEFI test in QEMU. The current profile uses monochrome IBM Carbon icons and Hack Nerd Font Mono in the terminal.
 
+## Download a development image
+
+Each push to `develop` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Adevelop). Sign in to GitHub with read access to this repository, open a successful **Build live ISO** run and scroll to **Artifacts**. The downloads expire after seven days.
+
+- Download the `.iso` file directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
+- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, the installed Arch package versions and the tool lock file.
+
+To check the image, extract the metadata beside it and run the following command in that directory.
+
+```sh
+sha256sum -c sipdep-bureau-*.iso.sha256
+```
+
 ## Using the live session
 
 The desktop signs in as `operator` and displays times in UTC. **Save results on a separate work disk.** Changes in the live home directory disappear on reboot. The default writable overlay is 256 MiB. For a larger temporary workspace, add `cow_spacesize=1G` to the boot options on a VM with sufficient RAM.
