@@ -1,27 +1,32 @@
 # Live guest (x86_64 VM)
 base
 linux
+fuse2
 fuse3
 mkinitcpio
 mkinitcpio-archiso
 syslinux
 
-# X11, i3 and the top panel
+# X11 and Xfce
 lightdm
 lightdm-gtk-greeter
 xorg-server
 xf86-input-libinput
 xorg-xauth
-xorg-xprop
 xorg-xrandr
 mesa
-i3-wm
-polybar
+xfwm4
+xfce4-session
+xfce4-panel
+xfce4-settings
+xfce4-terminal
+xfdesktop
+xfconf
+xfce4-appfinder
 rofi
 dunst
-feh
-alacritty
 thunar
+chromium
 adwaita-icon-theme
 librsvg
 xclip
@@ -60,6 +65,8 @@ ripgrep-all
 jq
 go-yq
 sqlite
+sqlitebrowser
+duckdb
 python
 binutils
 file
@@ -67,3 +74,15 @@ file
 less
 git
 lazygit
+
+# Analyze existing images, metadata and packet captures
+sleuthkit
+libewf
+perl-image-exiftool
+volatility3
+wireshark-qt
+wireshark-cli
+
+# Optional local services. No daemon starts with the desktop.
+docker
+docker-compose

@@ -1,0 +1,10 @@
+[Default Applications]
+inode/directory=thunar.desktop
+text/plain=codium.desktop
+text/csv=codium.desktop
+application/json=codium.desktop
+text/html=chromium.desktop
+x-scheme-handler/http=chromium.desktop
+x-scheme-handler/https=chromium.desktop
+application/vnd.tcpdump.pcap=org.wireshark.Wireshark.desktop
+application/vnd.sqlite3=sqlitebrowser.desktop

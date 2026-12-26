@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Start a new tmux session (Super+Enter)
+Exec=xfce4-terminal --command="tmux new-session"
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+StartupWMClass=Xfce4-terminal

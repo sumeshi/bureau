@@ -17,6 +17,11 @@ done
 record=$(echo '{"host":"operator","count":1}' |
     "$bin/qlt" load --stdin-format jsonl - select host - show --format jsonl)
 [[ $record == '{"host":"operator"}' ]]
+"$bin/yr" --version
+"$bin/magika" --version
+[[ $("$bin/magika" --format '%l' airootfs/usr/share/backgrounds/bureau.png) == png ]]
+cmp airootfs/opt/bureau/magika/RUST-NOTICES.txt ../../branding/licenses/magika/RUST-NOTICES.txt
+"$bin/imhex" --appimage-version
 "$bin/trivium" --appimage-version
 locales=(airootfs/opt/bureau/vscodium/locales/*.pak)
 [[ ${#locales[@]} == 2 ]]

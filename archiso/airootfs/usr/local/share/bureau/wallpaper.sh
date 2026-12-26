@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# An i3 restart closes the output subscription. Keep only one watcher on reload.
-exec 9>"$XDG_RUNTIME_DIR/bureau-wallpaper.lock"
-flock -w 1 9 || exit 0
-
-# Recenter the logo when the VM display changes resolution.
-paint() {
-    feh --no-fehbg --image-bg '#0c111b' --bg-max /usr/share/backgrounds/bureau.png
-}
-paint
-i3-msg -m -t subscribe '["output"]' | while read -r _; do
-    paint
-done
+# Xfdesktop identifies screens by their virtual display connector.
+while read -r output; do
+    base="/backdrop/screen0/monitor$output/workspace0"
+    xfconf-query -c xfce4-desktop -p "$base/last-image" >/dev/null 2>&1 && continue
+    xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s /usr/share/backgrounds/bureau.png
+    xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 4
+    xfconf-query -c xfce4-desktop -p "$base/color-style" -n -t int -s 0
+    xfconf-query -c xfce4-desktop -p "$base/rgba1" -n \
+        -t double -s 0.047059 -t double -s 0.066667 -t double -s 0.105882 -t double -s 1
+done < <(xrandr --query | awk '$2 == "connected" { print $1 }')

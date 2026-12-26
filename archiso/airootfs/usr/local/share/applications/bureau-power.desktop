@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Power
+Exec=bash /usr/local/share/bureau/power.sh
+Icon=bureau-power
+NoDisplay=true

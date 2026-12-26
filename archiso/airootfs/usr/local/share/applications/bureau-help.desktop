@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Shortcuts
+Exec=bash /usr/local/share/bureau/shortcuts.sh
+Icon=bureau-help
+Categories=Utility;X-Bureau;

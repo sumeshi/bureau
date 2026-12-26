@@ -12,6 +12,11 @@ import tomllib
 from urllib.request import urlopen
 import zipfile
 
+if __package__:
+    from . import xfwm
+else:
+    import xfwm
+
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "manifests/tools.lock.toml"
 BUILD = ROOT / "build"
@@ -57,7 +62,7 @@ def install(name, tool, root):
                 if Path(item).is_absolute() or ".." in Path(item).parts:
                     raise ValueError(f"Unsafe zip entry: {item}")
             bundle.extractall(dest)
-    elif tool["url"].endswith(".tar.gz"):
+    elif tool["url"].endswith((".tar.gz", ".tar.xz")):
         with tarfile.open(archive) as bundle:
             bundle.extractall(dest, filter="data")
     else:
@@ -65,6 +70,10 @@ def install(name, tool, root):
 
     for filename, spec in tool.get("files", {}).items():
         shutil.copyfile(asset(spec), dest / filename)
+
+    notices = ROOT / "branding/licenses" / name
+    if notices.is_dir():
+        shutil.copytree(notices, dest, dirs_exist_ok=True)
 
     bindir = root / "usr/local/bin"
     bindir.mkdir(parents=True, exist_ok=True)
@@ -82,6 +91,7 @@ def stage(tools):
         profile = Path(work) / "profile"
         shutil.copytree(ROOT / "archiso", profile, symlinks=True)
         root = profile / "airootfs"
+        xfwm.generate(root / "usr/share/themes/Bureau/xfwm4")
         wallpaper = root / "usr/share/backgrounds/bureau.png"
         wallpaper.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "branding/wallpaper.png", wallpaper)
@@ -108,11 +118,18 @@ def main(action):
         stage(tools)
     elif action in ("fetch", "verify"):
         for name, tool in tools.items():
-            for spec in [tool, *tool.get("files", {}).values()]:
+            for spec in [tool, *tool.get("files", {}).values(), *tool.get("sources", {}).values()]:
                 asset(spec, download=action == "fetch")
             print(f"Verified {name}")
+    elif action == "sources":
+        for tool in tools.values():
+            for filename, spec in tool.get("sources", {}).items():
+                if Path(filename).name != filename:
+                    raise ValueError(f"Invalid source filename: {filename}")
+                (ROOT / "out").mkdir(exist_ok=True)
+                shutil.copyfile(asset(spec), ROOT / "out" / filename)
     else:
-        raise SystemExit("Expected fetch, verify or profile")
+        raise SystemExit("Expected fetch, verify, profile or sources")
 
 
 if __name__ == "__main__":

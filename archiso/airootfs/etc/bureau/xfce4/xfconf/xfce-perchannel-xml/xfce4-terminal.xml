@@ -1,0 +1,22 @@
+<channel name="xfce4-terminal" version="1.0">
+  <property name="font-name" type="string" value="Hack Nerd Font Mono 11"/>
+  <property name="font-use-system" type="bool" value="false"/>
+  <property name="misc-menubar-default" type="bool" value="false"/>
+  <property name="misc-toolbar-default" type="bool" value="false"/>
+  <property name="misc-show-relaunch-dialog" type="bool" value="false"/>
+  <property name="dropdown-width" type="uint" value="92"/>
+  <property name="dropdown-height" type="uint" value="42"/>
+  <property name="dropdown-animation-time" type="uint" value="0"/>
+  <property name="dropdown-status-icon" type="bool" value="false"/>
+  <property name="dropdown-keep-above" type="bool" value="true"/>
+  <property name="dropdown-keep-open-default" type="bool" value="true"/>
+  <property name="dropdown-parameters-once" type="bool" value="true"/>
+  <property name="dropdown-move-to-active" type="bool" value="true"/>
+  <property name="dropdown-always-show-tabs" type="bool" value="false"/>
+  <property name="color-use-theme" type="bool" value="false"/>
+  <property name="color-background" type="string" value="#151D2A"/>
+  <property name="color-foreground" type="string" value="#E3E8EF"/>
+  <property name="color-cursor-use-default" type="bool" value="false"/>
+  <property name="color-cursor" type="string" value="#F4B765"/>
+  <property name="color-palette" type="string" value="#0C111B;#F28D8D;#87CEAC;#F4B765;#93B9E3;#B8A4DB;#8ACED6;#D9DFE7;#64748B;#FFA1A1;#A2DFBB;#FFCE8C;#A9C7EA;#D0BAF2;#A7E8ED;#FFFFFF"/>
+</channel>

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Applications
+Comment=Search applications (Super+D)
+Exec=rofi -config /etc/bureau/rofi.rasi -show drun
+Icon=bureau-menu
+NoDisplay=true

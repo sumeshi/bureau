@@ -5,4 +5,4 @@ StartupWMClass=trivium-desktop
 GenericName=Log Viewer
 Exec=/usr/local/bin/trivium
 Icon=trivium
-Categories=Utility;
+Categories=Utility;X-Bureau;

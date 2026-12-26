@@ -1,63 +1,72 @@
-# SIPDEP Bureau (i3)
+# SIPDEP Bureau
 
-SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual machine. The operator works with data that has already been collected. Acquisition and preservation are outside the scope of the project.
+An Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual machine. Work with previously collected data. Acquisition and preservation are outside the scope of the project.
 
-![SIPDEP Bureau desktop](docs/desktop.png)
+![SIPDEP Bureau on Xfce](docs/desktop.png)
 
-[Launcher](docs/launcher.png) | [Drop-down terminal](docs/terminal.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
+[Window controls](docs/windows.png) | [Launcher](docs/launcher.png) | [Drop-down terminal](docs/terminal.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-This branch runs i3 on X11 with a single top panel. The screenshots show a QEMU guest using the profile's packages and settings on a test disk. The [Plasma build](https://github.com/sumeshi/bureau/tree/develop) remains on `develop`.
+This branch uses Xfce on X11. The screenshots show a QEMU guest with the profile's packages and settings on a test disk. The [i3](https://github.com/sumeshi/bureau/tree/i3) and [Plasma](https://github.com/sumeshi/bureau/tree/develop) versions remain available for comparison.
 
 ## Download a development image
 
-Each push to `i3` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Ai3). Sign in to GitHub with read access to this repository, open a successful **Build live ISO** run and scroll to **Artifacts**. The downloads expire after seven days.
+Each push to `xfce` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Axfce). Sign in to GitHub with read access to the repository, open a successful **Build live ISO** run and scroll to **Artifacts**. Downloads expire after seven days.
 
-The complete ISO has a **1 GB limit (1,000,000,000 bytes)**, including BIOS and UEFI boot files. The checksum and manifests download separately.
+- Download `sipdep-bureau-xfce-*.iso` directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
+- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, installed Arch package versions, tool lock file and upstream ImHex source archive.
 
-- Download the `sipdep-bureau-i3-*.iso` file directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
-- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, the installed Arch package versions and the tool lock file.
-
-To check the image, extract the metadata beside it and run the following command in that directory.
+Extract the metadata beside the ISO and verify the download.
 
 ```sh
-sha256sum -c sipdep-bureau-i3-*.iso.sha256
+sha256sum -c sipdep-bureau-xfce-*.iso.sha256
 ```
+
+The build summary reports the image size. Aim for a compact image around 1 GB when practical. Preserve the analysis tools when their dependencies take the image over that target.
 
 ## Using the live session
 
-The desktop signs in as `operator` and displays times in UTC. **Save results on a separate work disk.** Changes in the live home directory disappear on reboot. The default writable overlay is 256 MiB. For a larger temporary workspace, add `cow_spacesize=1G` to the boot options on a VM with sufficient RAM.
+Start with 2 virtual CPUs and at least 4 GiB of RAM. The desktop signs in as `operator` with an English interface and UTC clock. **Save results on a separate work disk.** The live home directory disappears on reboot. The temporary overlay grows on demand up to 1 GiB. Adjust `cow_spacesize` in the boot options to change this limit.
 
-### Window controls
+### Desktop controls
 
-**Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts it.
+1. Click the grid at the top left to find an application. The next five buttons open **Thunar**, **Terminal**, **Trivium**, **VSCodium** and **Chromium**. Select **Settings Manager** in the launcher to change the desktop or display resolution.
+2. Drag a title bar to move a window. Double-click it to maximize or restore. Use the buttons at the upper right to minimize, maximize or close. Click an application in the top task list to bring it back.
+3. Press **F12** to open a terminal over your work. Press it again to hide the terminal. The same tmux session returns with its input intact. The regular terminal button opens a separate session.
+4. Click **?** on the top panel for a searchable guide. Type `window` or `terminal` to filter the list. Press **Esc** to close it. The power button opens a menu with Cancel selected.
 
-1. Click **?** on the top panel or press **Super-/** to open the shortcut guide over your work. Type a word such as `terminal` or `float` to filter the list. Press **Esc** or **Super-/** to dismiss it.
-2. Click **BUREAU** to launch an app or use the icons for Thunar, Alacritty, Trivium and VSCodium. New windows tile by default. Press **Super-Shift-Space** to float the current window, then hold Super and drag with the left mouse button to move it or the right button to resize it.
-3. Press **F12** or **Super-Backtick** for a terminal on top of your application. Press either shortcut again to hide it. The same tmux session follows you between workspaces. Right-click the terminal icon for the same toggle. Opening the overlay leaves i3 fullscreen mode.
-4. Click a window to focus it. The top panel shows its title. Click the title to switch windows or the **×** next to it to close that window. This is a Polybar control that asks i3 to close the displayed window. VSCodium has its own close button. **Super-Shift-Q** also works with the panel hidden.
-
-The power button opens a menu with Cancel selected.
+**Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts shortcuts.
 
 | Shortcut | Action |
 | --- | --- |
-| Super-/ | Toggle the searchable shortcut guide. |
-| Super-D, Super-Tab | Search applications or open windows with Rofi. |
-| Super-Enter, F12 | Start a tiled terminal or toggle the drop-down terminal. |
-| Super-E, Super-C | Open Thunar or VSCodium. |
-| Super-H/J/K/L | Focus left, down, up or right. Add Shift to move the window. |
-| Super-1 through Super-9 | Switch workspaces. Add Shift to send the current window there. |
-| Super-B, Super-V | Split horizontally or vertically for the next window. |
-| Super-W, Super-T | Use tabs or return to a split layout. |
-| Super-Shift-Space, Super-Space | Toggle floating or switch focus between floating and tiled windows. |
-| Super-R, then H/J/K/L | Resize. Press Enter or Esc to finish. |
-| Super-F, Super-Shift-Q | Toggle fullscreen or close the window. |
+| Super-/ | Toggle the shortcut guide. |
+| Super-D | Search applications. |
+| Alt-Tab, Super-Tab | Cycle through windows or search by title. |
+| Super-Enter | Start a new terminal with tmux and Fish. |
+| F12, Super-Backtick | Toggle the drop-down terminal. |
+| Super-E, Super-C, Super-B | Open Thunar, VSCodium or Chromium. |
+| Super-Left, Super-Right | Place the current window on the left or right half of the screen. |
+| Super-Up, Super-Down | Maximize or restore, or minimize. |
+| Super-F, Alt-F4 | Toggle fullscreen or close the active window. |
+| Super-1 through Super-4 | Switch workspace. Add Shift to send the current window there. |
 | Super-Shift-E | Open the power menu. |
 
-To change the bindings during a session, edit `~/.config/i3/config` and press Super-Shift-C. The shortcut guide describes the defaults.
+### Working with local data
+
+| Task | Start here |
+| --- | --- |
+| Compare an event log and a report | Open Trivium and VSCodium. Use Super-Left and Super-Right to place them side by side. |
+| Inspect a local HTML report | Press Super-B and use Ctrl-O in Chromium. |
+| Rename a group of working copies | Select them in Thunar and press F2. The Bulk Rename tool lives inside the file manager. |
+| Review a saved capture | Open Wireshark or run `tshark -r trace.pcapng -c 10`. |
+| Examine an existing E01 image | Use `ewfinfo case.E01` and `mmls case.E01`. The Sleuth Kit can read EWF directly. |
+| Browse databases | Launch DB Browser for SQLite, or use `sqlite3` or `duckdb` in a terminal. |
+| Identify a file and inspect its bytes | Compare `file sample` with `magika sample`. Open the working copy in ImHex. |
+
+See the [tool inventory](ROADMAP.md#current-tools) for the full list. Volatility 3 needs matching symbols for offline analysis. Docker Engine and Compose are installed. The daemon stays off and `operator` has no privileged socket access. No container images or Elasticsearch server are bundled.
 
 ### Terminal and search
 
-Alacritty starts tmux with Fish. **F12** brings the same terminal to the current workspace. Hiding it leaves the session running. Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
+Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
 
 | In Fish | Action |
 | --- | --- |
@@ -114,12 +123,12 @@ make iso
 | `make fetch` | Download missing Linux releases and notices and verify their SHA-256 digests. |
 | `make verify` | Check the cached files offline. |
 | `make profile` | Fetch and verify the tools, then stage a fresh profile in `build/profile/`. |
-| `make smoke` | Run 11 command-line tools, process JSONL with Quilt, check the AppImage runtime and VSCodium CLI, and verify executable permissions. |
+| `make smoke` | Run pinned commands, process JSONL with Quilt, identify a PNG with Magika, check both AppImage runtimes and verify permissions. |
 | `make iso` | Stage the profile and run `mkarchiso` in a fresh work directory. The image goes in `out/`. |
-| `make check-iso ISO=path/to/image.iso` | Check the size limit, both boot entries, the live filesystem checksum, package list, tool lock file and desktop settings. |
+| `make check-iso ISO=path/to/image.iso` | Report the size and check both boot entries, the live filesystem checksum, package list, tool lock file and desktop settings. |
 | `make wallpaper` | Regenerate the checked-in wallpaper with Inkscape. |
 
-The ISO check uses `xorriso`, `unsquashfs` and `cmp` and needs about 2 GiB of temporary space. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
+The ISO check uses `xorriso`, `unsquashfs` and `cmp` and needs temporary space roughly equal to the ISO size. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
 
 A restricted container can download the archive packages yet still deny the mounts required by `pacstrap`. In that case, build in an Arch VM.
 
@@ -136,7 +145,7 @@ sudo mkarchiso -v -r -w "$work/archiso" \
 Install `qemu-desktop` on an Arch host for the graphical test. This BIOS example starts the most recent image without a network interface or a host disk attached.
 
 ```sh
-iso=$(find out -name 'sipdep-bureau-i3-*-x86_64.iso' | sort | tail -n 1)
+iso=$(find out -name 'sipdep-bureau-xfce-*-x86_64.iso' | sort | tail -n 1)
 make check-iso ISO="$iso"
 qemu-system-x86_64 -cpu max -m 4G -smp 2 -vga virtio -nic none -boot d -cdrom "$iso"
 ```
@@ -145,13 +154,14 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 
 ## Maintaining the profile
 
-- The root filesystem and initramfs use XZ compression. Budget extra build time and CPU for decompression in software-emulated VMs. The live root skips the kernel copy already provided to both boot loaders.
+- The root filesystem uses Zstandard for fast decompression in a VM. The initramfs uses XZ to save space on both boot paths. The live root skips the kernel copy already provided to both boot loaders.
 - The English VM profile omits non-English message catalogs, most regional fonts, development headers, static libraries, man and info pages, Wi-Fi and hardware capture drivers. Some scripts may lack font coverage. Keep licenses and notices when changing the exclusions in `pacman.conf`.
 - Trivium uses its bundled WebKit. Check that the AppImage opens offline after updating it. Keep the sandbox helpers installed.
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
-- [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses six [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
+- [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
+- [xfwm.py](scripts/xfwm.py) generates the native Bureau window frames and controls at build time. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) are copied to the operator profile at startup.
 - The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 
 The repository code is available under the [MIT License](LICENSE). The logo and bundled software have their own terms. See the [release checklist](ROADMAP.md#before-distribution) before redistributing an image.

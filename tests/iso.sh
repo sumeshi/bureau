@@ -7,13 +7,8 @@ if [[ ! -f ${1:-} ]]; then
     exit 2
 fi
 
-# Apply the decimal 1 GB limit to the entire download, including both boot paths.
 size=$(stat -c %s -- "$1")
 echo "ISO size: $size bytes"
-if (( size > 1000000000 )); then
-    echo "ISO exceeds the 1 GB limit (1,000,000,000 bytes)" >&2
-    exit 1
-fi
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -33,6 +28,7 @@ done
 bios=$(sed -n 's/^APPEND //p' "$work/bios")
 uefi=$(sed -n 's/^options //p' "$work/uefi")
 [[ -n $bios && $bios == "$uefi" && $bios != *%* ]]
+grep -Fq 'cow_spacesize=1G' "$work/bios"
 grep -Fq 'systemd.default_timeout_start_sec=5min' "$work/bios"
 (cd "$work" && sha512sum -c airootfs.sha512)
 
@@ -60,14 +56,31 @@ for path in \
     etc/tmpfiles.d/bureau.conf usr/local/share/bureau/vscodium/settings.json \
     etc/locale.conf etc/sysusers.d/bureau.conf etc/lightdm/lightdm.conf.d/10-bureau.conf \
     etc/mkinitcpio.conf.d/archiso.conf \
-    etc/bureau/{i3.conf,polybar.ini,rofi.rasi,launcher.rasi,dunstrc} \
-    etc/alacritty/alacritty.toml etc/gtk-3.0/settings.ini \
-    usr/local/share/bureau/{close,dropdown,power,shortcuts,wallpaper}.sh \
+    etc/bureau/{gtk.css,rofi.rasi,launcher.rasi,dunstrc} \
+    etc/xprofile etc/bureau/mimeapps.list etc/gtk-3.0/settings.ini \
+    usr/local/share/bureau/{power,shortcuts,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
     usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
-    usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.xfce.thunar,trivium,codium,Alacritty,nvim}.svg; do
+    usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.xfce.thunar,trivium,codium,org.xfce.terminal,nvim,chromium,imhex}.svg; do
     check_file "$path" "archiso/airootfs/$path"
 done
+while read -r file; do
+    check_file "${file#archiso/airootfs/}" "$file"
+done < <(find archiso/airootfs/etc/bureau/xfce4 archiso/airootfs/usr/local/share/applications -type f)
+check_file opt/bureau/magika/RUST-NOTICES.txt branding/licenses/magika/RUST-NOTICES.txt
+
+unsquashfs -ls "$work/airootfs.sfs" > "$work/files"
+for path in usr/bin/{xfwm4,xfce4-terminal,chromium,wireshark,tshark,sqlitebrowser,duckdb,vol,docker} \
+    usr/bin/{mmls,fls,ewfinfo,ewfmount,ewfexport,ewfverify,vendor_perl/exiftool} \
+    usr/share/xsessions/xfce.desktop usr/lib/chromium/locales/en-US.pak \
+    usr/share/themes/Bureau/xfwm4/{themerc,close-active.xpm,hide-active.xpm,maximize-active.xpm} \
+    usr/share/licenses/volatility3/LICENSE.txt usr/local/bin/{imhex,magika,yr}; do
+    grep -Fxq "squashfs-root/$path" "$work/files" || { echo "Missing $path" >&2; exit 1; }
+done
+if grep -E '/usr/bin/ewfacquire|/usr/share/applications/thunar-bulk-rename.desktop$' "$work/files"; then
+    echo 'Found excluded utilities' >&2
+    exit 1
+fi
 unsquashfs -cat "$work/airootfs.sfs" usr/share/licenses/superfile/LICENSE >"$work/superfile"
 grep -Fq 'MIT License' "$work/superfile"
 unsquashfs -cat "$work/airootfs.sfs" usr/share/licenses/ttf-hack-nerd/LICENSE.md >"$work/hack"

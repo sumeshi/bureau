@@ -1,0 +1,39 @@
+<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="custom" type="empty">
+      <property name="override" type="bool" value="true"/>
+      <property name="&lt;Super&gt;Return" type="string" value="xfce4-terminal --command='tmux new-session'"/>
+      <property name="F12" type="string" value="xfce4-terminal --drop-down --command='tmux new-session -A -s scratch'"/>
+      <property name="&lt;Super&gt;grave" type="string" value="xfce4-terminal --drop-down --command='tmux new-session -A -s scratch'"/>
+      <property name="&lt;Super&gt;e" type="string" value="thunar"/>
+      <property name="&lt;Super&gt;c" type="string" value="codium"/>
+      <property name="&lt;Super&gt;b" type="string" value="chromium"/>
+      <property name="&lt;Super&gt;d" type="string" value="rofi -config /etc/bureau/rofi.rasi -show drun"/>
+      <property name="&lt;Super&gt;Tab" type="string" value="rofi -config /etc/bureau/rofi.rasi -show window"/>
+      <property name="&lt;Super&gt;slash" type="string" value="bash /usr/local/share/bureau/shortcuts.sh"/>
+      <property name="&lt;Shift&gt;&lt;Super&gt;e" type="string" value="bash /usr/local/share/bureau/power.sh"/>
+    </property>
+  </property>
+  <property name="xfwm4" type="empty">
+    <property name="custom" type="empty">
+      <property name="override" type="bool" value="true"/>
+      <property name="&lt;Alt&gt;Tab" type="string" value="cycle_windows_key"/>
+      <property name="&lt;Alt&gt;&lt;Shift&gt;Tab" type="string" value="cycle_reverse_windows_key"/>
+      <property name="&lt;Alt&gt;space" type="string" value="popup_menu_key"/>
+      <property name="&lt;Alt&gt;F4" type="string" value="close_window_key"/>
+      <property name="&lt;Super&gt;f" type="string" value="fullscreen_key"/>
+      <property name="&lt;Super&gt;Left" type="string" value="tile_left_key"/>
+      <property name="&lt;Super&gt;Right" type="string" value="tile_right_key"/>
+      <property name="&lt;Super&gt;Up" type="string" value="maximize_window_key"/>
+      <property name="&lt;Super&gt;Down" type="string" value="hide_window_key"/>
+      <property name="&lt;Super&gt;1" type="string" value="workspace_1_key"/>
+      <property name="&lt;Super&gt;2" type="string" value="workspace_2_key"/>
+      <property name="&lt;Super&gt;3" type="string" value="workspace_3_key"/>
+      <property name="&lt;Super&gt;4" type="string" value="workspace_4_key"/>
+      <property name="&lt;Shift&gt;&lt;Super&gt;1" type="string" value="move_window_workspace_1_key"/>
+      <property name="&lt;Shift&gt;&lt;Super&gt;2" type="string" value="move_window_workspace_2_key"/>
+      <property name="&lt;Shift&gt;&lt;Super&gt;3" type="string" value="move_window_workspace_3_key"/>
+      <property name="&lt;Shift&gt;&lt;Super&gt;4" type="string" value="move_window_workspace_4_key"/>
+    </property>
+  </property>
+</channel>

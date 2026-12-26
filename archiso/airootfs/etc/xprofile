@@ -1,0 +1,2 @@
+# Set the wallpaper for this VM's display before Xfdesktop starts.
+bash /usr/local/share/bureau/wallpaper.sh

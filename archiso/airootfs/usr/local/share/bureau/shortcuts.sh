@@ -16,19 +16,16 @@ Super + D             Find an application
 Super + Enter         Open a new terminal
 Super + E             Browse files in Thunar
 Super + C             Open VSCodium
-Super + Tab           Switch windows
-Super + Shift + Q     Close the active window
-Super + Shift + Space Float a window or tile it again
+Super + B             Open Chromium
+Alt + Tab             Cycle through windows
+Super + Tab           Find an open window
+Alt + F4              Close the active window
+Super + Left / Right  Place a window on half the screen
+Super + Up            Maximize or restore a window
+Super + Down          Minimize a window
 Super + F             Toggle fullscreen
-Super + 1-9           Change workspace
-Super + Shift + 1-9   Send a window to a workspace
-Super + H/J/K/L       Focus left, down, up or right
-Add Shift to H/J/K/L  Move the focused window
-Super + Space         Focus the floating or tiled layer
-Super + drag          Move or resize a floating window
-Super + R             Resize with H/J/K/L, then Esc
-Super + B / V         Split horizontally or vertically
-Super + W / T         Use tabs or return to a split
+Super + 1-4           Change workspace
+Super + Shift + 1-4   Send a window to a workspace
 Super + Shift + E     Reboot or power off
 Ctrl + B, then ?      Show tmux shortcuts
 Ctrl + R              Search Fish history

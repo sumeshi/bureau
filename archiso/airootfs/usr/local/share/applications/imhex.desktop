@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ImHex
+GenericName=Hex Editor
+Exec=/usr/local/bin/imhex %U
+Icon=imhex
+StartupWMClass=ImHex
+Categories=Development;IDE;

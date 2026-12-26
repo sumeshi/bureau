@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sourced by mkarchiso from the staged profile directory.
-iso_name="sipdep-bureau-i3"
+iso_name="sipdep-bureau-xfce"
 iso_label="SIPDEP_BUREAU"
 iso_publisher="SIPDEP"
 iso_application="SIPDEP Bureau"
@@ -10,7 +10,7 @@ bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=(
-    '-comp' 'xz' '-b' '1M'
+    '-comp' 'zstd' '-Xcompression-level' '17' '-b' '1M'
     # Both boot loaders already have the kernel by the time the live root is packed.
     '-wildcards' '-e' 'usr/lib/modules/*/vmlinuz'
 )

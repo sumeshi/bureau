@@ -6,13 +6,21 @@ Licensed under the Apache License, Version 2.0. See LICENSE.
 https://github.com/carbon-design-system/carbon/tree/472442bb88ab79334bf413b51665615cb06d44bd/packages/icons
 https://registry.npmjs.org/@carbon/icons/-/icons-11.94.0.tgz
 
-The SVG filenames and foreground color were changed for the dark desktop.
-Their geometry is unchanged. No affiliation or endorsement is implied.
+The SVGs were renamed and recolored for the dark desktop. Stroke weights
+and scaling were adjusted for small panel icons. No affiliation or
+endorsement is implied.
 
 Source SVGs from package/svg/32 and the corresponding theme names
 switcher          bureau-menu
 folder            org.xfce.thunar
-document--view    trivium
-code              codium
-terminal          Alacritty, utilities-terminal
+terminal          org.xfce.terminal, utilities-terminal
 edit              nvim
+code              codium
+data--view--alt   trivium
+earth             chromium
+activity          org.wireshark.Wireshark, wireshark
+db2--database     sqlitebrowser
+chip              imhex
+help              bureau-help
+power             bureau-power
+settings--adjust  org.xfce.settings.manager

@@ -1,10 +1,8 @@
 import configparser
 import hashlib
 from json import loads
-import os
 from pathlib import Path
 import struct
-import subprocess
 import tempfile
 import tomllib
 import unittest
@@ -12,7 +10,7 @@ from unittest.mock import patch
 import xml.etree.ElementTree as ET
 import zipfile
 
-from scripts import tools, wallpaper
+from scripts import tools, wallpaper, xfwm
 
 PROFILE = tools.ROOT / "archiso"
 ROOT = PROFILE / "airootfs"
@@ -22,7 +20,7 @@ class Assets(unittest.TestCase):
     def test_locked_commands(self):
         commands = set()
         for tool in tomllib.loads(tools.LOCK.read_text()).values():
-            for spec in [tool, *tool.get("files", {}).values()]:
+            for spec in [tool, *tool.get("files", {}).values(), *tool.get("sources", {}).values()]:
                 self.assertRegex(spec["sha256"], r"^[a-f0-9]{64}$")
                 self.assertTrue(spec["url"].startswith("https://"))
                 self.assertNotIn("/latest/", spec["url"])
@@ -30,6 +28,7 @@ class Assets(unittest.TestCase):
             commands.update(tool["commands"])
         self.assertEqual(commands, {
             "evtx2es", "evtx2json", "mft2es", "mft2json", "prefetch2es", "prefetch2json",
+            "imhex", "magika", "yr",
             "reg2es", "reg2json", "ntfsfind", "ntfsdump", "qlt", "trivium", "codium",
         })
 
@@ -68,81 +67,97 @@ class Desktop(unittest.TestCase):
         config = configparser.ConfigParser()
         config.read(ROOT / "etc/lightdm/lightdm.conf.d/10-bureau.conf")
         user = config["Seat:*"]["autologin-user"]
-        self.assertEqual(config["Seat:*"]["autologin-session"], "i3")
+        self.assertEqual(config["Seat:*"]["autologin-session"], "xfce")
         self.assertIn(f"m {user} autologin", (ROOT / "etc/sysusers.d/bureau.conf").read_text())
         self.assertEqual(user, "operator")
         self.assertIn(f"/home/{user} /usr/bin/fish", (ROOT / "etc/sysusers.d/bureau.conf").read_text())
         self.assertIn(f"/home/{user} 0750 {user} {user}", (ROOT / "etc/tmpfiles.d/bureau.conf").read_text())
         self.assertEqual((ROOT / "etc/systemd/system/display-manager.service").readlink().name, "lightdm.service")
         self.assertIn(
-            f"C /home/{user}/.config/i3/config 0600 {user} {user} - /etc/bureau/i3.conf",
+            f"C /home/{user}/.config/xfce4 0700 {user} {user} - /etc/bureau/xfce4",
             (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines(),
         )
         packages = set((PROFILE / "packages.x86_64").read_text().splitlines())
         required = {
-            "lightdm", "lightdm-gtk-greeter", "xorg-server", "xorg-xprop", "i3-wm", "polybar", "alacritty",
-            "thunar", "feh", "rofi", "dunst", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
-            "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd",
+            "lightdm", "lightdm-gtk-greeter", "xorg-server", "xfwm4", "xfce4-session",
+            "xfce4-panel", "xfce4-terminal", "xfdesktop", "xfce4-settings", "xorg-xrandr",
+            "thunar", "rofi", "dunst", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
+            "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd", "chromium",
+            "wireshark-cli", "wireshark-qt", "libewf", "fuse2", "sleuthkit", "volatility3",
+            "duckdb", "sqlitebrowser", "perl-image-exiftool", "docker", "docker-compose",
         }
         self.assertFalse(required - packages)
-        self.assertFalse({"plasma-desktop", "plasma-workspace", "kwin", "yakuake"} & packages)
+        self.assertFalse({"plasma-desktop", "kwin", "i3-wm", "polybar", "alacritty", "yara"} & packages)
 
-    def test_panel_and_keys(self):
-        panel = configparser.ConfigParser(interpolation=None)
-        panel.read(ROOT / "etc/bureau/polybar.ini")
-        bar = panel["bar/bureau"]
-        self.assertFalse(bar.getboolean("bottom"))
-        for part in ("modules-left", "modules-center", "modules-right"):
-            for name in bar[part].split():
-                self.assertIn("module/" + name, panel)
-        config = (ROOT / "etc/bureau/i3.conf").read_text()
-        self.assertIn("polybar --config=/etc/bureau/polybar.ini bureau", config)
-        self.assertIn("bindsym F12 exec --no-startup-id bash $tools/dropdown.sh", config)
-        self.assertIn("bindsym $mod+grave exec --no-startup-id bash $tools/dropdown.sh", config)
-        self.assertIn("bindsym $mod+Shift+space floating toggle", config)
-        self.assertIn("bindsym $mod+d exec --no-startup-id $rofi -show drun", config)
+    def channel(self, name):
+        directory = ROOT / "etc/bureau/xfce4/xfconf/xfce-perchannel-xml"
+        root = ET.parse(directory / f"{name}.xml").getroot()
+        self.assertEqual(root.get("name"), name)
+        return root
 
-    def test_shortcuts_and_close_button(self):
-        panel = configparser.ConfigParser(interpolation=None)
-        panel.read(ROOT / "etc/bureau/polybar.ini")
-        bar = panel["bar/bureau"]
-        self.assertIn("title close", bar["modules-center"])
-        self.assertIn("help", bar["modules-left"].split())
-        self.assertEqual(panel["module/close"]["tail"], "true")
-        self.assertTrue(panel["module/close"]["exec"].endswith("/close.sh"))
-        self.assertTrue(panel["module/help"]["click-left"].endswith("/shortcuts.sh"))
-        config = (ROOT / "etc/bureau/i3.conf").read_text()
-        self.assertIn("bindsym $mod+slash exec --no-startup-id bash $tools/shortcuts.sh", config)
+    def test_top_panel(self):
+        channel = self.channel("xfce4-panel")
+        panels = channel.find("property[@name='panels']")
+        self.assertEqual([p.get("value") for p in panels.findall("value")], ["1"])
+        bar = panels.find("property[@name='panel-1']")
+        self.assertIn("p=6;", bar.find("property[@name='position']").get("value"))
+        ids = bar.findall("property[@name='plugin-ids']/value")
+        plugins = [channel.find(f".//property[@name='plugin-{i.get('value')}']") for i in ids]
+        self.assertIn("tasklist", [p.get("value") for p in plugins])
+        launchers = [p.find("property[@name='items']/value").get("value")
+                     for p in plugins if p.get("value") == "launcher"]
+        self.assertEqual([Path(item).name for item in launchers], [
+            "bureau-apps.desktop", "thunar.desktop", "xfce4-terminal.desktop",
+            "trivium.desktop", "codium.desktop", "chromium.desktop",
+            "bureau-help.desktop", "bureau-power.desktop",
+        ])
+        for name in launchers:
+            if name in ("/usr/share/applications/chromium.desktop", "/usr/share/applications/thunar.desktop"):
+                continue
+            entry = configparser.ConfigParser(interpolation=None)
+            entry.read(ROOT / name.lstrip("/"))
+            icon = entry["Desktop Entry"]["Icon"]
+            self.assertTrue((ROOT / f"usr/share/icons/Bureau/scalable/apps/{icon}.svg").is_file())
+
+    def test_native_window_controls(self):
+        general = self.channel("xfwm4").find("property[@name='general']")
+        self.assertEqual(general.find("property[@name='theme']").get("value"), "Bureau")
+        self.assertTrue(general.find("property[@name='button_layout']").get("value").endswith("|HMC"))
+        with tempfile.TemporaryDirectory() as tmp:
+            xfwm.generate(Path(tmp))
+            for button in ("hide", "maximize", "maximize-toggled", "close"):
+                for state in ("active", "inactive", "prelight", "pressed"):
+                    xpm = (Path(tmp) / f"{button}-{state}.xpm").read_text()
+                    self.assertIn(f'"{xfwm.WIDTH} {xfwm.HEIGHT} ', xpm)
+
+    def test_shortcuts(self):
+        channel = self.channel("xfce4-keyboard-shortcuts")
+        def bindings(group):
+            node = channel.find(f"property[@name='{group}']/property[@name='custom']")
+            values = {p.get("name"): p.get("value") for p in node}
+            self.assertEqual(values.pop("override"), "true")
+            self.assertEqual(len(values), len(node) - 1)
+            return values
+
+        apps, wm = bindings("commands"), bindings("xfwm4")
+        self.assertTrue(apps.keys().isdisjoint(wm))
+        self.assertEqual(apps["F12"], apps["<Super>grave"])
+        self.assertIn("--drop-down", apps["F12"])
+        self.assertIn("tmux new-session -A -s scratch", apps["F12"])
+        self.assertIn("tmux new-session", apps["<Super>Return"])
+        self.assertIn("shortcuts.sh", apps["<Super>slash"])
+        self.assertIn("-show drun", apps["<Super>d"])
+        self.assertEqual(apps["<Super>b"], "chromium")
+        self.assertEqual(wm["<Alt>F4"], "close_window_key")
+        self.assertEqual(wm["<Super>Left"], "tile_left_key")
         guide = (ROOT / "usr/local/share/bureau/shortcuts.sh").read_text()
-        self.assertIn("Escape,Super+slash", guide)
-        for key in ("F12", "Super + Shift + Q", "Super + Shift + Space"):
+        for key in ("F12", "Alt + F4", "Super + B", "Escape,Super+slash"):
             self.assertIn(key, guide)
 
-    def test_close_targets_only_the_displayed_window(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            xprop = Path(tmp) / "xprop"
-            xprop.write_text("""#!/bin/sh
-case "$1" in
-    -root) for id in 0x0 0x2a 0x2b 0x2c; do echo "window id # $id"; done ;;
-    -id) case "$2" in
-        0x2a) echo 'WM_CLASS(STRING) = "thunar", "Thunar"' ;;
-        0x2b) echo 'WM_CLASS(STRING) = "codium", "VSCodium"' ;;
-        *) exit 1 ;;
-    esac ;;
-esac
-""")
-            xprop.chmod(0o755)
-            result = subprocess.run(
-                ["bash", ROOT / "usr/local/share/bureau/close.sh"],
-                env=dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"]),
-                capture_output=True, text=True, check=True,
-            )
-            self.assertEqual(result.stdout.splitlines(), ["", "%{A1:i3-msg '[id=42] kill':}  ×  %{A}", "", ""])
-
     def test_terminal_profile(self):
-        profile = tomllib.loads((ROOT / "etc/alacritty/alacritty.toml").read_text())
-        self.assertEqual(profile["font"]["normal"]["family"], "Hack Nerd Font Mono")
-        self.assertEqual(profile["terminal"]["shell"]["program"], "/usr/bin/tmux")
+        terminal = self.channel("xfce4-terminal")
+        self.assertIn("Hack Nerd Font Mono", terminal.find("property[@name='font-name']").get("value"))
+        self.assertEqual(terminal.find("property[@name='dropdown-keep-above']").get("value"), "true")
         picker = "/usr/local/share/bureau/pick.fish"
         self.assertTrue((ROOT / picker.lstrip("/")).is_file())
         tmux = (ROOT / "etc/tmux.conf").read_text()
@@ -180,11 +195,12 @@ esac
         config = configparser.ConfigParser()
         config.read(ROOT / "etc/gtk-3.0/settings.ini")
         icons = shared / "icons" / config["Settings"]["gtk-icon-theme-name"] / "scalable/apps"
-        for name in ["bureau-menu", "org.xfce.thunar", "trivium", "codium", "Alacritty", "nvim"]:
+        for name in ("bureau-menu", "org.xfce.thunar", "trivium", "codium", "org.xfce.terminal", "nvim",
+                     "chromium", "org.wireshark.Wireshark", "sqlitebrowser", "imhex", "bureau-help", "bureau-power"):
             svg = ET.parse(icons / f"{name}.svg").getroot()
             self.assertEqual(svg.get("viewBox"), "0 0 32 32")
             self.assertEqual(svg.get("fill"), "#d9dfe7")
-        self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "Alacritty.svg"))
+        self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "org.xfce.terminal.svg"))
         notices = shared / "licenses/bureau-icons"
         self.assertIn("@carbon/icons", (notices / "NOTICE").read_text())
         self.assertIn("Apache License", (notices / "LICENSE").read_text())

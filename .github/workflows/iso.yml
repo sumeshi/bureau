@@ -2,7 +2,7 @@ name: Build live ISO
 
 on:
   push:
-    branches: [develop, i3]
+    branches: [develop, i3, xfce]
   workflow_dispatch:
 
 permissions:
@@ -64,6 +64,7 @@ jobs:
           mv -- "${images[0]}" "$iso"
           sha256sum "$iso" > "$iso.sha256"
           cp ../manifests/tools.lock.toml .
+          python3 ../scripts/tools.py sources
           echo "iso=$iso" >> "$GITHUB_OUTPUT"
 
       - name: Upload the bootable ISO directly
@@ -84,6 +85,7 @@ jobs:
             out/*.sha256
             out/packages.x86_64.txt
             out/tools.lock.toml
+            out/*-Sources.tar.gz
           if-no-files-found: error
           retention-days: 7
 
@@ -96,7 +98,7 @@ jobs:
             echo "## SIPDEP Bureau"
             echo "[Download ISO]($IMAGE_URL) | [Checksum and manifests]($METADATA_URL)"
             echo
-            stat --format='ISO size in bytes: %s / 1000000000' out/*.iso
+            stat --format='ISO size in bytes: %s' out/*.iso
             echo
             sed "s/^/    /" out/*.sha256
           } >> "$GITHUB_STEP_SUMMARY"
