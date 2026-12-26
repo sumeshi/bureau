@@ -16,15 +16,19 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - name: Test and stage the pinned tools
-        run: |
-          make test
-          make smoke
+      - name: Test the profile
+        run: make test
+
+      - name: Stage and run the pinned tools
+        run: make smoke 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       # pacstrap needs to mount the live filesystem in the disposable runner.
       - name: Build and inspect the image
@@ -41,7 +45,15 @@ jobs:
               test "${#images[@]}" -eq 1
               bash tests/iso.sh "${images[0]}"
               xorriso -osirrox on -indev "${images[0]}" -extract /bureau/pkglist.x86_64.txt /out/packages.x86_64.txt
-            '
+            ' 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Show the build failure in the check summary
+        if: failure()
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          if [[ -s "$log" ]]; then
+            tail -n 12 "$log" | tr '\r' '\n' | cut -c1-240 | sed 's/%/%25/g; s/^/::error::/'
+          fi
 
       - name: Prepare checksums and manifests
         id: files
