@@ -1,4 +1,4 @@
-"""Center the original SIPDEP wordmark on the blog's background."""
+"""Render Horizon with the SIPDEP Bureau wordmark centered at any resolution."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -6,19 +6,20 @@ import subprocess
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-COLOR = "#0c111b"
 SVG = "http://www.w3.org/2000/svg"
 
 
 def wallpaper(width, height, percent):
     ET.register_namespace("", SVG)
-    canvas = ET.Element(f"{{{SVG}}}svg", width=str(width), height=str(height))
-    ET.SubElement(canvas, f"{{{SVG}}}rect", width="100%", height="100%", fill=COLOR)
-    logo = ET.parse(ROOT / "branding/sipdep.svg").getroot()
-    size = width * percent / 100
-    logo.attrib.update(x=str((width - size) / 2), y="0", width=str(size),
-                       height=str(height), preserveAspectRatio="xMidYMid meet")
-    canvas.append(logo)
+    canvas = ET.parse(ROOT / "branding/horizon.svg").getroot()
+    # The planes fill the canvas. Scale both lines of the wordmark uniformly.
+    logo = canvas.find("./*[@id='wordmark']")
+    logo_width = float(logo.find(f"{{{SVG}}}svg").get("width"))
+    scale = width * percent / 100 / logo_width
+    x = (width - float(canvas.get("width")) * scale) / 2
+    y = (height - float(canvas.get("height")) * scale) / 2
+    logo.set("transform", f"translate({x} {y}) scale({scale})")
+    canvas.attrib.update(width=str(width), height=str(height))
     return ET.tostring(canvas, encoding="utf-8")
 
 

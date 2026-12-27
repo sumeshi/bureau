@@ -322,7 +322,7 @@ class Desktop(unittest.TestCase):
         self.assertEqual((ROOT / "etc/locale.conf").read_text().strip(), "LANG=C.UTF-8")
         self.assertEqual((ROOT / "etc/localtime").readlink(), Path("/usr/share/zoneinfo/UTC"))
 
-    def test_wallpaper_and_theme(self):
+    def test_icon_theme(self):
         shared = ROOT / "usr/share"
         config = configparser.ConfigParser()
         config.read(ROOT / "etc/gtk-3.0/settings.ini")
@@ -346,8 +346,15 @@ class Desktop(unittest.TestCase):
         self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "org.xfce.terminal.svg"))
         self.assertIn("@carbon/icons", notice)
         self.assertIn("Apache License", (notices / "LICENSE").read_text())
+
+    def test_horizon_wallpaper(self):
         png = (tools.ROOT / "branding/wallpaper.png").read_bytes()
         self.assertEqual(struct.unpack(">II", png[16:24]), (3840, 2160))
         background, logo = ET.fromstring(wallpaper.wallpaper(1920, 1080, 16))
-        self.assertEqual(background.get("fill"), "#0c111b")
-        self.assertAlmostEqual(float(logo.get("x")) * 2 + float(logo.get("width")), 1920)
+        self.assertEqual([layer.get("fill") for layer in background],
+                         ["#0c111b", "#11243b", "#193557", "#0f1b2c"])
+        self.assertEqual(logo.findtext(".//{*}title"), "SIPDEP Bureau")
+        self.assertEqual(logo.get("transform"), "translate(0.0 0.0) scale(0.5)")
+        # A 4:3 VM should keep the logo centered without stretching it.
+        _, logo = ET.fromstring(wallpaper.wallpaper(1280, 960, 12))
+        self.assertEqual(logo.get("transform"), "translate(160.0 210.0) scale(0.25)")
