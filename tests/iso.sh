@@ -66,6 +66,13 @@ for link in "$profile"/usr/local/bin/*; do
     [[ $target == */opt/bureau/eztools/* ]] || continue
     [[ $(readlink "$work/image/usr/local/bin/${link##*/}") == "$target" ]]
 done
+# Check both commands in each converter bundle and the desktop AppImage.
+for name in {evtx,mft,prefetch,reg}2{es,json} ntfsfind ntfsdump trivium; do
+    link="usr/local/bin/$name"
+    [[ $(readlink "$work/image/$link") == "$(readlink "$profile/$link")" ]]
+    binary=$(realpath -e --relative-to="$profile" "$profile/$link")
+    check_file "$binary" "$profile/$binary"
+done
 for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     usr/share/fonts/noto/NotoSans-Regular.ttf usr/share/fonts/TTF/HackNerdFontMono-Regular.ttf; do
     unsquashfs -cat "$work/airootfs.sfs" "$path" >"$work/resource"

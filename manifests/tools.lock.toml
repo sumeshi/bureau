@@ -1,33 +1,33 @@
 # x86_64 Linux. GitHub release assets are pinned by tag and published SHA-256.
 # Commands point to files relative to each tool's installation directory.
 [evtx2es]
-url = "https://github.com/sumeshi/evtx2es/releases/download/v1.15.2/evtx2es-linux-x64-v1.15.2.zip"
-sha256 = "e5b8e5f86e42c5b2204cea45c7f4688c1258ee20ea3f294c5eb9e486e16d3ca8"
+url = "https://github.com/sumeshi/evtx2es/releases/download/v1.15.3/evtx2es-linux-x64-v1.15.3.zip"
+sha256 = "68adb31e2e28db63d3f651979a160296a20ead9d471a0075d9aaf29b92837619"
 commands = { evtx2es = "evtx2es", evtx2json = "evtx2json" }
 
 [mft2es]
-url = "https://github.com/sumeshi/mft2es/releases/download/v1.14.2/mft2es-linux-x64-v1.14.2.zip"
-sha256 = "d4dfd53598106897da68799d943c803cf6f0b6272dbc14bdc4df901e6f86507c"
+url = "https://github.com/sumeshi/mft2es/releases/download/v1.14.3/mft2es-linux-x64-v1.14.3.zip"
+sha256 = "e5e8000caaa30e14d2e9401cfc671850f60a65389d90ce20a0574f5ac06d1dfb"
 commands = { mft2es = "mft2es", mft2json = "mft2json" }
 
 [prefetch2es]
-url = "https://github.com/sumeshi/prefetch2es/releases/download/v2.10.2/prefetch2es-linux-x64-v2.10.2.zip"
-sha256 = "4e18917e749ed691b614b7619e51cb5bcd888e9c4060313756fdfdc3558a24eb"
+url = "https://github.com/sumeshi/prefetch2es/releases/download/v2.10.3/prefetch2es-linux-x64-v2.10.3.zip"
+sha256 = "e112323ad87d90f75849ab466bb00219072f84304c163dad6bc7228777cc826d"
 commands = { prefetch2es = "prefetch2es", prefetch2json = "prefetch2json" }
 
 [reg2es]
-url = "https://github.com/sumeshi/reg2es/releases/download/v2.7.2/reg2es-linux-x64-v2.7.2.zip"
-sha256 = "a8a64adbaf478123c52dafa54d6752cf8afe9b0d6333bb20a0ad60f021419154"
+url = "https://github.com/sumeshi/reg2es/releases/download/v2.7.3/reg2es-linux-x64-v2.7.3.zip"
+sha256 = "7f393b3a3357a47a4e07a10b60f711d0f5b9924faece9d982ea164e00dc80670"
 commands = { reg2es = "reg2es", reg2json = "reg2json" }
 
 [ntfsfind]
-url = "https://github.com/sumeshi/ntfsfind/releases/download/v3.4.0/ntfsfind-linux-x64-v3.4.0.zip"
-sha256 = "e6a057a9badf860cb34c85eba2635312e0a634f5491786db9dd5b2d409f3cc83"
+url = "https://github.com/sumeshi/ntfsfind/releases/download/v3.4.1/ntfsfind-linux-x64-v3.4.1.zip"
+sha256 = "b22408642bece5d60fbdfdd049aaee54394ee36f4d2496149cd75a1a6aea497c"
 commands = { ntfsfind = "ntfsfind" }
 
 [ntfsdump]
-url = "https://github.com/sumeshi/ntfsdump/releases/download/v3.4.0/ntfsdump-linux-x64-v3.4.0.zip"
-sha256 = "e84bb8805ff4d903b7d6bf8b01400242aa06d14ed6290ad131f1a6c77ba05122"
+url = "https://github.com/sumeshi/ntfsdump/releases/download/v3.4.1/ntfsdump-linux-x64-v3.4.1.zip"
+sha256 = "8825ba7e270b474c30aa886c0b5d582112d6afe13dfa88e828137f3dea0be5a9"
 commands = { ntfsdump = "ntfsdump" }
 
 [quilt]
@@ -41,9 +41,9 @@ url = "https://raw.githubusercontent.com/sumeshi/quilt/v0.10.0/LICENSE"
 sha256 = "89ed1c1198f08b58a7622f236bdc23af991504a6fa3b0cf52d75b8e67037ddbc"
 
 [trivium]
-url = "https://github.com/sumeshi/trivium/releases/download/0.7.0/trivium-linux-x64-v0.7.0.zip"
-sha256 = "0e09e463906d219dee3413a9c14d1dd8c578a7eb3c6cf88217cbc76a4a543b5e"
-commands = { trivium = "Trivium_0.7.0_amd64.AppImage" }
+url = "https://github.com/sumeshi/trivium/releases/download/0.8.0/trivium-linux-x64-v0.8.0.zip"
+sha256 = "2f66155652e083100b9146d7e4fe1e3a9bd2f124bfa5b8c645ae1ed7cac5ed28"
+commands = { trivium = "Trivium_0.8.0_amd64.AppImage" }
 
 [vscodium]
 url = "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-x64-1.143.17232.tar.gz"

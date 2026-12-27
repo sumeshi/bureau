@@ -285,9 +285,9 @@ class Desktop(unittest.TestCase):
 
         # Trivium's preference schema depends on the pinned release.
         trivium = tomllib.loads(tools.LOCK.read_text())["trivium"]
-        self.assertIn("/releases/download/0.7.0/", trivium["url"])
+        self.assertIn("/releases/download/0.8.0/", trivium["url"])
         theme = loads((ROOT / "etc/bureau/trivium-theme.json").read_text())
-        self.assertEqual(theme, {"version": 2, "theme": "trivium"})
+        self.assertEqual(theme, {"theme": "trivium"})
 
         sqlite = configparser.ConfigParser(interpolation=None)
         sqlite.read(ROOT / "etc/bureau/sqlitebrowser.conf")
