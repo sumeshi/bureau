@@ -162,8 +162,14 @@ def build_environment(work):
 
 def publish(src, dest, env):
     def dotnet(action, project, *args):
-        subprocess.run(["dotnet", action, project, "-c", "Release", "--source", src.parent / "feed",
-                        "-v:q", "-m:2", *args], cwd=src, env=env, check=True)
+        # These archives are separate upstream projects. Keep the enclosing Bureau
+        # commit and random extraction paths out of their embedded debug symbols.
+        subprocess.run([
+            "dotnet", action, project, "-c", "Release", "--source", src.parent / "feed",
+            "-p:EnableSourceControlManagerQueries=false", "-p:EnableSourceLink=false",
+            "-p:DeterministicSourcePaths=false", f"-p:PathMap={src.parent}=/_",
+            "-p:EmbedUntrackedSources=false", "-v:q", "-m:2", *args,
+        ], cwd=src, env=env, check=True)
 
     for project in eztools_offline.project_paths(src):
         print(f"Building {project.stem}", flush=True)

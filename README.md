@@ -13,7 +13,7 @@ Bureau uses Xfce on X11. Development takes place on [`develop`](https://github.c
 Each push to `develop` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Adevelop). Sign in to GitHub with read access to the repository, open a successful **Build live ISO** run and scroll to **Artifacts**. Downloads expire after seven days.
 
 - Download `sipdep-bureau-xfce-*.iso` directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
-- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, installed Arch package versions, both tool lock files, the EZ Tools dependency inventory and the upstream ImHex source archive.
+- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, installed Arch package versions, both tool lock files, the EZ Tools dependency inventory and file checksums, and the upstream ImHex source archive.
 
 Extract the metadata beside the ISO and verify the download.
 
@@ -166,7 +166,7 @@ The [color theme](branding/theme-bureau) ships with the editor and works offline
 Use an x86_64 Arch Linux builder with a current package keyring and support for user namespaces and mounts. Run the build from the repository root with Python 3.12 or newer, GNU Make and Bash. The tests and profile build use Inkscape and Pillow to render the wordmark.
 
 ```sh
-sudo pacman -Syu --needed archiso archlinux-keyring diffutils make python inkscape python-pillow
+sudo pacman -Syu --needed archiso archlinux-keyring diffutils git make python inkscape python-pillow
 make test
 make iso
 ```
@@ -213,6 +213,13 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 Git tracks the [source commits and checksums](manifests/eztools.lock.toml), [build steps](scripts/eztools.py), [crash reporting removal](scripts/eztools_offline.py), [serialization adapter](scripts/ez/BureauJson.cs) and [notices](branding/licenses/eztools/). The upstream archives, SDK and NuGet packages are fetched into the ignored `build/cache/` directory. A fresh checkout needs network access for the first fetch. Retain a verified copy of that directory with the matching Bureau commit if you need to rebuild the tools during an upstream outage. The Arch packages for the full ISO have a separate source.
 
 Each `make profile` builds all eleven commands from the pinned inputs. Missing downloads and digest mismatches stop the build. The builder checks string offsets, transaction log replay and ShimCache output using disposable test files. The [ISO check](tests/iso.sh) compares the installed tools and notices with the tested profile before GitHub Actions uploads the image.
+
+Each run includes `eztools.sha256` in `bureau-metadata`. Compare this file across builds to check the tool payload independently of ISO dates. To verify the files in a running guest, open a terminal in the directory containing the extracted metadata and run the following command.
+
+```sh
+manifest="$PWD/eztools.sha256"
+(cd / && sha256sum --quiet -c "$manifest")
+```
 
 ## Maintaining the profile
 

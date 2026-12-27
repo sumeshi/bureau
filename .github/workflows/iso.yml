@@ -72,6 +72,12 @@ jobs:
           sha256sum "$iso" > "$iso.sha256"
           cp ../manifests/{tools,eztools}.lock.toml .
           cp ../build/profile/airootfs/usr/share/licenses/eztools/packages.tsv eztools-packages.tsv
+          # The ISO check compared these files with the ones in the finished image.
+          (
+            cd ../build/profile/airootfs
+            find opt/bureau/eztools opt/bureau/eztools.lock.toml usr/share/licenses/eztools -type f -print0 |
+              LC_ALL=C sort -z | xargs -0 sha256sum
+          ) > eztools.sha256
           "$PYTHON" ../scripts/tools.py sources
           echo "iso=$iso" >> "$GITHUB_OUTPUT"
 
@@ -110,5 +116,6 @@ jobs:
             echo
             stat --format='ISO size in bytes: %s' out/*.iso
             echo
-            sed "s/^/    /" out/*.sha256
+            sed "s/^/    /" out/*.iso.sha256
+            (cd out && sha256sum eztools.sha256) | sed "s/^/    /"
           } >> "$GITHUB_STEP_SUMMARY"
