@@ -1,11 +1,14 @@
 """Build the pinned Eric Zimmerman command line tools for an offline Linux guest."""
 
 from concurrent.futures import ThreadPoolExecutor
+import csv
+import gzip
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tarfile
 import tempfile
@@ -19,12 +22,6 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "manifests/eztools.lock.toml"
 PROJECTS = eztools_offline.PROJECTS
-
-
-def project_paths(src):
-    for name in PROJECTS:
-        repo = "evtx" if name == "EvtxECmd" else name
-        yield src / repo / name / f"{name}.csproj"
 
 
 def use_dotnet_json(directory):
@@ -58,20 +55,26 @@ def use_dotnet_json(directory):
 
 def prepare(src):
     eztools_offline.prepare(src)
-    libraries = [src / "AmcacheParser/Amcache/Amcache.csproj", src / "RBCmd/RecycleBin/RecycleBin.csproj"]
+    libraries = [
+        src / "AmcacheParser/Amcache/Amcache.csproj",
+        src / "RBCmd/RecycleBin/RecycleBin.csproj",
+        src / "AppCompatCacheParser/AppCompatCache/AppCompatCache.csproj",
+    ]
     plugins = [plugin_path(src, name) for name in PLUGINS]
-    for project in [*project_paths(src), src / "evtx/evtx/evtx.csproj", *libraries, *plugins]:
+    for project in [*eztools_offline.project_paths(src), src / "evtx/evtx/evtx.csproj", *libraries, *plugins]:
         text = project.read_text(encoding="utf-8-sig")
         text = text.replace("net472;net10.0", "net10.0").replace("netstandard2.0", "net10.0")
         text = text.replace('Include="YamlDotNet" Version="18.1.0"', 'Include="YamlDotNet" Version="18.1.2"')
         # These .NET Framework compatibility packages are already part of .NET 10.
-        text = re.sub(r'<PackageReference Include="System\.(?:Net\.Http|Private\.Uri|Text\.RegularExpressions|'
-                      r'Text\.Encoding\.CodePages)" Version="[^"]+"\s*/>', "", text)
+        text = re.sub(
+            r'<PackageReference Include="(?:runtime\.native\.)?System\.(?:Net\.Http|Private\.Uri|'
+            r'Text\.RegularExpressions|Text\.Encoding\.CodePages)" Version="[^"]+"\s*/>', "", text
+        )
         if project in plugins:
             # Compile against exactly the same ABI as the packaged RECmd.
             text = text.replace(r'<ProjectReference Include="..\RegistryPluginBase\RegistryPluginBase.csproj" />',
                                 '<PackageReference Include="RegistryPluginBase" Version="2026.10.7" />')
-        elif project not in libraries:
+        elif project not in libraries and project.stem != "bstrings":
             text, count = re.subn(r'<PackageReference Include="ServiceStack\.Text" Version="[^"]+"\s*/>', "", text)
             if count != 1:
                 raise ValueError(f"Expected a ServiceStack.Text reference in {project}")
@@ -162,7 +165,7 @@ def publish(src, dest, env):
         subprocess.run(["dotnet", action, project, "-c", "Release", "--source", src.parent / "feed",
                         "-v:q", "-m:2", *args], cwd=src, env=env, check=True)
 
-    for project in project_paths(src):
+    for project in eztools_offline.project_paths(src):
         print(f"Building {project.stem}", flush=True)
         dotnet("publish", project, "-f", "net10.0", "-r", "linux-x64", "--no-self-contained",
                "-p:UseAppHost=false", "-o", dest / project.stem)
@@ -221,6 +224,38 @@ def check_commands(bindir, src, env):
     records = [json.loads(line) for line in report.read_text(encoding="utf-8-sig").splitlines()]
     if len(records) != 50 or records[0]["FileName"] != "$MFT" or records[0]["SiFlags"] != "Hidden|System":
         raise ValueError("Unexpected MFTECmd JSON export")
+    check_utilities(run, src, work)
+
+
+def check_utilities(run, src, work):
+    sample = work / "strings.bin"
+    wide = "SIPDEP Bureau fixture".encode("utf-16le")
+    sample.write_bytes(b"\xff\xfe\0\0" + wide + b"\0\0\0Plain ASCII sample\0\0\0")
+    report = work / "strings.txt"
+    run("bstrings", "-f", sample, "-q", "-b", "1", "--off", "-o", report)
+    lines = report.read_text(encoding="utf-8-sig").splitlines()
+    if lines != ["SIPDEP Bureau fixture\t0x4 (U)", "Plain ASCII sample\t0x31 (A)"]:
+        raise ValueError("Unexpected bstrings matches")
+
+    # Use the pinned upstream test hive. Only the disposable builder sees this data.
+    fixtures = src / "AppCompatCacheParser/AppCompatCacheParserTest/TestFiles/DFIRArtifactMuseum/Win11/RathbunVM"
+    for name in ("SYSTEM", "SYSTEM.LOG1", "SYSTEM.LOG2"):
+        with gzip.open(fixtures / f"{name}.gz") as data, (work / name).open("wb") as out:
+            shutil.copyfileobj(data, out)
+    replayed = work / "replayed"
+    run("RLA", "-f", work / "SYSTEM", "--out", replayed, "--ca", "false")
+    hive, = replayed.rglob("SYSTEM")
+    with hive.open("rb") as stream:
+        signature, primary, secondary = struct.unpack("<4sII", stream.read(12))
+    # The final LOG2 entry in this fixture has sequence number 635.
+    if signature != b"regf" or (primary, secondary) != (635, 635):
+        raise ValueError("Unexpected RLA transaction sequence numbers")
+
+    run("appcompatcacheparser", "-f", hive, "--csv", work, "--csvf", "shimcache.csv")
+    with (work / "shimcache.csv").open(encoding="utf-8-sig", newline="") as table:
+        rows = list(csv.DictReader(table))
+    if len(rows) != 359 or not all(row["Path"] and row["ControlSet"] for row in rows):
+        raise ValueError("Unexpected AppCompatCacheParser export")
 
 
 def install(root, asset):
@@ -247,7 +282,7 @@ def install(root, asset):
                 f'exec dotnet "$here/{name}.dll" "$@"\n'
             )
             script.chmod(0o755)
-            for command in (name, name.lower()):
+            for command in {name, "RLA" if name == "rla" else name.lower()}:
                 (bindir / command).symlink_to(os.path.relpath(script, bindir))
         check_commands(bindir, src, env)
     shutil.copyfile(LOCK, dest.parent / LOCK.name)

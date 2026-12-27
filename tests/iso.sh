@@ -45,17 +45,26 @@ check_file() {
 check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
 check_file opt/bureau/eztools.lock.toml manifests/eztools.lock.toml
 check_file usr/share/licenses/eztools/NOTICE branding/licenses/eztools/NOTICE
-unsquashfs -lln "$work/airootfs.sfs" opt/bureau/eztools usr/local/bin >"$work/eztools"
-for name in EvtxECmd MFTECmd RECmd PECmd LECmd JLECmd RBCmd AmcacheParser; do
+# Match the entire published payload against the profile that passed the smoke test.
+profile=build/profile/airootfs
+unsquashfs -no-progress -d "$work/image" "$work/airootfs.sfs" opt/bureau/eztools usr/share/licenses/eztools usr/local/bin
+for tree in opt/bureau/eztools usr/share/licenses/eztools; do
+    diff -qr --no-dereference "$profile/$tree" "$work/image/$tree"
+done
+unsquashfs -lln "$work/airootfs.sfs" opt/bureau/eztools >"$work/eztools"
+apps=("$work/image"/opt/bureau/eztools/*)
+[[ ${#apps[@]} == 11 ]]
+for directory in "${apps[@]}"; do
+    name=${directory##*/}
     app="opt/bureau/eztools/$name/$name"
     grep -Eq "^-rwxr-xr-x +0/0 +.*/$app$" "$work/eztools"
-    for alias in "$name" "${name,,}"; do
-        target=$(readlink "build/profile/airootfs/usr/local/bin/$alias")
-        grep -Fq "/usr/local/bin/$alias -> $target" "$work/eztools"
-    done
-    grep -Eq "/$app[.]dll$" "$work/eztools"
-    grep -Eq "/$app[.]deps[.]json$" "$work/eztools"
-    grep -Eq "/$app[.]runtimeconfig[.]json$" "$work/eztools"
+    test -s "$directory/$name.dll"
+done
+for link in "$profile"/usr/local/bin/*; do
+    [[ -L $link ]] || continue
+    target=$(readlink "$link")
+    [[ $target == */opt/bureau/eztools/* ]] || continue
+    [[ $(readlink "$work/image/usr/local/bin/${link##*/}") == "$target" ]]
 done
 for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     usr/share/fonts/noto/NotoSans-Regular.ttf usr/share/fonts/TTF/HackNerdFontMono-Regular.ttf; do

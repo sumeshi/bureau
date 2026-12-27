@@ -18,13 +18,14 @@ The [Arch package list](archiso/packages.x86_64) uses a [dated archive snapshot]
 | Find and extract files from NTFS images | ntfsfind, ntfsdump |
 | Convert EVTX, MFT, Prefetch and Registry records | evtx2es, mft2es, prefetch2es, reg2es and their `*2json` commands |
 | Review Windows event logs, NTFS records, Registry hives and Prefetch | EvtxECmd, MFTECmd, RECmd and PECmd |
+| Replay Registry transaction logs and inspect ShimCache | RLA (`rla`) and AppCompatCacheParser |
 | Examine shortcuts, Jump Lists, Recycle Bin metadata and Amcache | LECmd, JLECmd, RBCmd and AmcacheParser |
 | Transform CSV and JSONL data | Quilt (`qlt`) |
 | Read logs, annotate events and review timelines | Trivium |
 | Search paths, text and documents | fd, ripgrep, ripgrep-all |
 | Browse directories and preview files in the terminal | Superfile (`spf`), eza, bat, zoxide |
 | Identify and unpack files | `file`, Magika 1.1.0 with its embedded model, 7-Zip |
-| Inspect metadata, strings and bytes | ExifTool, `strings`, ImHex 1.38.1 |
+| Inspect metadata, strings and bytes | ExifTool, `strings`, bstrings, ImHex 1.38.1 |
 | Match local files against rules | YARA-X 1.25.0 (`yr`) |
 | Analyze saved packet captures | Wireshark and TShark |
 | Analyze memory images | Volatility 3 (`vol`, `volshell`) with case-specific symbols supplied separately |
@@ -61,16 +62,9 @@ The earlier [Plasma prototype](https://github.com/sumeshi/bureau/tree/d94217f0e8
 | Search indexed events | Pin an Elasticsearch version compatible with the `*2es` commands. Require a local, authenticated single node, a separate work disk and manual startup. Review Elastic License 2.0. |
 | Improve VM integration | Compare scaling, resizing and graphics performance on other hypervisors before adding guest packages. |
 
-## EZ Tools follow-up
+## Maintaining EZ Tools
 
-The [eight installed commands](README.md#eric-zimmermans-ez-tools) use the [pinned Eric Zimmerman sources](manifests/eztools.lock.toml). Review [redistribution terms](docs/eztools-licenses.md) and compare sample output with upstream before updating the image.
-
-| Candidate | Task to evaluate |
-| --- | --- |
-| [bstrings](https://github.com/EricZimmerman/bstrings) | Filter strings by encoding and built-in patterns. |
-| [RLA](https://github.com/EricZimmerman/RECmd/tree/master/rla) | Save a working copy of a hive after replaying its transaction logs for another parser. |
-| [SQLECmd](https://github.com/EricZimmerman/SQLECmd) | Run mapped queries against local SQLite databases. |
-| [AppCompatCacheParser](https://github.com/EricZimmerman/AppCompatCacheParser) | Extract ShimCache entries from the SYSTEM hive. |
+The [eleven installed commands](README.md#eric-zimmermans-ez-tools) use [pinned Eric Zimmerman sources](manifests/eztools.lock.toml). Review [redistribution terms](docs/eztools-licenses.md) and compare sample output with upstream before updating the image.
 
 ## Deferred or excluded
 

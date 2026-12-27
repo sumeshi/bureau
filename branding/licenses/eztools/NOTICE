@@ -1,9 +1,10 @@
 SIPDEP Bureau • EZ Tools
 ========================
 
-Bureau builds AmcacheParser, EvtxECmd, JLECmd, LECmd, MFTECmd, PECmd,
-RBCmd and RECmd from source. The application licenses in this directory
-also cover their companion libraries (Amcache, evtx and RecycleBin).
+Bureau builds AmcacheParser, AppCompatCacheParser, bstrings, EvtxECmd,
+JLECmd, LECmd, MFTECmd, PECmd, RBCmd, RECmd and rla from source.
+RECmd.LICENSE covers both RECmd and rla. The application licenses also
+cover their companion libraries (Amcache, AppCompatCache, evtx and RecycleBin).
 RegistryPlugins.LICENSE covers the RECmd plugins, including MountedDevices.
 See packages.tsv for the NuGet package versions used by the applications.
 Arch Linux supplies the shared .NET runtime as a separate package.
@@ -41,6 +42,7 @@ Copyright Eric Zimmerman
 GuidMapping
 Copyright (c) 2026 Eric Zimmerman
 
+DiscUtils.Core, DiscUtils.Ntfs, DiscUtils.Streams
 LTRData.DiscUtils.Core, LTRData.DiscUtils.Ntfs, LTRData.DiscUtils.Streams
 Copyright (c) 2008-2011, Kenneth Bell
 Copyright (c) 2014, Quamotion

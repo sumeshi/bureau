@@ -93,6 +93,9 @@ Use these commands on local working copies. Each accepts `--help` and a lowercas
 | Windows event logs | `EvtxECmd` |
 | NTFS records and journals | `MFTECmd` |
 | Registry hives | `RECmd` |
+| Registry transaction log replay to a working copy | `rla` (also `RLA`) |
+| ShimCache entries in a SYSTEM hive | `AppCompatCacheParser` |
+| ASCII and UTF-16LE strings with offsets and search filters | `bstrings` |
 | Prefetch | `PECmd` |
 | Shortcuts and Jump Lists | `LECmd`, `JLECmd` |
 | Recycle Bin metadata | `RBCmd` |
@@ -104,11 +107,14 @@ From a directory containing a copy of `System.evtx` and the `SYSTEM` hive, run t
 mkdir -p ./reports
 EvtxECmd -f ./System.evtx --csv ./reports
 RECmd -f ./SYSTEM --bn /opt/bureau/eztools/RECmd/BatchExamples/BasicSystemInfo.reb --csv ./reports
+rla -f ./SYSTEM --out ./reports/replayed
+AppCompatCacheParser -f ./SYSTEM --csv ./reports
+bstrings -f ./SYSTEM --off -o ./reports/strings.txt
 ```
 
-EvtxECmd loads 474 local maps. RECmd includes 20 batch examples and [12 plugins](scripts/eztools.py). It can apply transaction logs in memory. The separate RLA export utility is outside this build.
+EvtxECmd loads 474 local maps. RECmd includes 20 batch examples and [12 plugins](scripts/eztools.py). RECmd can apply transaction logs in memory. Use `rla` to write a separate hive for tools that cannot replay logs. A ShimCache entry alone does not prove a program ran.
 
-Bureau builds the eight commands without Exceptionless crash reporting. Errors stay local. The image supplies the maps, plugins and batch files, so `--sync` is disabled. See [EZ Tools redistribution](docs/eztools-licenses.md) for the build changes and notices.
+Bureau builds all eleven commands without Exceptionless crash reporting. Errors stay local. The image supplies the maps, plugins and batch files, so `--sync` is disabled. See [EZ Tools redistribution](docs/eztools-licenses.md) for the build changes and notices.
 
 ### Terminal and search
 
@@ -173,12 +179,12 @@ On Ubuntu 24.04, install `make`, `python3`, `inkscape` and `python3-pil` to run 
 | `make fetch` | Download missing Linux releases and notices and verify their SHA-256 digests. |
 | `make verify` | Check the cached files offline. |
 | `make profile` | Fetch and verify the tools, then stage a fresh profile in `build/profile/`. |
-| `make smoke` | Run pinned commands, process JSONL with Quilt, identify a PNG with Magika, check both AppImage runtimes and verify permissions. |
+| `make smoke` | Run pinned commands, check sample exports and test the launchers, permissions and AppImage runtimes. |
 | `make iso` | Stage the profile and run `mkarchiso` in a fresh work directory. The image goes in `out/`. |
 | `make check-iso ISO=path/to/image.iso` | Report the size and check both boot entries, the live filesystem checksum, package list, tool lock files, EZ Tools launchers and desktop settings. |
 | `make wallpaper` | Regenerate the checked-in wallpaper with Inkscape. |
 
-The ISO check compares generated files with the matching `build/profile/` from the build. It uses `xorriso`, `unsquashfs` and `cmp` and needs temporary space roughly equal to the ISO size. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
+The ISO check compares generated files with the matching `build/profile/` from the build. It uses `xorriso`, `unsquashfs`, `cmp` and `diff` and needs temporary space roughly equal to the ISO size. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
 
 A restricted container can download the archive packages yet still deny the mounts required by `pacstrap`. In that case, build in an Arch VM.
 
@@ -202,6 +208,12 @@ qemu-system-x86_64 -cpu max -m 4G -smp 2 -vga virtio -nic none -boot d -cdrom "$
 
 For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. Both boot entries set the default systemd service startup timeout to five minutes. This gives the namespace resource manager time to initialize under CPU emulation. Enable hardware virtualization when available. Software rendering can delay the first launch of graphical applications.
 
+### Rebuilding EZ Tools
+
+Git tracks the [source commits and checksums](manifests/eztools.lock.toml), [build steps](scripts/eztools.py), [crash reporting removal](scripts/eztools_offline.py), [serialization adapter](scripts/ez/BureauJson.cs) and [notices](branding/licenses/eztools/). The upstream archives, SDK and NuGet packages are fetched into the ignored `build/cache/` directory. A fresh checkout needs network access for the first fetch. Retain a verified copy of that directory with the matching Bureau commit if you need to rebuild the tools during an upstream outage. The Arch packages for the full ISO have a separate source.
+
+Each `make profile` builds all eleven commands from the pinned inputs. Missing downloads and digest mismatches stop the build. The builder checks string offsets, transaction log replay and ShimCache output using disposable test files. The [ISO check](tests/iso.sh) compares the installed tools and notices with the tested profile before GitHub Actions uploads the image.
+
 ## Maintaining the profile
 
 - The root filesystem uses Zstandard for fast decompression in a VM. The initramfs uses XZ to save space on both boot paths. The live root skips the kernel copy already provided to both boot loaders.
@@ -210,7 +222,7 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
 - [eztools.lock.toml](manifests/eztools.lock.toml) pins Eric Zimmerman's sources, the Linux x86_64 .NET SDK and every NuGet download by SHA-256. The builder needs glibc, ICU, OpenSSL and zlib. It restores from a local package feed and runs the commands before discarding the SDK. Only the shared .NET runtime is installed in the guest.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
-- The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
+- The staging script installs releases under `/opt/bureau/` and links the commands into `/usr/local/bin/`. The image carries both lock files in `/opt/bureau/`.
 - Xfce uses [Horizon](branding/horizon.svg) as its default wallpaper. Run `make wallpaper` to render the 4K PNG. The design pairs the [SIPDEP wordmark](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) with a gray BUREAU subtitle above three overlapping blue planes.
 - The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
 - [xfwm.py](scripts/xfwm.py) generates native Xfwm4 frames with a 22 px title bar and a 4 px resize border. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) set 16 px panel icons and 18 px launcher icons.

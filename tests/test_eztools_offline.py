@@ -3,19 +3,27 @@ import tempfile
 import unittest
 
 from scripts import eztools
-from scripts.eztools_offline import PROJECTS, prepare
+from scripts.eztools_offline import PROJECTS, prepare, project_paths
 
 
 class BuildInputs(unittest.TestCase):
     def test_locked_dependencies(self):
         lock = eztools.read_lock()
-        self.assertEqual(set(lock["source"]), (set(PROJECTS) - {"EvtxECmd"}) | {"evtx", "RegistryPlugins"})
+        self.assertEqual(set(lock["source"]), set(PROJECTS.values()) | {"RegistryPlugins"})
         self.assertTrue(set(lock["runtime"]).isdisjoint(lock["build"]))
         files = dict(eztools.inputs(lock))
         self.assertEqual(len(files), 1 + len(lock["source"]) + len(lock["runtime"]) + len(lock["build"]))
         for spec in files.values():
             self.assertRegex(spec["sha256"], r"^[a-f0-9]{64}$")
             self.assertTrue(spec["url"].startswith("https://"))
+
+    def test_additional_commands_use_the_pinned_sources(self):
+        paths = {project.stem: project for project in project_paths(Path("src"))}
+        self.assertEqual(paths["rla"], Path("src/RECmd/rla/rla.csproj"))
+        self.assertEqual(paths["bstrings"], Path("src/bstrings/bstrings/bstrings.csproj"))
+        self.assertEqual(paths["AppCompatCacheParser"],
+                         Path("src/AppCompatCacheParser/AppCompatCacheParser/AppCompatCacheParser.csproj"))
+        self.assertNotIn("SQLECmd", paths)
 
     def test_blocked_dependencies_cannot_be_restored(self):
         for package in ("Exceptionless/6.2.0", "ServiceStack.Text/10.0.0"):
@@ -31,8 +39,8 @@ class OfflineTools(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.src = Path(tmp.name)
         self.files = {}
-        for name in PROJECTS:
-            directory = self.src / ("evtx" if name == "EvtxECmd" else name) / name
+        for name, repo in PROJECTS.items():
+            directory = self.src / repo / name
             directory.mkdir(parents=True)
             project = directory / f"{name}.csproj"
             program = directory / "Program.cs"

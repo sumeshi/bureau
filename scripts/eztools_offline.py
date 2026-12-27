@@ -4,7 +4,25 @@ from pathlib import Path
 import re
 
 
-PROJECTS = ("EvtxECmd", "MFTECmd", "RECmd", "PECmd", "LECmd", "JLECmd", "RBCmd", "AmcacheParser")
+# Project names are case-sensitive. RECmd and rla ship from the same pinned source.
+PROJECTS = {
+    "EvtxECmd": "evtx",
+    "MFTECmd": "MFTECmd",
+    "RECmd": "RECmd",
+    "PECmd": "PECmd",
+    "LECmd": "LECmd",
+    "JLECmd": "JLECmd",
+    "RBCmd": "RBCmd",
+    "AmcacheParser": "AmcacheParser",
+    "bstrings": "bstrings",
+    "rla": "RECmd",
+    "AppCompatCacheParser": "AppCompatCacheParser",
+}
+
+
+def project_paths(src):
+    for name, repo in PROJECTS.items():
+        yield src / repo / name / f"{name}.csproj"
 
 
 def _remove(path, *patterns):
@@ -21,11 +39,8 @@ def _remove(path, *patterns):
 def prepare(src: Path):
     """Check every edit before writing any files. Keep the original local error handling."""
     edits = {}
-    for name in PROJECTS:
-        repo = "evtx" if name == "EvtxECmd" else name
-        directory = src / repo / name
-        project = directory / f"{name}.csproj"
-        program = directory / "Program.cs"
+    for project in project_paths(src):
+        program = project.parent / "Program.cs"
         edits[project] = _remove(
             project, rb'<PackageReference Include="Exceptionless" Version="6\.[12]\.0" ?/>'
         )
