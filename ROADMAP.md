@@ -4,7 +4,9 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 
 ## Current profile
 
-The [xfce branch](https://github.com/sumeshi/bureau/tree/xfce) runs Xfce on X11. LightDM signs in as `operator`. Xfwm4 provides window controls and side-by-side placement. The top panel uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE). Rofi handles search, Thunar browses files and Dunst displays notifications. `F12` toggles Xfce Terminal and `Super+/` opens the shortcut guide.
+The [xfce branch](https://github.com/sumeshi/bureau/tree/xfce) runs Xfce on X11. LightDM signs in as `operator`. Xfwm4 provides window controls and side-by-side placement. The top panel holds Applications, the task list, four numbered workspaces and the UTC clock. A small bottom panel with five [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) hides when windows overlap it. Xfce builds the Applications menu from installed desktop entries. The menu and Rofi search both support single-click launch across all categories. Thunar starts in detailed list view. Dunst displays notifications. `F12` toggles Xfce Terminal and `Super+/` opens the shortcut guide.
+
+Keep the desktop and editor close to the Trivium palette. Use neutral selections and reserve red, yellow and green for status. Check the theme preference schema before updating Trivium.
 
 The [Arch package list](archiso/packages.x86_64) uses a [dated archive snapshot](archiso/pacman.conf). The [tool lock file](manifests/tools.lock.toml) pins upstream Linux releases and checksums. Pushes to `xfce` build a `sipdep-bureau-xfce-*.iso` artifact in [GitHub Actions](https://github.com/sumeshi/bureau/actions?query=branch%3Axfce).
 

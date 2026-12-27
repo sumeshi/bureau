@@ -1,9 +1,12 @@
 configuration {
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
     modi: "drun,window,run";
     show-icons: true;
     icon-theme: "Bureau";
     terminal: "xfce4-terminal";
-    drun-categories: "TerminalEmulator,FileManager,TextEditor,Development,WebBrowser,Monitor,Database,X-Bureau";
+    /* A helper can share its parent's command and keywords, e.g. Bulk Rename and Thunar. */
+    drun-match-fields: "name,generic";
     drun-display-format: "{name}";
     display-drun: "Applications";
     display-window: "Windows";

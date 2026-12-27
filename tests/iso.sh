@@ -56,12 +56,12 @@ for path in \
     etc/tmpfiles.d/bureau.conf usr/local/share/bureau/vscodium/settings.json \
     etc/locale.conf etc/sysusers.d/bureau.conf etc/lightdm/lightdm.conf.d/10-bureau.conf \
     etc/mkinitcpio.conf.d/archiso.conf \
-    etc/bureau/{gtk.css,rofi.rasi,launcher.rasi,dunstrc} \
+    etc/bureau/{gtk.css,rofi.rasi,launcher.rasi,dunstrc,sqlitebrowser.conf,trivium-theme.json} \
     etc/xprofile etc/bureau/mimeapps.list etc/gtk-3.0/settings.ini \
     usr/local/share/bureau/{power,shortcuts,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
     usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
-    usr/share/icons/Bureau/scalable/apps/{bureau-menu,org.xfce.thunar,trivium,codium,org.xfce.terminal,nvim,chromium,imhex}.svg; do
+    usr/share/icons/Bureau/scalable/apps/{bureau-menu,user-home,org.xfce.thunar,trivium,codium,org.xfce.terminal,nvim,chromium,imhex}.svg; do
     check_file "$path" "archiso/airootfs/$path"
 done
 while read -r file; do
@@ -70,14 +70,17 @@ done < <(find archiso/airootfs/etc/bureau/xfce4 archiso/airootfs/usr/local/share
 check_file opt/bureau/magika/RUST-NOTICES.txt branding/licenses/magika/RUST-NOTICES.txt
 
 unsquashfs -ls "$work/airootfs.sfs" > "$work/files"
-for path in usr/bin/{xfwm4,xfce4-terminal,chromium,wireshark,tshark,sqlitebrowser,duckdb,vol,docker} \
+for path in usr/bin/{xfwm4,xfce4-popup-applicationsmenu,xfce4-terminal,chromium,wireshark,tshark,sqlitebrowser,duckdb,vol,docker} \
     usr/bin/{mmls,fls,ewfinfo,ewfmount,ewfexport,ewfverify,vendor_perl/exiftool} \
     usr/share/xsessions/xfce.desktop usr/lib/chromium/locales/en-US.pak \
+    etc/xdg/menus/xfce-applications.menu usr/share/xfce4/helpers/chromium.desktop \
+    usr/share/applications/{thunar,thunar-bulk-rename,xfce-settings-manager,chromium,org.wireshark.Wireshark,sqlitebrowser,org.neovim.nvim}.desktop \
+    usr/share/icons/Bureau/scalable/apps/{folder,folder-open}.svg \
     usr/share/themes/Bureau/xfwm4/{themerc,close-active.xpm,hide-active.xpm,maximize-active.xpm} \
     usr/share/licenses/volatility3/LICENSE.txt usr/local/bin/{imhex,magika,yr}; do
     grep -Fxq "squashfs-root/$path" "$work/files" || { echo "Missing $path" >&2; exit 1; }
 done
-if grep -E '/usr/bin/ewfacquire|/usr/share/applications/thunar-bulk-rename.desktop$' "$work/files"; then
+if grep -E '/usr/bin/(i3|polybar)$|/usr/bin/ewfacquire' "$work/files"; then
     echo 'Found excluded utilities' >&2
     exit 1
 fi

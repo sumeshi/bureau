@@ -1,5 +1,6 @@
 {
   "workbench.colorTheme": "SIPDEP Bureau",
+  "window.zoomLevel": -0.5,
   "editor.fontFamily": "'Hack Nerd Font Mono', monospace",
   "terminal.integrated.fontFamily": "Hack Nerd Font Mono",
   "chat.disableAIFeatures": true,

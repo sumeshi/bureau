@@ -4,7 +4,7 @@ An Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual
 
 ![SIPDEP Bureau on Xfce](docs/desktop.png)
 
-[Window controls](docs/windows.png) | [Launcher](docs/launcher.png) | [Drop-down terminal](docs/terminal.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
+[Applications](docs/applications.png) | [File manager](docs/windows.png) | [Search](docs/launcher.png) | [Drop-down terminal](docs/terminal.png) | [Trivium](docs/trivium.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
 This branch uses Xfce on X11. The screenshots show a QEMU guest with the profile's packages and settings on a test disk. The [i3](https://github.com/sumeshi/bureau/tree/i3) and [Plasma](https://github.com/sumeshi/bureau/tree/develop) versions remain available for comparison.
 
@@ -29,17 +29,20 @@ Start with 2 virtual CPUs and at least 4 GiB of RAM. The desktop signs in as `op
 
 ### Desktop controls
 
-1. Click the grid at the top left to find an application. The next five buttons open **Thunar**, **Terminal**, **Trivium**, **VSCodium** and **Chromium**. Select **Settings Manager** in the launcher to change the desktop or display resolution.
-2. Drag a title bar to move a window. Double-click it to maximize or restore. Use the buttons at the upper right to minimize, maximize or close. Click an application in the top task list to bring it back.
-3. Press **F12** to open a terminal over your work. Press it again to hide the terminal. The same tmux session returns with its input intact. The regular terminal button opens a separate session.
-4. Click **?** on the top panel for a searchable guide. Type `window` or `terminal` to filter the list. Press **Esc** to close it. The power button opens a menu with Cancel selected.
+1. Open **Applications** at the top left or press **Alt-F1**. Click an entry once to open it. For keyboard search, press **Super-D**, type part of a name and press **Enter**. You can also click a search result once.
+2. The bottom panel opens **Thunar**, **Terminal**, **Trivium**, **VSCodium** and **Chromium**. It hides when a window covers it. Move the pointer to the bottom edge to bring it back.
+3. Drag a title bar to move a window. Double-click it to maximize or restore. The buttons at the upper right minimize, maximize and close. Use the top task list to switch windows and the numbers **1–4** to switch workspaces.
+4. Press **F12** to open a terminal over your work. Press it again to hide the terminal. The same tmux session returns with its input intact. The regular terminal button opens a separate session.
+5. Click **?** on the top panel for a searchable guide. Type `window` or `terminal` to filter the list. Press **Esc** to close it. The power menu starts on **Cancel**. Double-click a choice or select it and press **Enter**.
+
+Open **Applications → Settings → Display** to adjust the VM resolution. Thunar starts in detailed list view. Use **Ctrl-Plus** and **Ctrl-Minus** to change the file icon size.
 
 **Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts shortcuts.
 
 | Shortcut | Action |
 | --- | --- |
 | Super-/ | Toggle the shortcut guide. |
-| Super-D | Search applications. |
+| Alt-F1, Super-D | Open the Applications menu or search for an application. |
 | Alt-Tab, Super-Tab | Cycle through windows or search by title. |
 | Super-Enter | Start a new terminal with tmux and Fish. |
 | F12, Super-Backtick | Toggle the drop-down terminal. |
@@ -50,19 +53,27 @@ Start with 2 virtual CPUs and at least 4 GiB of RAM. The desktop signs in as `op
 | Super-1 through Super-4 | Switch workspace. Add Shift to send the current window there. |
 | Super-Shift-E | Open the power menu. |
 
+### Finding installed tools
+
+**Applications** uses Xfce's standard categories. Look under **Accessories** for Trivium, **Development** for ImHex and VSCodium, and **Internet** for Chromium and Wireshark. Use **Super-D** to search by application name across all categories. The five buttons on the bottom panel are shortcuts.
+
+Xfce and Rofi discover visible `.desktop` launchers from the system and user application directories. Save a new user launcher under `~/.local/share/applications/`. For tools shipped in the ISO, use the package's launcher or add one under [usr/local/share/applications](archiso/airootfs/usr/local/share/applications).
+
+For command-line tools, press **F12** and run `ls /usr/local/bin` to list pinned commands. Run `pacman -Q` for installed Arch packages or `pacman -Ql sleuthkit | grep /usr/bin/` to find a package's commands. See the [tool inventory](ROADMAP.md#current-tools) for names and uses.
+
 ### Working with local data
 
 | Task | Start here |
 | --- | --- |
 | Compare an event log and a report | Open Trivium and VSCodium. Use Super-Left and Super-Right to place them side by side. |
 | Inspect a local HTML report | Press Super-B and use Ctrl-O in Chromium. |
-| Rename a group of working copies | Select them in Thunar and press F2. The Bulk Rename tool lives inside the file manager. |
+| Rename a group of working copies | Select them in Thunar and press F2 or open **Accessories → Bulk Rename**. |
 | Review a saved capture | Open Wireshark or run `tshark -r trace.pcapng -c 10`. |
 | Examine an existing E01 image | Use `ewfinfo case.E01` and `mmls case.E01`. The Sleuth Kit can read EWF directly. |
 | Browse databases | Launch DB Browser for SQLite, or use `sqlite3` or `duckdb` in a terminal. |
 | Identify a file and inspect its bytes | Compare `file sample` with `magika sample`. Open the working copy in ImHex. |
 
-See the [tool inventory](ROADMAP.md#current-tools) for the full list. Volatility 3 needs matching symbols for offline analysis. Docker Engine and Compose are installed. The daemon stays off and `operator` has no privileged socket access. No container images or Elasticsearch server are bundled.
+Volatility 3 needs matching symbols for offline analysis. Docker Engine and Compose are installed. The daemon stays off and `operator` has no privileged socket access. No container images or Elasticsearch server are bundled.
 
 ### Terminal and search
 
@@ -96,7 +107,7 @@ Open the same file in Trivium to review and annotate the events. This workflow r
 
 ## Reviewing logs in VSCodium
 
-Open a file with `codium events.json`. The **SIPDEP Bureau** theme uses the desktop background, amber highlights and Hack Nerd Font Mono. Tabs, line numbers, encoding and line endings stay visible. The menu, Activity Bar, Explorer and editor controls are available. AI features and the layout controls in the title bar are disabled. Open a directory with `codium path/to/folder` to browse its files.
+Open a file with `codium events.json`. The **SIPDEP Bureau** theme uses dark backgrounds, neutral syntax colors and Hack Nerd Font Mono. Errors appear in red, warnings in yellow and successful commands in green. Tabs, line numbers, encoding and line endings stay visible. The menu, Activity Bar, Explorer and editor controls are available. AI features and the layout controls in the title bar are disabled. Open a directory with `codium path/to/folder` to browse its files.
 
 | Shortcut | Action |
 | --- | --- |
@@ -161,7 +172,8 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
 - [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
-- [xfwm.py](scripts/xfwm.py) generates the native Bureau window frames and controls at build time. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) are copied to the operator profile at startup.
+- [xfwm.py](scripts/xfwm.py) generates native Xfwm4 frames with a 22 px title bar and a 4 px resize border. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) set 16 px panel icons and 18 px launcher icons.
+- The [Trivium palette](https://github.com/sumeshi/trivium/blob/b2bbd06dd713c8ce7d01cc209f634f8d16783a61/definitions/themes/trivium.json) supplies the dark surfaces, text and status colors. Bureau uses white for focus. [First-login defaults](archiso/airootfs/etc/tmpfiles.d/bureau.conf) select the Trivium theme and DB Browser's dark style. Applications with their own rendering may use different colors.
 - The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 
 The repository code is available under the [MIT License](LICENSE). The logo and bundled software have their own terms. See the [release checklist](ROADMAP.md#before-distribution) before redistributing an image.

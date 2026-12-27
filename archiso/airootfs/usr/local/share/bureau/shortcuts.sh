@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # The list is a searchable reference. Selecting a row never runs a command.
-rofi -config /etc/bureau/rofi.rasi -dmenu -no-show-icons -no-custom -i \
+rofi -theme /etc/bureau/launcher.rasi -dmenu -no-show-icons -no-custom -i \
     -p 'Shortcuts' -kb-cancel 'Escape,Super+slash' \
     -mesg 'Super is the Windows or Command key. Press Esc to close.' \
     -theme-str '
-        window { width: 590px; }
+        window { width: 510px; }
         listview { lines: 12; spacing: 1px; }
-        element { padding: 5px 9px; }
-        element-text { font: "Hack Nerd Font Mono 10"; }
-        textbox { padding: 6px; text-color: #8ACED6; }
+        element { padding: 3px 7px; }
+        element-text { font: "Hack Nerd Font Mono 9"; }
+        textbox { padding: 4px; text-color: #9AA0B0; }
     ' >/dev/null <<'KEYS'
 F12 or Super + `      Show or hide the terminal overlay
 Super + /             Show or hide this guide
 Super + D             Find an application
+Alt + F1              Open the Applications menu
 Super + Enter         Open a new terminal
 Super + E             Browse files in Thunar
 Super + C             Open VSCodium

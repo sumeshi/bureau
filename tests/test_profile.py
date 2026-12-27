@@ -95,40 +95,107 @@ class Desktop(unittest.TestCase):
         self.assertEqual(root.get("name"), name)
         return root
 
-    def test_top_panel(self):
+    def test_panels(self):
         channel = self.channel("xfce4-panel")
         panels = channel.find("property[@name='panels']")
-        self.assertEqual([p.get("value") for p in panels.findall("value")], ["1"])
-        bar = panels.find("property[@name='panel-1']")
-        self.assertIn("p=6;", bar.find("property[@name='position']").get("value"))
-        ids = bar.findall("property[@name='plugin-ids']/value")
-        plugins = [channel.find(f".//property[@name='plugin-{i.get('value')}']") for i in ids]
-        self.assertIn("tasklist", [p.get("value") for p in plugins])
-        launchers = [p.find("property[@name='items']/value").get("value")
-                     for p in plugins if p.get("value") == "launcher"]
-        self.assertEqual([Path(item).name for item in launchers], [
-            "bureau-apps.desktop", "thunar.desktop", "xfce4-terminal.desktop",
-            "trivium.desktop", "codium.desktop", "chromium.desktop",
-            "bureau-help.desktop", "bureau-power.desktop",
+        self.assertEqual([p.get("value") for p in panels.findall("value")], ["1", "2"])
+        plugins = {p.get("name"): p for p in channel.find("property[@name='plugins']")}
+
+        def panel(number, position, size, icon_size):
+            bar = panels.find(f"property[@name='panel-{number}']")
+            props = {p.get("name"): p.get("value") for p in bar}
+            self.assertTrue(props["position"].startswith(f"p={position};"))
+            self.assertEqual(props["size"], str(size))
+            self.assertEqual(props["icon-size"], str(icon_size))
+            ids = bar.findall("property[@name='plugin-ids']/value")
+            return [plugins[f"plugin-{i.get('value')}"] for i in ids]
+
+        def launchers(items):
+            return [p.find("property[@name='items']/value").get("value")
+                    for p in items if p.get("value") == "launcher"]
+
+        top = panel(1, 6, 28, 16)
+        bottom = panel(2, 10, 32, 18)
+        self.assertTrue(set(top).isdisjoint(bottom))
+        autohide = panels.find("property[@name='panel-2']/property[@name='autohide-behavior']")
+        self.assertEqual(autohide.get("value"), "1")
+        required = {"applicationsmenu", "tasklist", "pager", "systray", "clock"}
+        self.assertFalse(required - {p.get("value") for p in top})
+        self.assertEqual(launchers(top), [
+            "/usr/local/share/applications/bureau-help.desktop",
+            "/usr/local/share/applications/bureau-power.desktop",
         ])
-        for name in launchers:
-            if name in ("/usr/share/applications/chromium.desktop", "/usr/share/applications/thunar.desktop"):
-                continue
+        self.assertEqual(launchers(bottom), [
+            "/usr/share/applications/thunar.desktop",
+            "/usr/local/share/applications/xfce4-terminal.desktop",
+            "/usr/local/share/applications/trivium.desktop",
+            "/usr/local/share/applications/codium.desktop",
+            "/usr/share/applications/chromium.desktop",
+        ])
+        menu = next(p for p in top if p.get("value") == "applicationsmenu")
+        self.assertEqual(menu.find("property[@name='button-icon']").get("value"), "bureau-menu")
+
+    def test_applications_menu(self):
+        # Leave application discovery to the packaged Xfce menu and the XDG data dirs.
+        plugins = self.channel("xfce4-panel").find("property[@name='plugins']")
+        menu = plugins.find("property[@value='applicationsmenu']")
+        self.assertIsNone(menu.find("property[@name='custom-menu-file']"))
+        self.assertIsNone(menu.find("property[@name='use-custom-menu']"))
+        self.assertFalse(list(ROOT.rglob("xfce-applications.menu")))
+        self.assertNotIn("xfce-applications.menu", (ROOT / "etc/tmpfiles.d/bureau.conf").read_text())
+        self.assertNotIn("usr/share/applications/", (PROFILE / "pacman.conf").read_text())
+        rofi = (ROOT / "etc/bureau/rofi.rasi").read_text()
+        self.assertNotIn("drun-categories", rofi)
+        self.assertNotIn("drun-exclude-categories", rofi)
+        helpers = (ROOT / "etc/bureau/xfce4/helpers.rc").read_text()
+        self.assertIn("WebBrowser=chromium", helpers.splitlines())
+
+        local = ROOT / "usr/local/share/applications"
+        for name in ("trivium", "codium", "imhex", "xfce4-terminal", "bureau-help"):
+            self.assertTrue((local / f"{name}.desktop").is_file())
+        for path in local.glob("*.desktop"):
             entry = configparser.ConfigParser(interpolation=None)
-            entry.read(ROOT / name.lstrip("/"))
-            icon = entry["Desktop Entry"]["Icon"]
-            self.assertTrue((ROOT / f"usr/share/icons/Bureau/scalable/apps/{icon}.svg").is_file())
+            entry.read(path)
+            app = entry["Desktop Entry"]
+            if path.name != "bureau-power.desktop":
+                self.assertFalse(app.getboolean("NoDisplay", False), path)
+                self.assertFalse(app.getboolean("Hidden", False), path)
+                self.assertTrue(app["Categories"], path)
+            icon = ROOT / f"usr/share/icons/Bureau/scalable/apps/{app['Icon']}.svg"
+            self.assertTrue(icon.is_file(), icon)
 
     def test_native_window_controls(self):
         general = self.channel("xfwm4").find("property[@name='general']")
         self.assertEqual(general.find("property[@name='theme']").get("value"), "Bureau")
         self.assertTrue(general.find("property[@name='button_layout']").get("value").endswith("|HMC"))
+        self.assertEqual(general.find("property[@name='mousewheel_rollup']").get("value"), "false")
+
+        workspaces = general.find("property[@name='workspace_names']")
+        self.assertEqual([w.get("value") for w in workspaces], ["1", "2", "3", "4"])
         with tempfile.TemporaryDirectory() as tmp:
             xfwm.generate(Path(tmp))
             for button in ("hide", "maximize", "maximize-toggled", "close"):
                 for state in ("active", "inactive", "prelight", "pressed"):
                     xpm = (Path(tmp) / f"{button}-{state}.xpm").read_text()
-                    self.assertIn(f'"{xfwm.WIDTH} {xfwm.HEIGHT} ', xpm)
+                    self.assertIn('"26 22 ', xpm)
+
+    def test_thunar_details(self):
+        view = {p.get("name"): p.get("value") for p in self.channel("thunar")}
+        self.assertEqual(view["last-view"], "ThunarDetailsView")
+        self.assertEqual(view["last-details-view-zoom-level"], "THUNAR_ZOOM_LEVEL_25_PERCENT")
+        self.assertEqual(view["misc-small-toolbar-icons"], "true")
+        self.assertEqual(view["shortcuts-icon-size"], "THUNAR_ICON_SIZE_16")
+        self.assertEqual(view["misc-symbolic-icons-in-sidepane"], "true")
+
+    def test_rofi_mouse_bindings(self):
+        rofi = (ROOT / "etc/bureau/rofi.rasi").read_text()
+        self.assertRegex(rofi, r'(?m)^\s*me-select-entry:\s*"";')
+        self.assertRegex(rofi, r'(?m)^\s*me-accept-entry:\s*"MousePrimary";')
+        # The power menu shares the theme but must not inherit single-click activation.
+        power = (ROOT / "usr/local/share/bureau/power.sh").read_text()
+        self.assertIn("-theme /etc/bureau/launcher.rasi", power)
+        self.assertNotIn("-config", power)
+        self.assertIn("Cancel Reboot 'Power off'", power)
 
     def test_shortcuts(self):
         channel = self.channel("xfce4-keyboard-shortcuts")
@@ -141,22 +208,24 @@ class Desktop(unittest.TestCase):
 
         apps, wm = bindings("commands"), bindings("xfwm4")
         self.assertTrue(apps.keys().isdisjoint(wm))
+        self.assertEqual(apps["<Alt>F1"], "xfce4-popup-applicationsmenu")
         self.assertEqual(apps["F12"], apps["<Super>grave"])
         self.assertIn("--drop-down", apps["F12"])
         self.assertIn("tmux new-session -A -s scratch", apps["F12"])
         self.assertIn("tmux new-session", apps["<Super>Return"])
         self.assertIn("shortcuts.sh", apps["<Super>slash"])
-        self.assertIn("-show drun", apps["<Super>d"])
+        self.assertIn("-config /etc/bureau/rofi.rasi -show drun", apps["<Super>d"])
         self.assertEqual(apps["<Super>b"], "chromium")
         self.assertEqual(wm["<Alt>F4"], "close_window_key")
         self.assertEqual(wm["<Super>Left"], "tile_left_key")
         guide = (ROOT / "usr/local/share/bureau/shortcuts.sh").read_text()
-        for key in ("F12", "Alt + F4", "Super + B", "Escape,Super+slash"):
+        for key in ("F12", "Alt + F1", "Alt + F4", "Super + B", "Escape,Super+slash"):
             self.assertIn(key, guide)
 
     def test_terminal_profile(self):
         terminal = self.channel("xfce4-terminal")
-        self.assertIn("Hack Nerd Font Mono", terminal.find("property[@name='font-name']").get("value"))
+        self.assertEqual(terminal.find("property[@name='font-name']").get("value"), "Hack Nerd Font Mono 10")
+        self.assertEqual(terminal.find("property[@name='color-background']").get("value").lower(), "#11111b")
         self.assertEqual(terminal.find("property[@name='dropdown-keep-above']").get("value"), "true")
         picker = "/usr/local/share/bureau/pick.fish"
         self.assertTrue((ROOT / picker.lstrip("/")).is_file())
@@ -164,13 +233,30 @@ class Desktop(unittest.TestCase):
         for mode in ("session", "window", "pane"):
             self.assertIn(f"fish {picker} {mode}", tmux)
 
+    def test_operator_preferences(self):
+        rules = (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines()
+        for target, source in (
+            (".config/VSCodium/User/settings.json", "/usr/local/share/bureau/vscodium/settings.json"),
+            (".config/sqlitebrowser/sqlitebrowser.conf", "/etc/bureau/sqlitebrowser.conf"),
+            (".local/share/com.trivium.app/theme.json", "/etc/bureau/trivium-theme.json"),
+        ):
+            self.assertIn(f"C /home/operator/{target} 0600 operator operator - {source}", rules)
+
+        # Trivium's preference schema depends on the pinned release.
+        trivium = tomllib.loads(tools.LOCK.read_text())["trivium"]
+        self.assertIn("/releases/download/0.7.0/", trivium["url"])
+        theme = loads((ROOT / "etc/bureau/trivium-theme.json").read_text())
+        self.assertEqual(theme, {"version": 2, "theme": "trivium"})
+
+        sqlite = configparser.ConfigParser(interpolation=None)
+        sqlite.read(ROOT / "etc/bureau/sqlitebrowser.conf")
+        self.assertEqual(sqlite["%General"]["appStyle"], "1")
+        self.assertEqual(sqlite["databrowser"]["reg_bg_colour"], "#11111b")
+        self.assertEqual(sqlite["syntaxhighlighter"]["background_colour"], "#11111b")
+
     def test_vscodium_defaults(self):
-        source = "usr/local/share/bureau/vscodium/settings.json"
-        settings = loads((ROOT / source).read_text())
-        self.assertIn(
-            f"C /home/operator/.config/VSCodium/User/settings.json 0600 operator operator - /{source}",
-            (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines(),
-        )
+        settings = loads((ROOT / "usr/local/share/bureau/vscodium/settings.json").read_text())
+        self.assertEqual(settings["window.zoomLevel"], -0.5)
         self.assertEqual(settings["window.menuBarVisibility"], "visible")
         self.assertEqual(settings["workbench.activityBar.location"], "default")
         self.assertTrue(settings.get("window.commandCenter", True))
@@ -183,8 +269,13 @@ class Desktop(unittest.TestCase):
         theme, = manifest["contributes"]["themes"]
         self.assertEqual(theme["label"], settings["workbench.colorTheme"])
         colors = loads((extension / theme["path"]).read_text())["colors"]
-        self.assertEqual(colors["editor.background"].lower(), "#0c111b")
-        self.assertEqual(colors["tab.activeForeground"].lower(), "#f4b765")
+        self.assertEqual(colors["editor.background"].lower(), "#050716")
+        self.assertEqual(colors["editor.foreground"].lower(), "#e8eaf2")
+        self.assertEqual(colors["sideBar.background"].lower(), "#11111b")
+        self.assertEqual(colors["tab.activeForeground"].lower(), "#ffffff")
+        self.assertEqual(colors["editorError.foreground"].lower(), "#f29b9b")
+        self.assertEqual(colors["editorWarning.foreground"].lower(), "#f0c879")
+        self.assertEqual(colors["terminalCommandDecoration.successBackground"].lower(), "#81d0a5")
 
     def test_english_session_in_utc(self):
         self.assertEqual((ROOT / "etc/locale.conf").read_text().strip(), "LANG=C.UTF-8")
@@ -195,14 +286,23 @@ class Desktop(unittest.TestCase):
         config = configparser.ConfigParser()
         config.read(ROOT / "etc/gtk-3.0/settings.ini")
         icons = shared / "icons" / config["Settings"]["gtk-icon-theme-name"] / "scalable/apps"
-        for name in ("bureau-menu", "org.xfce.thunar", "trivium", "codium", "org.xfce.terminal", "nvim",
-                     "chromium", "org.wireshark.Wireshark", "sqlitebrowser", "imhex", "bureau-help", "bureau-power"):
+        names = {icon.stem for icon in icons.glob("*.svg")}
+        expected = {
+            "bureau-menu", "org.xfce.thunar", "folder", "user-home", "trivium", "codium",
+            "org.xfce.terminal", "nvim", "chromium", "org.wireshark.Wireshark", "sqlitebrowser",
+            "imhex", "bureau-help", "bureau-power", "applications-accessories", "applications-system",
+            "applications-development", "applications-internet", "preferences-desktop", "xfsm-logout",
+        }
+        self.assertFalse(expected - names)
+        notices = shared / "licenses/bureau-icons"
+        notice = (notices / "NOTICE").read_text()
+        for name in names:
+            self.assertIn(name, notice)
             svg = ET.parse(icons / f"{name}.svg").getroot()
             self.assertEqual(svg.get("viewBox"), "0 0 32 32")
             self.assertEqual(svg.get("fill"), "#d9dfe7")
         self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "org.xfce.terminal.svg"))
-        notices = shared / "licenses/bureau-icons"
-        self.assertIn("@carbon/icons", (notices / "NOTICE").read_text())
+        self.assertIn("@carbon/icons", notice)
         self.assertIn("Apache License", (notices / "LICENSE").read_text())
         png = (tools.ROOT / "branding/wallpaper.png").read_bytes()
         self.assertEqual(struct.unpack(">II", png[16:24]), (3840, 2160))

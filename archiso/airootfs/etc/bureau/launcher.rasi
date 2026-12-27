@@ -1,52 +1,52 @@
 * {
-    font: "Noto Sans 11";
+    font: "Noto Sans 9";
     background-color: transparent;
-    text-color: #d9dfe7;
+    text-color: #e8eaf2;
 }
 window {
-    width: 46%;
+    width: 420px;
     location: center;
-    background-color: #111926;
+    background-color: #11111b;
     border: 1px;
-    border-color: #394761;
+    border-color: #626a87;
 }
 mainbox {
-    padding: 14px;
-    spacing: 12px;
+    padding: 8px;
+    spacing: 6px;
     children: [ inputbar, listview, message ];
 }
 inputbar {
-    background-color: #0c111b;
-    padding: 12px;
-    spacing: 14px;
+    background-color: #050716;
+    padding: 8px;
+    spacing: 12px;
     children: [ prompt, entry ];
 }
 prompt {
-    font: "Hack Nerd Font Mono Bold 11";
-    text-color: #f4b765;
+    font: "Noto Sans Bold 9";
+    text-color: #ffffff;
 }
 entry {
     placeholder: "Type to filter";
-    placeholder-color: #94a3b8;
+    placeholder-color: #9aa0b0;
 }
 listview {
     lines: 11;
     fixed-height: false;
-    spacing: 2px;
+    spacing: 1px;
     scrollbar: false;
 }
 element {
-    spacing: 14px;
-    padding: 9px 12px;
+    spacing: 9px;
+    padding: 5px 7px;
     border: 0px 0px 0px 2px;
     border-color: transparent;
 }
 element selected {
-    background-color: #202c40;
-    border-color: #f4b765;
+    background-color: #1f2434;
+    border-color: #e8eaf2;
 }
 element-icon {
-    size: 22px;
+    size: 16px;
 }
 element-text {
     vertical-align: 0.5;

@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Settings Manager
-Exec=xfce4-settings-manager
-Icon=org.xfce.settings.manager
-Categories=Settings;X-Bureau;

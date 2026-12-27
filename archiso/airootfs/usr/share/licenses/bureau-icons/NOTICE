@@ -11,16 +11,46 @@ and scaling were adjusted for small panel icons. No affiliation or
 endorsement is implied.
 
 Source SVGs from package/svg/32 and the corresponding theme names
-switcher          bureau-menu
-folder            org.xfce.thunar
-terminal          org.xfce.terminal, utilities-terminal
+grid              bureau-menu
+folder            org.xfce.thunar, folder, folder-open, org.xfce.filemanager
+home              user-home
+terminal          org.xfce.terminal, utilities-terminal, org.xfce.terminalemulator, org.xfce.terminal-settings
 edit              nvim
-code              codium
-data--view--alt   trivium
-earth             chromium
+code              codium, applications-development
+table             trivium
+network--public   chromium, org.xfce.webbrowser
 activity          org.wireshark.Wireshark, wireshark
 db2--database     sqlitebrowser
 chip              imhex
 help              bureau-help
 power             bureau-power
-settings--adjust  org.xfce.settings.manager
+settings--adjust  org.xfce.settings.manager, preferences-desktop
+search            org.xfce.appfinder
+email             org.xfce.mailreader
+information       org.xfce.about
+logout            xfsm-logout
+tool-box          applications-accessories
+globe             applications-internet
+video-player      applications-multimedia
+category          applications-other
+settings          applications-system
+chemistry         applications-science
+game--console     applications-games
+image             applications-graphics, org.xfce.xfdesktop
+portfolio         applications-office
+devices           preferences-desktop-peripherals
+user              preferences-desktop-personal
+screen--off       preferences-desktop-screensaver
+open-panel--top   org.xfce.panel
+screen            org.xfce.settings.display
+keyboard          org.xfce.settings.keyboard
+cursor--1         org.xfce.settings.mouse
+user--settings    org.xfce.session
+paint-brush       org.xfce.settings.appearance
+window--base      org.xfce.xfwm4
+settings--edit    org.xfce.xfwm4-tweaks
+split-screen      org.xfce.workspaces
+accessibility     org.xfce.settings.accessibility
+color-palette     org.xfce.settings.color
+application       org.xfce.settings.default-applications
+document--configuration  org.xfce.settings.editor
