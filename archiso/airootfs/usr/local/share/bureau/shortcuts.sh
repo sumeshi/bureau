@@ -10,7 +10,7 @@ rofi -theme /etc/bureau/launcher.rasi -dmenu -no-show-icons -no-custom -i \
         element-text { font: "Hack Nerd Font Mono 9"; }
         textbox { padding: 4px; text-color: #9AA0B0; }
     ' >/dev/null <<'KEYS'
-F12 or Super + `      Show or hide the terminal overlay
+Ctrl + I or Super + ` Show or hide the terminal overlay
 Super + /             Show or hide this guide
 Super + D             Find an application
 Alt + F1              Open the Applications menu
@@ -27,7 +27,7 @@ Super + Down          Minimize a window
 Super + F             Toggle fullscreen
 Super + 1-4           Change workspace
 Super + Shift + 1-4   Send a window to a workspace
-Super + Shift + E     Reboot or power off
+Super + Shift + E     Open the Xfce logout dialog
 Ctrl + B, then ?      Show tmux shortcuts
 Ctrl + R              Search Fish history
 KEYS

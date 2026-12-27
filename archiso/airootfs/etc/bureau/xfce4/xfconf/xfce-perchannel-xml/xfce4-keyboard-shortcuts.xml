@@ -4,7 +4,7 @@
       <property name="override" type="bool" value="true"/>
       <property name="&lt;Alt&gt;F1" type="string" value="xfce4-popup-applicationsmenu"/>
       <property name="&lt;Super&gt;Return" type="string" value="xfce4-terminal --command='tmux new-session'"/>
-      <property name="F12" type="string" value="xfce4-terminal --drop-down --command='tmux new-session -A -s scratch'"/>
+      <property name="&lt;Primary&gt;i" type="string" value="xfce4-terminal --drop-down --command='tmux new-session -A -s scratch'"/>
       <property name="&lt;Super&gt;grave" type="string" value="xfce4-terminal --drop-down --command='tmux new-session -A -s scratch'"/>
       <property name="&lt;Super&gt;e" type="string" value="thunar"/>
       <property name="&lt;Super&gt;c" type="string" value="codium"/>
@@ -12,7 +12,7 @@
       <property name="&lt;Super&gt;d" type="string" value="rofi -config /etc/bureau/rofi.rasi -show drun"/>
       <property name="&lt;Super&gt;Tab" type="string" value="rofi -config /etc/bureau/rofi.rasi -show window"/>
       <property name="&lt;Super&gt;slash" type="string" value="bash /usr/local/share/bureau/shortcuts.sh"/>
-      <property name="&lt;Shift&gt;&lt;Super&gt;e" type="string" value="bash /usr/local/share/bureau/power.sh"/>
+      <property name="&lt;Shift&gt;&lt;Super&gt;e" type="string" value="xfce4-session-logout"/>
     </property>
   </property>
   <property name="xfwm4" type="empty">

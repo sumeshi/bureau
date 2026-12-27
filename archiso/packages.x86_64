@@ -30,6 +30,13 @@ chromium
 adwaita-icon-theme
 librsvg
 xclip
+
+# VMware desktop integration. The copy and drag plugin also uses libxtst.
+open-vm-tools
+gtkmm3
+libxtst
+
+# Desktop fonts
 noto-fonts
 ttf-dejavu
 ttf-hack-nerd
@@ -43,7 +50,6 @@ xdg-dbus-proxy
 alsa-lib
 nss
 libxss
-libxtst
 libxkbfile
 libsecret
 xdg-utils
@@ -52,6 +58,7 @@ xdg-utils
 fish
 tmux
 neovim
+fastfetch
 fd
 eza
 fzf

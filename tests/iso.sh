@@ -49,6 +49,20 @@ for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     test -s "$work/resource"
 done
 check_file usr/share/backgrounds/bureau.png branding/wallpaper.png
+check_file usr/share/icons/hicolor/scalable/apps/sipdep-bureau-logo.svg branding/sipdep.svg
+# mkarchiso appends the live image identity to our distribution metadata.
+unsquashfs -cat "$work/airootfs.sfs" etc/os-release >"$work/os-release"
+grep -Fxq 'IMAGE_ID=sipdep-bureau-xfce' "$work/os-release"
+grep -Eq '^IMAGE_VERSION=.+$' "$work/os-release"
+sed '/^IMAGE_ID=/d; /^IMAGE_VERSION=/d' "$work/os-release" | cmp archiso/airootfs/etc/os-release -
+for unit in vmtoolsd vmware-vmblock-fuse; do
+    unsquashfs -cat "$work/airootfs.sfs" "usr/lib/systemd/system/$unit.service" >"$work/$unit"
+    grep -Fxq 'ConditionVirtualization=vmware' "$work/$unit"
+done
+unsquashfs -cat "$work/airootfs.sfs" etc/xdg/autostart/vmware-user.desktop >"$work/vmware-user"
+grep -Fxq 'Exec=/usr/bin/vmware-user-suid-wrapper' "$work/vmware-user"
+unsquashfs -lln "$work/airootfs.sfs" usr/bin/vmware-user-suid-wrapper >"$work/wrapper"
+grep -Eq '^-rws[^ ]* +0/0 +.*usr/bin/vmware-user-suid-wrapper$' "$work/wrapper"
 for file in package.json bureau-color-theme.json; do
     check_file "opt/bureau/vscodium/resources/app/extensions/theme-bureau/$file" "branding/theme-bureau/$file"
 done
@@ -58,7 +72,9 @@ for path in \
     etc/mkinitcpio.conf.d/archiso.conf \
     etc/bureau/{gtk.css,rofi.rasi,launcher.rasi,dunstrc,sqlitebrowser.conf,trivium-theme.json} \
     etc/xprofile etc/bureau/mimeapps.list etc/gtk-3.0/settings.ini \
-    usr/local/share/bureau/{power,shortcuts,wallpaper}.sh \
+    etc/bureau/lsb-release etc/xdg/fastfetch/{bureau.txt,config.jsonc} \
+    etc/systemd/system/vmware-vmblock-fuse.service.d/desktop.conf \
+    usr/local/share/bureau/{shortcuts,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \
     usr/share/licenses/bureau-icons/{LICENSE,NOTICE} \
     usr/share/icons/Bureau/scalable/apps/{bureau-menu,user-home,org.xfce.thunar,trivium,codium,org.xfce.terminal,nvim,chromium,imhex}.svg; do
@@ -70,8 +86,16 @@ done < <(find archiso/airootfs/etc/bureau/xfce4 archiso/airootfs/usr/local/share
 check_file opt/bureau/magika/RUST-NOTICES.txt branding/licenses/magika/RUST-NOTICES.txt
 
 unsquashfs -ls "$work/airootfs.sfs" > "$work/files"
+# The tmpfiles rule may also run during package installation.
+if grep -Fxq 'squashfs-root/etc/lsb-release' "$work/files"; then
+    check_file etc/lsb-release archiso/airootfs/etc/bureau/lsb-release
+fi
 for path in usr/bin/{xfwm4,xfce4-popup-applicationsmenu,xfce4-terminal,chromium,wireshark,tshark,sqlitebrowser,duckdb,vol,docker} \
     usr/bin/{mmls,fls,ewfinfo,ewfmount,ewfexport,ewfverify,vendor_perl/exiftool} \
+    usr/bin/{fastfetch,lsb_release,xfce4-session-logout,vmtoolsd,vmware-vmblock-fuse,vmware-user-suid-wrapper} \
+    usr/lib/open-vm-tools/plugins/vmusr/{libdndcp,libresolutionSet}.so \
+    etc/systemd/system/multi-user.target.wants/{vmtoolsd,vmware-vmblock-fuse}.service \
+    usr/share/icons/Bureau/scalable/apps/xfsm-{logout,reboot,shutdown,suspend,hibernate,switch-user}.svg \
     usr/share/xsessions/xfce.desktop usr/lib/chromium/locales/en-US.pak \
     etc/xdg/menus/xfce-applications.menu usr/share/xfce4/helpers/chromium.desktop \
     usr/share/applications/{thunar,thunar-bulk-rename,xfce-settings-manager,chromium,org.wireshark.Wireshark,sqlitebrowser,org.neovim.nvim}.desktop \
@@ -80,7 +104,9 @@ for path in usr/bin/{xfwm4,xfce4-popup-applicationsmenu,xfce4-terminal,chromium,
     usr/share/licenses/volatility3/LICENSE.txt usr/local/bin/{imhex,magika,yr}; do
     grep -Fxq "squashfs-root/$path" "$work/files" || { echo "Missing $path" >&2; exit 1; }
 done
-if grep -E '/usr/bin/(i3|polybar)$|/usr/bin/ewfacquire' "$work/files"; then
+if grep -E -e '/usr/bin/(i3|polybar|qv4l2|qvidcap)$|/usr/bin/ewfacquire' \
+    -e '/usr/share/applications/(xfce4-mail-reader|qv4l2|qvidcap)\.desktop$' \
+    -e '/usr/local/share/bureau/power\.sh$' "$work/files"; then
     echo 'Found excluded utilities' >&2
     exit 1
 fi

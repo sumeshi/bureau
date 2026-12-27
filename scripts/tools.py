@@ -95,6 +95,9 @@ def stage(tools):
         wallpaper = root / "usr/share/backgrounds/bureau.png"
         wallpaper.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "branding/wallpaper.png", wallpaper)
+        logo = root / "usr/share/icons/hicolor/scalable/apps/sipdep-bureau-logo.svg"
+        logo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "branding/sipdep.svg", logo)
         for name, tool in tools.items():
             print(f"Staging {name}", flush=True)
             install(name, tool, root)

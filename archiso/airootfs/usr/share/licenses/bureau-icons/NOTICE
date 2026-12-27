@@ -23,12 +23,12 @@ activity          org.wireshark.Wireshark, wireshark
 db2--database     sqlitebrowser
 chip              imhex
 help              bureau-help
-power             bureau-power
+power             bureau-power, xfsm-shutdown, system-shutdown, org.xfce.panel.actions
 settings--adjust  org.xfce.settings.manager, preferences-desktop
 search            org.xfce.appfinder
 email             org.xfce.mailreader
 information       org.xfce.about
-logout            xfsm-logout
+logout            xfsm-logout, system-log-out
 tool-box          applications-accessories
 globe             applications-internet
 video-player      applications-multimedia
@@ -52,5 +52,10 @@ settings--edit    org.xfce.xfwm4-tweaks
 split-screen      org.xfce.workspaces
 accessibility     org.xfce.settings.accessibility
 color-palette     org.xfce.settings.color
-application       org.xfce.settings.default-applications
+application       org.xfce.settings.default-applications, application-x-executable
 document--configuration  org.xfce.settings.editor
+locked            xfsm-lock, system-lock-screen
+restart           xfsm-reboot, system-reboot
+asleep            xfsm-suspend, system-suspend
+snowflake         xfsm-hibernate, system-hibernate, system-suspend-hibernate
+user--multiple    xfsm-switch-user, system-users, system-users-symbolic

@@ -4,7 +4,7 @@ An Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual
 
 ![SIPDEP Bureau on Xfce](docs/desktop.png)
 
-[Applications](docs/applications.png) | [File manager](docs/windows.png) | [Search](docs/launcher.png) | [Drop-down terminal](docs/terminal.png) | [Trivium](docs/trivium.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
+[Applications](docs/applications.png) | [File manager](docs/windows.png) | [Search](docs/launcher.png) | [Terminal and Fastfetch](docs/terminal.png) | [Log out](docs/logout.png) | [Trivium](docs/trivium.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
 This branch uses Xfce on X11. The screenshots show a QEMU guest with the profile's packages and settings on a test disk. The [i3](https://github.com/sumeshi/bureau/tree/i3) and [Plasma](https://github.com/sumeshi/bureau/tree/develop) versions remain available for comparison.
 
@@ -27,17 +27,26 @@ The build summary reports the image size. Aim for a compact image around 1 GB wh
 
 Start with 2 virtual CPUs and at least 4 GiB of RAM. The desktop signs in as `operator` with an English interface and UTC clock. **Save results on a separate work disk.** The live home directory disappears on reboot. The temporary overlay grows on demand up to 1 GiB. Adjust `cow_spacesize` in the boot options to change this limit.
 
+### VMware Workstation and Fusion
+
+The image includes [open-vm-tools](https://github.com/vmware/open-vm-tools) and its X11 desktop plugin. If you want to transfer files, enable **Copy and paste** and **Drag and drop** under **Guest Isolation** or **Isolation** in the VM settings. The available options depend on your host and VMware product. Keep them disabled when the VM needs isolation.
+
+Try a small file first. Copy it on the host, then paste in Thunar or right-click the desktop and select **Paste**. Dragging into a Thunar window is another option. Transfers use temporary guest storage. Use a separate work disk for large files and persistent results. Bureau leaves shared folders unmounted.
+
+For troubleshooting, run `systemctl is-active vmtoolsd vmware-vmblock-fuse` in the guest. Both services should be active on VMware. Run `pgrep -a -u operator vmtoolsd` to check the Xfce user agent. The VMware services are skipped on other hypervisors.
+
 ### Desktop controls
 
 1. Open **Applications** at the top left or press **Alt-F1**. Click an entry once to open it. For keyboard search, press **Super-D**, type part of a name and press **Enter**. You can also click a search result once.
 2. The bottom panel opens **Thunar**, **Terminal**, **Trivium**, **VSCodium** and **Chromium**. It hides when a window covers it. Move the pointer to the bottom edge to bring it back.
 3. Drag a title bar to move a window. Double-click it to maximize or restore. The buttons at the upper right minimize, maximize and close. Use the top task list to switch windows and the numbers **1–4** to switch workspaces.
-4. Press **F12** to open a terminal over your work. Press it again to hide the terminal. The same tmux session returns with its input intact. The regular terminal button opens a separate session.
-5. Click **?** on the top panel for a searchable guide. Type `window` or `terminal` to filter the list. Press **Esc** to close it. The power menu starts on **Cancel**. Double-click a choice or select it and press **Enter**.
+4. Press **Ctrl-I** to open Xfce Terminal across the full screen width and the top 42% of the screen. Press it again to hide the terminal. The same tmux session returns with its input intact. The regular terminal button opens a separate session.
+5. Click **?** on the top panel for a searchable guide. Type `window` or `terminal` to filter the list. Press **Esc** to close it. The power button opens the Xfce session dialog. Choose **Shut Down** to power off the VM.
+6. Right-click the desktop to paste a file, create a folder or open a terminal. Files you put there appear on the desktop. Home, Trash and drive shortcuts stay hidden.
 
 Open **Applications → Settings → Display** to adjust the VM resolution. Thunar starts in detailed list view. Use **Ctrl-Plus** and **Ctrl-Minus** to change the file icon size.
 
-**Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts shortcuts.
+**Super** is the Windows or Command key. Enable keyboard capture in the VM if the host intercepts shortcuts. Xfce reserves **Ctrl-I** globally. To use it inside an editor, remove the binding in **Settings → Keyboard → Application Shortcuts** and keep **Super-Backtick**.
 
 | Shortcut | Action |
 | --- | --- |
@@ -45,13 +54,13 @@ Open **Applications → Settings → Display** to adjust the VM resolution. Thun
 | Alt-F1, Super-D | Open the Applications menu or search for an application. |
 | Alt-Tab, Super-Tab | Cycle through windows or search by title. |
 | Super-Enter | Start a new terminal with tmux and Fish. |
-| F12, Super-Backtick | Toggle the drop-down terminal. |
+| Ctrl-I, Super-Backtick | Toggle the drop-down terminal. |
 | Super-E, Super-C, Super-B | Open Thunar, VSCodium or Chromium. |
 | Super-Left, Super-Right | Place the current window on the left or right half of the screen. |
 | Super-Up, Super-Down | Maximize or restore, or minimize. |
 | Super-F, Alt-F4 | Toggle fullscreen or close the active window. |
 | Super-1 through Super-4 | Switch workspace. Add Shift to send the current window there. |
-| Super-Shift-E | Open the power menu. |
+| Super-Shift-E | Open the Xfce session dialog. |
 
 ### Finding installed tools
 
@@ -59,7 +68,7 @@ Open **Applications → Settings → Display** to adjust the VM resolution. Thun
 
 Xfce and Rofi discover visible `.desktop` launchers from the system and user application directories. Save a new user launcher under `~/.local/share/applications/`. For tools shipped in the ISO, use the package's launcher or add one under [usr/local/share/applications](archiso/airootfs/usr/local/share/applications).
 
-For command-line tools, press **F12** and run `ls /usr/local/bin` to list pinned commands. Run `pacman -Q` for installed Arch packages or `pacman -Ql sleuthkit | grep /usr/bin/` to find a package's commands. See the [tool inventory](ROADMAP.md#current-tools) for names and uses.
+For command-line tools, press **Ctrl-I** and run `ls /usr/local/bin` to list pinned commands. Run `pacman -Q` for installed Arch packages or `pacman -Ql sleuthkit | grep /usr/bin/` to find a package's commands. See the [tool inventory](ROADMAP.md#current-tools) for names and uses.
 
 ### Working with local data
 
@@ -76,6 +85,8 @@ For command-line tools, press **F12** and run `ls /usr/local/bin` to list pinned
 Volatility 3 needs matching symbols for offline analysis. Docker Engine and Compose are installed. The daemon stays off and `operator` has no privileged socket access. No container images or Elasticsearch server are bundled.
 
 ### Terminal and search
+
+Run `fastfetch` to show the SIPDEP Bureau ASCII wordmark, Arch Linux base and current system details. Run `cat /etc/os-release` for the image ID and build date. The live profile keeps shell startup quiet. **About Xfce** shows SIPDEP Bureau as the OS name and Arch Linux as the distributor of the packaged Xfce build.
 
 Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
 
@@ -166,13 +177,14 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 ## Maintaining the profile
 
 - The root filesystem uses Zstandard for fast decompression in a VM. The initramfs uses XZ to save space on both boot paths. The live root skips the kernel copy already provided to both boot loaders.
-- The English VM profile omits non-English message catalogs, most regional fonts, development headers, static libraries, man and info pages, Wi-Fi and hardware capture drivers. Some scripts may lack font coverage. Keep licenses and notices when changing the exclusions in `pacman.conf`.
+- The profile omits the Mail Reader shortcut and the Qt webcam capture and test utilities. The English VM profile also omits non-English message catalogs, most regional fonts, development headers, static libraries, man and info pages, Wi-Fi and hardware capture drivers. Some scripts may lack font coverage. Keep licenses and notices when changing the exclusions in `pacman.conf`.
 - Trivium uses its bundled WebKit. Check that the AppImage opens offline after updating it. Keep the sandbox helpers installed.
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
 - [wallpaper.py](scripts/wallpaper.py) centers the [SIPDEP logo](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) on the blog's `#0C111B` background. The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
 - [xfwm.py](scripts/xfwm.py) generates native Xfwm4 frames with a 22 px title bar and a 4 px resize border. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) set 16 px panel icons and 18 px launcher icons.
+- [os-release](archiso/airootfs/etc/os-release) identifies SIPDEP Bureau and declares `ID_LIKE=arch`. The upstream Arch metadata remains in `/usr/lib/os-release`. The [Fastfetch defaults](archiso/airootfs/etc/xdg/fastfetch) use an ASCII logo and the Xfce About dialog uses the original SIPDEP wordmark.
 - The [Trivium palette](https://github.com/sumeshi/trivium/blob/b2bbd06dd713c8ce7d01cc209f634f8d16783a61/definitions/themes/trivium.json) supplies the dark surfaces, text and status colors. Bureau uses white for focus. [First-login defaults](archiso/airootfs/etc/tmpfiles.d/bureau.conf) select the Trivium theme and DB Browser's dark style. Applications with their own rendering may use different colors.
 - The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 

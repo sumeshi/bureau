@@ -1,0 +1,25 @@
+{
+  "logo": {
+    "type": "file",
+    "source": "/etc/xdg/fastfetch/bureau.txt",
+    "color": { "1": "white", "2": "light_black" },
+    "padding": { "left": 1, "right": 3, "top": 1 }
+  },
+  "display": {
+    "color": { "keys": "light_black", "title": "white", "separator": "light_black" },
+    "separator": "  ",
+    "key": { "width": 11 }
+  },
+  "modules": [
+    "title",
+    "break",
+    { "type": "os", "format": "{name} ({arch})" },
+    { "type": "custom", "key": "Base", "format": "Arch Linux" },
+    "kernel",
+    "uptime",
+    "shell",
+    { "type": "de", "key": "Desktop" },
+    { "type": "wm", "key": "WM" },
+    { "type": "memory", "format": "{used} / {total}" }
+  ]
+}

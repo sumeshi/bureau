@@ -4,7 +4,7 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 
 ## Current profile
 
-The [xfce branch](https://github.com/sumeshi/bureau/tree/xfce) runs Xfce on X11. LightDM signs in as `operator`. Xfwm4 provides window controls and side-by-side placement. The top panel holds Applications, the task list, four numbered workspaces and the UTC clock. A small bottom panel with five [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) hides when windows overlap it. Xfce builds the Applications menu from installed desktop entries. The menu and Rofi search both support single-click launch across all categories. Thunar starts in detailed list view. Dunst displays notifications. `F12` toggles Xfce Terminal and `Super+/` opens the shortcut guide.
+The [xfce branch](https://github.com/sumeshi/bureau/tree/xfce) runs Xfce on X11. LightDM signs in as `operator`. Xfwm4 provides window controls and side-by-side placement. The top panel holds Applications, the task list, four numbered workspaces and the UTC clock. A small bottom panel with five [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) hides when windows overlap it. Xfce builds the Applications menu from installed desktop entries. The menu and Rofi search both support single-click launch across all categories. Thunar starts in detailed list view. Dunst displays notifications. `Ctrl-I` toggles the full-width Xfce Terminal and `Super+/` opens the shortcut guide.
 
 Keep the desktop and editor close to the Trivium palette. Use neutral selections and reserve red, yellow and green for status. Check the theme preference schema before updating Trivium.
 
@@ -31,6 +31,8 @@ The [Arch package list](archiso/packages.x86_64) uses a [dated archive snapshot]
 | Review web content | Chromium |
 | Run containers on demand | Docker Engine (CE), Docker CLI and Compose |
 | Run commands, search history, manage sessions and write scripts | Fish, fzf, tmux, Python |
+| Show guest and system information | Fastfetch |
+| Transfer files on VMware Workstation and Fusion | open-vm-tools with the X11 user agent and vmblock FUSE |
 | Review Git changes | Git, lazygit |
 | Edit files in a terminal or a graphical workspace | Neovim, VSCodium |
 
@@ -47,6 +49,7 @@ Earlier prototypes remain on [develop](https://github.com/sumeshi/bureau/tree/de
 - [ ] Browse an E01 image, open a saved packet capture and analyze a memory image with local symbols.
 - [ ] Write output to a separate virtual disk and reopen it after a reboot.
 - [ ] Compare startup, idle RAM and resizing across desktops on the same hardware-accelerated VM.
+- [ ] Test host-to-guest and guest-to-host file transfers on VMware Workstation and Fusion. Check clipboard, drag and drop, guest isolation and automatic resizing.
 - [ ] Check key capture, clipboard behavior and display scaling on additional hypervisors. Keep automatic shared-folder mounts off.
 
 ## Next candidates
@@ -54,7 +57,7 @@ Earlier prototypes remain on [develop](https://github.com/sumeshi/bureau/tree/de
 | Task | Candidate and conditions |
 | --- | --- |
 | Search indexed events | Pin an Elasticsearch version compatible with the `*2es` commands. Require a local, authenticated single node, a separate work disk and manual startup. Review Elastic License 2.0. |
-| Improve VM integration | Measure resizing and graphics performance before selecting guest packages. |
+| Improve VM integration | Compare scaling, resizing and graphics performance on other hypervisors before adding guest packages. |
 
 ## EZ Tools preparation
 

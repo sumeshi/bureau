@@ -79,6 +79,7 @@ class Desktop(unittest.TestCase):
         )
         packages = set((PROFILE / "packages.x86_64").read_text().splitlines())
         required = {
+            "open-vm-tools", "gtkmm3", "libxtst", "fuse3", "fastfetch",
             "lightdm", "lightdm-gtk-greeter", "xorg-server", "xfwm4", "xfce4-session",
             "xfce4-panel", "xfce4-terminal", "xfdesktop", "xfce4-settings", "xorg-xrandr",
             "thunar", "rofi", "dunst", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
@@ -143,7 +144,11 @@ class Desktop(unittest.TestCase):
         self.assertIsNone(menu.find("property[@name='use-custom-menu']"))
         self.assertFalse(list(ROOT.rglob("xfce-applications.menu")))
         self.assertNotIn("xfce-applications.menu", (ROOT / "etc/tmpfiles.d/bureau.conf").read_text())
-        self.assertNotIn("usr/share/applications/", (PROFILE / "pacman.conf").read_text())
+        exclusions = {value for line in (PROFILE / "pacman.conf").read_text().splitlines()
+                      if line.startswith("NoExtract =") for value in line.split()[2:]
+                      if value.startswith("usr/share/applications/")}
+        self.assertEqual(exclusions, {f"usr/share/applications/{name}.desktop" for name in
+                                      ("xfce4-mail-reader", "qv4l2", "qvidcap")})
         rofi = (ROOT / "etc/bureau/rofi.rasi").read_text()
         self.assertNotIn("drun-categories", rofi)
         self.assertNotIn("drun-exclude-categories", rofi)
@@ -191,11 +196,40 @@ class Desktop(unittest.TestCase):
         rofi = (ROOT / "etc/bureau/rofi.rasi").read_text()
         self.assertRegex(rofi, r'(?m)^\s*me-select-entry:\s*"";')
         self.assertRegex(rofi, r'(?m)^\s*me-accept-entry:\s*"MousePrimary";')
-        # The power menu shares the theme but must not inherit single-click activation.
-        power = (ROOT / "usr/local/share/bureau/power.sh").read_text()
-        self.assertIn("-theme /etc/bureau/launcher.rasi", power)
-        self.assertNotIn("-config", power)
-        self.assertIn("Cancel Reboot 'Power off'", power)
+
+    def test_vmware_integration(self):
+        system = ROOT / "etc/systemd/system"
+        for unit in ("vmtoolsd.service", "vmware-vmblock-fuse.service"):
+            link = system / "multi-user.target.wants" / unit
+            self.assertEqual(link.readlink(), Path("/usr/lib/systemd/system") / unit)
+        order = (system / "vmware-vmblock-fuse.service.d/desktop.conf").read_text()
+        self.assertIn("Before=display-manager.service", order)
+
+    def test_desktop_file_actions(self):
+        desktop = self.channel("xfce4-desktop")
+        icons = desktop.find("property[@name='desktop-icons']")
+        self.assertEqual(icons.find("property[@name='style']").get("value"), "2")
+        self.assertEqual(icons.find("property[@name='icon-size']").get("value"), "24")
+        for item in ("home", "trash", "filesystem", "removable"):
+            icon = icons.find(f"property[@name='file-icons']/property[@name='show-{item}']")
+            self.assertEqual(icon.get("value"), "false")
+        self.assertEqual(desktop.find("property[@name='desktop-menu']/property[@name='show']").get("value"), "true")
+        self.assertIn("d /home/operator/Desktop 0700 operator operator -",
+                      (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines())
+
+    def test_release_identity(self):
+        release = (ROOT / "etc/os-release").read_text().splitlines()
+        for field in ('NAME="SIPDEP Bureau"', 'PRETTY_NAME="SIPDEP Bureau"', "ID=sipdep-bureau",
+                      "ID_LIKE=arch", "LOGO=sipdep-bureau-logo"):
+            self.assertIn(field, release)
+        self.assertIn("NoExtract = etc/lsb-release", (PROFILE / "pacman.conf").read_text().splitlines())
+        self.assertIn("C /etc/lsb-release 0644 root root - /etc/bureau/lsb-release",
+                      (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines())
+        config = loads((ROOT / "etc/xdg/fastfetch/config.jsonc").read_text())
+        self.assertEqual(config["logo"]["type"], "file")
+        logo = (ROOT / config["logo"]["source"].lstrip("/")).read_text(encoding="ascii")
+        self.assertIn("B U R E A U", logo)
+        self.assertIn({"type": "custom", "key": "Base", "format": "Arch Linux"}, config["modules"])
 
     def test_shortcuts(self):
         channel = self.channel("xfce4-keyboard-shortcuts")
@@ -209,9 +243,14 @@ class Desktop(unittest.TestCase):
         apps, wm = bindings("commands"), bindings("xfwm4")
         self.assertTrue(apps.keys().isdisjoint(wm))
         self.assertEqual(apps["<Alt>F1"], "xfce4-popup-applicationsmenu")
-        self.assertEqual(apps["F12"], apps["<Super>grave"])
-        self.assertIn("--drop-down", apps["F12"])
-        self.assertIn("tmux new-session -A -s scratch", apps["F12"])
+        self.assertNotIn("F12", apps)
+        self.assertEqual(apps["<Primary>i"], apps["<Super>grave"])
+        self.assertEqual(apps["<Shift><Super>e"], "xfce4-session-logout")
+        power = configparser.ConfigParser()
+        power.read(ROOT / "usr/local/share/applications/bureau-power.desktop")
+        self.assertEqual(power["Desktop Entry"]["Exec"], "xfce4-session-logout")
+        self.assertIn("--drop-down", apps["<Primary>i"])
+        self.assertIn("tmux new-session -A -s scratch", apps["<Primary>i"])
         self.assertIn("tmux new-session", apps["<Super>Return"])
         self.assertIn("shortcuts.sh", apps["<Super>slash"])
         self.assertIn("-config /etc/bureau/rofi.rasi -show drun", apps["<Super>d"])
@@ -219,7 +258,7 @@ class Desktop(unittest.TestCase):
         self.assertEqual(wm["<Alt>F4"], "close_window_key")
         self.assertEqual(wm["<Super>Left"], "tile_left_key")
         guide = (ROOT / "usr/local/share/bureau/shortcuts.sh").read_text()
-        for key in ("F12", "Alt + F1", "Alt + F4", "Super + B", "Escape,Super+slash"):
+        for key in ("Ctrl + I", "Alt + F1", "Alt + F4", "Super + B", "Escape,Super+slash"):
             self.assertIn(key, guide)
 
     def test_terminal_profile(self):
@@ -227,6 +266,8 @@ class Desktop(unittest.TestCase):
         self.assertEqual(terminal.find("property[@name='font-name']").get("value"), "Hack Nerd Font Mono 10")
         self.assertEqual(terminal.find("property[@name='color-background']").get("value").lower(), "#11111b")
         self.assertEqual(terminal.find("property[@name='dropdown-keep-above']").get("value"), "true")
+        self.assertEqual(terminal.find("property[@name='dropdown-width']").get("value"), "100")
+        self.assertEqual(terminal.find("property[@name='dropdown-height']").get("value"), "42")
         picker = "/usr/local/share/bureau/pick.fish"
         self.assertTrue((ROOT / picker.lstrip("/")).is_file())
         tmux = (ROOT / "etc/tmux.conf").read_text()
@@ -292,6 +333,7 @@ class Desktop(unittest.TestCase):
             "org.xfce.terminal", "nvim", "chromium", "org.wireshark.Wireshark", "sqlitebrowser",
             "imhex", "bureau-help", "bureau-power", "applications-accessories", "applications-system",
             "applications-development", "applications-internet", "preferences-desktop", "xfsm-logout",
+            "xfsm-reboot", "xfsm-shutdown", "xfsm-suspend", "xfsm-hibernate", "xfsm-switch-user",
         }
         self.assertFalse(expected - names)
         notices = shared / "licenses/bureau-icons"

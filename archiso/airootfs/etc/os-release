@@ -1,0 +1,8 @@
+NAME="SIPDEP Bureau"
+PRETTY_NAME="SIPDEP Bureau"
+ID=sipdep-bureau
+ID_LIKE=arch
+VARIANT="Xfce Live"
+VARIANT_ID=xfce
+HOME_URL="https://github.com/sumeshi/bureau"
+LOGO=sipdep-bureau-logo

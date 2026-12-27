@@ -4,7 +4,7 @@
   <property name="misc-menubar-default" type="bool" value="false"/>
   <property name="misc-toolbar-default" type="bool" value="false"/>
   <property name="misc-show-relaunch-dialog" type="bool" value="false"/>
-  <property name="dropdown-width" type="uint" value="92"/>
+  <property name="dropdown-width" type="uint" value="100"/>
   <property name="dropdown-height" type="uint" value="42"/>
   <property name="dropdown-animation-time" type="uint" value="0"/>
   <property name="dropdown-status-icon" type="bool" value="false"/>
