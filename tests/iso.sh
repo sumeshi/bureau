@@ -48,6 +48,8 @@ check_file usr/share/licenses/eztools/NOTICE branding/licenses/eztools/NOTICE
 # Match the entire published payload against the profile that passed the smoke test.
 profile=build/profile/airootfs
 unsquashfs -no-progress -d "$work/image" "$work/airootfs.sfs" opt/bureau/eztools usr/share/licenses/eztools usr/local/bin
+# Allow the exit trap to remove the extracted tree when the image root is read-only.
+chmod u+w "$work/image"
 for tree in opt/bureau/eztools usr/share/licenses/eztools; do
     diff -qr --no-dereference "$profile/$tree" "$work/image/$tree"
 done
@@ -66,12 +68,15 @@ for link in "$profile"/usr/local/bin/*; do
     [[ $target == */opt/bureau/eztools/* ]] || continue
     [[ $(readlink "$work/image/usr/local/bin/${link##*/}") == "$target" ]]
 done
-# Check both commands in each converter bundle and the desktop AppImage.
-for name in {evtx,mft,prefetch,reg}2{es,json} ntfsfind ntfsdump trivium; do
+# Check both commands in each converter bundle, langscan and the desktop AppImage.
+for name in {evtx,mft,prefetch,reg}2{es,json} ntfsfind ntfsdump langscan trivium; do
     link="usr/local/bin/$name"
     [[ $(readlink "$work/image/$link") == "$(readlink "$profile/$link")" ]]
     binary=$(realpath -e --relative-to="$profile" "$profile/$link")
     check_file "$binary" "$profile/$binary"
+done
+for file in LICENSE RUST-NOTICES.txt COPYRIGHT-library.html.gz SHA256SUMS langscan-0.5.0-Sources.tar.gz; do
+    check_file "opt/bureau/langscan/$file" "$profile/opt/bureau/langscan/$file"
 done
 for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     usr/share/fonts/noto/NotoSans-Regular.ttf usr/share/fonts/TTF/HackNerdFontMono-Regular.ttf; do
@@ -114,7 +119,8 @@ for path in \
 done
 while read -r file; do
     check_file "${file#archiso/airootfs/}" "$file"
-done < <(find archiso/airootfs/etc/bureau/xfce4 archiso/airootfs/usr/local/share/applications -type f)
+done < <(find archiso/airootfs/etc/bureau/xfce4 archiso/airootfs/usr/local/share/applications \
+    archiso/airootfs/usr/share/licenses/bureau -type f)
 check_file opt/bureau/magika/RUST-NOTICES.txt branding/licenses/magika/RUST-NOTICES.txt
 
 unsquashfs -ls "$work/airootfs.sfs" > "$work/files"

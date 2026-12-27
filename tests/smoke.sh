@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run on the staged profile. Do not let a missing binary fall back to the host.
 set -euo pipefail
+repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$1"
 declare -A file_permissions=()
 source ./profiledef.sh
@@ -16,7 +17,7 @@ done
 
 # The installer runs --help. Check the launchers and aliases together in the staged profile.
 ez=airootfs/opt/bureau/eztools
-cmp airootfs/opt/bureau/eztools.lock.toml ../../manifests/eztools.lock.toml
+cmp airootfs/opt/bureau/eztools.lock.toml "$repo/manifests/eztools.lock.toml"
 for name in EvtxECmd MFTECmd RECmd PECmd LECmd JLECmd RBCmd AmcacheParser bstrings rla AppCompatCacheParser; do
     app="$ez/$name/$name"
     [[ -x $app && -s $app.dll && -s $app.deps.json && -s $app.runtimeconfig.json ]]
@@ -48,10 +49,18 @@ done
 record=$(echo '{"host":"operator","count":1}' |
     "$bin/qlt" load --stdin-format jsonl - select host - show --format jsonl)
 [[ $record == '{"host":"operator"}' ]]
+[[ $("$bin/langscan" --version) == "langscan 0.5.0" ]]
+# Only the second line contains Japanese hiragana.
+hits=$(LC_ALL=C.UTF-8 printf 'English\n\u3053\u3093\u306b\u3061\u306f\n' |
+    "$bin/langscan" --lang ja --format json | tr -d '[:space:]')
+[[ $hits == '[{"file":null,"hits":{"ja":[2]}}]' ]]
+# A new binary or source archive requires a fresh review of the Rust notices.
+(cd airootfs/opt/bureau/langscan && sha256sum --check --strict "$repo/branding/licenses/langscan/SHA256SUMS")
+echo "langscan OK"
 "$bin/yr" --version
 "$bin/magika" --version
 [[ $("$bin/magika" --format '%l' airootfs/usr/share/backgrounds/bureau.png) == png ]]
-cmp airootfs/opt/bureau/magika/RUST-NOTICES.txt ../../branding/licenses/magika/RUST-NOTICES.txt
+cmp airootfs/opt/bureau/magika/RUST-NOTICES.txt "$repo/branding/licenses/magika/RUST-NOTICES.txt"
 "$bin/imhex" --appimage-version
 "$bin/trivium" --appimage-version
 locales=(airootfs/opt/bureau/vscodium/locales/*.pak)
@@ -68,7 +77,7 @@ done
 extensions=airootfs/opt/bureau/vscodium/resources/app/extensions
 test -s "$extensions/theme-defaults/themes/dark_modern.json"
 for file in package.json bureau-color-theme.json; do
-    cmp "$extensions/theme-bureau/$file" "../../branding/theme-bureau/$file"
+    cmp "$extensions/theme-bureau/$file" "$repo/branding/theme-bureau/$file"
 done
-cmp airootfs/opt/bureau/tools.lock.toml ../../manifests/tools.lock.toml
+cmp airootfs/opt/bureau/tools.lock.toml "$repo/manifests/tools.lock.toml"
 echo 'Profile smoke test passed'

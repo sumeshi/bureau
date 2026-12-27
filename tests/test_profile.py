@@ -29,7 +29,7 @@ class Assets(unittest.TestCase):
         self.assertEqual(commands, {
             "evtx2es", "evtx2json", "mft2es", "mft2json", "prefetch2es", "prefetch2json",
             "imhex", "magika", "yr",
-            "reg2es", "reg2json", "ntfsfind", "ntfsdump", "qlt", "trivium", "codium",
+            "reg2es", "reg2json", "ntfsfind", "ntfsdump", "qlt", "langscan", "trivium", "codium",
         })
 
     def test_install_keeps_notices_and_rejects_changed_cache(self):

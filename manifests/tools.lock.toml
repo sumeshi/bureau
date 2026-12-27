@@ -40,6 +40,21 @@ commands = { qlt = "qlt" }
 url = "https://raw.githubusercontent.com/sumeshi/quilt/v0.10.0/LICENSE"
 sha256 = "89ed1c1198f08b58a7622f236bdc23af991504a6fa3b0cf52d75b8e67037ddbc"
 
+[langscan]
+url = "https://github.com/sumeshi/langscan/releases/download/v0.5.0/langscan-linux-x86_64"
+sha256 = "4a1e001207a3592a5d18707704312f1d623cb282f93096021966076387f23238"
+file = "langscan"
+commands = { langscan = "langscan" }
+
+[langscan.files.LICENSE]
+url = "https://raw.githubusercontent.com/sumeshi/langscan/0b47cfa22c957d361930322ae8a9a4f93c32350c/LICENSE"
+sha256 = "238fbe255458b7476f25519e27f9e4e776796da5f9a098193d238f3095cd937f"
+
+# Carry the upstream source, release workflow and Cargo.lock in the guest.
+[langscan.files."langscan-0.5.0-Sources.tar.gz"]
+url = "https://codeload.github.com/sumeshi/langscan/tar.gz/0b47cfa22c957d361930322ae8a9a4f93c32350c"
+sha256 = "b948dfae3ebd6d881145e475ab835c71b415f95570af91f3023250a27d24b7d4"
+
 [trivium]
 url = "https://github.com/sumeshi/trivium/releases/download/0.8.0/trivium-linux-x64-v0.8.0.zip"
 sha256 = "2f66155652e083100b9146d7e4fe1e3a9bd2f124bfa5b8c645ae1ed7cac5ed28"
