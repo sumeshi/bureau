@@ -9,6 +9,20 @@ ROOT = Path(__file__).resolve().parents[1]
 SVG = "http://www.w3.org/2000/svg"
 
 
+def wordmark():
+    """Use Horizon's centered artwork on a transparent square GTK icon canvas."""
+    ET.register_namespace("", SVG)
+    canvas = ET.parse(ROOT / "branding/horizon.svg").getroot()
+    logo = canvas.find("./*[@id='wordmark']")
+    size = float(logo.find(f"{{{SVG}}}svg").get("width"))
+    x = (float(canvas.get("width")) - size) / 2
+    y = (float(canvas.get("height")) - size) / 2
+    icon = ET.Element(f"{{{SVG}}}svg", width=str(size), height=str(size),
+                      viewBox=f"{x:g} {y:g} {size:g} {size:g}")
+    icon.append(logo)
+    return ET.tostring(icon, encoding="utf-8")
+
+
 def wallpaper(width, height, percent):
     ET.register_namespace("", SVG)
     canvas = ET.parse(ROOT / "branding/horizon.svg").getroot()

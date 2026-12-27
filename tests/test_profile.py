@@ -227,8 +227,7 @@ class Desktop(unittest.TestCase):
                       (ROOT / "etc/tmpfiles.d/bureau.conf").read_text().splitlines())
         config = loads((ROOT / "etc/xdg/fastfetch/config.jsonc").read_text())
         self.assertEqual(config["logo"]["type"], "file")
-        logo = (ROOT / config["logo"]["source"].lstrip("/")).read_text(encoding="ascii")
-        self.assertIn("B U R E A U", logo)
+        self.assertEqual(config["logo"]["source"], "/etc/xdg/fastfetch/bureau.txt")
         self.assertIn({"type": "custom", "key": "Base", "format": "Arch Linux"}, config["modules"])
 
     def test_shortcuts(self):
@@ -346,6 +345,16 @@ class Desktop(unittest.TestCase):
         self.assertTrue((icons / "utilities-terminal.svg").samefile(icons / "org.xfce.terminal.svg"))
         self.assertIn("@carbon/icons", notice)
         self.assertIn("Apache License", (notices / "LICENSE").read_text())
+
+    def test_horizon_icon(self):
+        horizon = ET.parse(tools.ROOT / "branding/horizon.svg").getroot()
+        icon = ET.fromstring(wallpaper.wordmark())
+        self.assertEqual(len(icon), 1)
+        self.assertEqual(ET.tostring(icon[0]), ET.tostring(horizon.find("./*[@id='wordmark']")))
+        x, y, width, height = map(float, icon.get("viewBox").split())
+        self.assertEqual(width, height)
+        self.assertAlmostEqual(2 * x + width, float(horizon.get("width")))
+        self.assertAlmostEqual(2 * y + height, float(horizon.get("height")))
 
     def test_horizon_wallpaper(self):
         png = (tools.ROOT / "branding/wallpaper.png").read_bytes()

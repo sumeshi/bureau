@@ -13,9 +13,9 @@ from urllib.request import urlopen
 import zipfile
 
 if __package__:
-    from . import xfwm
+    from . import fastfetch, wallpaper, xfwm
 else:
-    import xfwm
+    import fastfetch, wallpaper, xfwm
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "manifests/tools.lock.toml"
@@ -92,12 +92,13 @@ def stage(tools):
         shutil.copytree(ROOT / "archiso", profile, symlinks=True)
         root = profile / "airootfs"
         xfwm.generate(root / "usr/share/themes/Bureau/xfwm4")
-        wallpaper = root / "usr/share/backgrounds/bureau.png"
-        wallpaper.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / "branding/wallpaper.png", wallpaper)
+        background = root / "usr/share/backgrounds/bureau.png"
+        background.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / "branding/wallpaper.png", background)
         logo = root / "usr/share/icons/hicolor/scalable/apps/sipdep-bureau-logo.svg"
         logo.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / "branding/sipdep.svg", logo)
+        logo.write_bytes(wallpaper.wordmark())
+        fastfetch.generate(logo, root / "etc/xdg/fastfetch/bureau.txt")
         for name, tool in tools.items():
             print(f"Staging {name}", flush=True)
             install(name, tool, root)

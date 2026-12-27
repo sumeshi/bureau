@@ -2,13 +2,13 @@
   "logo": {
     "type": "file",
     "source": "/etc/xdg/fastfetch/bureau.txt",
-    "color": { "1": "white", "2": "light_black" },
-    "padding": { "left": 1, "right": 3, "top": 1 }
+    "color": { "1": "light_white", "2": "light_black" },
+    "padding": { "left": 1, "right": 3, "top": 2 }
   },
   "display": {
     "color": { "keys": "light_black", "title": "white", "separator": "light_black" },
     "separator": "  ",
-    "key": { "width": 11 }
+    "key": { "width": 10 }
   },
   "modules": [
     "title",

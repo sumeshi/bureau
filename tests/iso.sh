@@ -49,7 +49,9 @@ for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     test -s "$work/resource"
 done
 check_file usr/share/backgrounds/bureau.png branding/wallpaper.png
-check_file usr/share/icons/hicolor/scalable/apps/sipdep-bureau-logo.svg branding/sipdep.svg
+for path in usr/share/icons/hicolor/scalable/apps/sipdep-bureau-logo.svg etc/xdg/fastfetch/bureau.txt; do
+    check_file "$path" "build/profile/airootfs/$path"
+done
 # mkarchiso appends the live image identity to our distribution metadata.
 unsquashfs -cat "$work/airootfs.sfs" etc/os-release >"$work/os-release"
 grep -Fxq 'IMAGE_ID=sipdep-bureau-xfce' "$work/os-release"
@@ -72,7 +74,7 @@ for path in \
     etc/mkinitcpio.conf.d/archiso.conf \
     etc/bureau/{gtk.css,rofi.rasi,launcher.rasi,dunstrc,sqlitebrowser.conf,trivium-theme.json} \
     etc/xprofile etc/bureau/mimeapps.list etc/gtk-3.0/settings.ini \
-    etc/bureau/lsb-release etc/xdg/fastfetch/{bureau.txt,config.jsonc} \
+    etc/bureau/lsb-release etc/xdg/fastfetch/config.jsonc \
     etc/systemd/system/vmware-vmblock-fuse.service.d/desktop.conf \
     usr/local/share/bureau/{shortcuts,wallpaper}.sh \
     etc/fish/conf.d/bureau.fish etc/tmux.conf usr/local/share/bureau/pick.fish \

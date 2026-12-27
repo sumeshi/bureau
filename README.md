@@ -6,11 +6,11 @@ An Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual
 
 [Applications](docs/applications.png) | [File manager](docs/windows.png) | [Search](docs/launcher.png) | [Terminal and Fastfetch](docs/terminal.png) | [Log out](docs/logout.png) | [Trivium](docs/trivium.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-This branch uses Xfce on X11. The screenshots show a QEMU guest with the profile's packages and settings on a test disk. The [i3](https://github.com/sumeshi/bureau/tree/i3) and [Plasma](https://github.com/sumeshi/bureau/tree/develop) versions remain available for comparison.
+Bureau uses Xfce on X11. Development takes place on [`develop`](https://github.com/sumeshi/bureau/tree/develop). The screenshots show a QEMU guest with the profile's packages and settings on a test disk. Some show an earlier wallpaper and Fastfetch logo.
 
 ## Download a development image
 
-Each push to `xfce` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Axfce). Sign in to GitHub with read access to the repository, open a successful **Build live ISO** run and scroll to **Artifacts**. Downloads expire after seven days.
+Each push to `develop` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Adevelop). Sign in to GitHub with read access to the repository, open a successful **Build live ISO** run and scroll to **Artifacts**. Downloads expire after seven days.
 
 - Download `sipdep-bureau-xfce-*.iso` directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
 - Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, installed Arch package versions, tool lock file and upstream ImHex source archive.
@@ -86,7 +86,7 @@ Volatility 3 needs matching symbols for offline analysis. Docker Engine and Comp
 
 ### Terminal and search
 
-Run `fastfetch` to show the SIPDEP Bureau ASCII wordmark, Arch Linux base and current system details. Run `cat /etc/os-release` for the image ID and build date. The live profile keeps shell startup quiet. **About Xfce** shows SIPDEP Bureau as the OS name and Arch Linux as the distributor of the packaged Xfce build.
+Run `fastfetch` to show the SIPDEP Bureau wordmark, Arch Linux base and current system details. Run `cat /etc/os-release` for the image ID and build date. The live profile keeps shell startup quiet. **About Xfce** shows SIPDEP Bureau as the OS name and Arch Linux as the distributor of the packaged Xfce build.
 
 Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
 
@@ -131,13 +131,15 @@ The [color theme](branding/theme-bureau) ships with the editor and works offline
 
 ## Building an ISO
 
-Use an x86_64 Arch Linux builder with a current package keyring and support for user namespaces and mounts. Run the build from the repository root with Python 3.12 or newer, GNU Make and Bash.
+Use an x86_64 Arch Linux builder with a current package keyring and support for user namespaces and mounts. Run the build from the repository root with Python 3.12 or newer, GNU Make and Bash. The tests and profile build use Inkscape and Pillow to render the wordmark.
 
 ```sh
-sudo pacman -Syu --needed archiso archlinux-keyring diffutils make python
+sudo pacman -Syu --needed archiso archlinux-keyring diffutils make python inkscape python-pillow
 make test
 make iso
 ```
+
+On Ubuntu 24.04, install `make`, `python3`, `inkscape` and `python3-pil` to run `make test PYTHON=/usr/bin/python3` with the system Python.
 
 | Target | Result |
 | --- | --- |
@@ -150,7 +152,7 @@ make iso
 | `make check-iso ISO=path/to/image.iso` | Report the size and check both boot entries, the live filesystem checksum, package list, tool lock file and desktop settings. |
 | `make wallpaper` | Regenerate the checked-in wallpaper with Inkscape. |
 
-The ISO check uses `xorriso`, `unsquashfs` and `cmp` and needs temporary space roughly equal to the ISO size. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
+The ISO check compares generated files with the matching `build/profile/` from the build. It uses `xorriso`, `unsquashfs` and `cmp` and needs temporary space roughly equal to the ISO size. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
 
 A restricted container can download the archive packages yet still deny the mounts required by `pacstrap`. In that case, build in an Arch VM.
 
@@ -185,7 +187,7 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 - Xfce uses [Horizon](branding/horizon.svg) as its default wallpaper. Run `make wallpaper` to render the 4K PNG. The design pairs the [SIPDEP wordmark](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) with a gray BUREAU subtitle above three overlapping blue planes.
 - The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
 - [xfwm.py](scripts/xfwm.py) generates native Xfwm4 frames with a 22 px title bar and a 4 px resize border. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) set 16 px panel icons and 18 px launcher icons.
-- [os-release](archiso/airootfs/etc/os-release) identifies SIPDEP Bureau and declares `ID_LIKE=arch`. The upstream Arch metadata remains in `/usr/lib/os-release`. The [Fastfetch defaults](archiso/airootfs/etc/xdg/fastfetch) use an ASCII logo and the Xfce About dialog uses the original SIPDEP wordmark.
+- [os-release](archiso/airootfs/etc/os-release) identifies SIPDEP Bureau and declares `ID_LIKE=arch`. The upstream Arch metadata remains in `/usr/lib/os-release`. **About Xfce** and [Fastfetch](archiso/airootfs/etc/xdg/fastfetch) share the white and gray wordmark from Horizon. The build converts it to Unicode text for Fastfetch so the guest needs no rendering tools.
 - The [Trivium palette](https://github.com/sumeshi/trivium/blob/b2bbd06dd713c8ce7d01cc209f634f8d16783a61/definitions/themes/trivium.json) supplies the dark surfaces, text and status colors. Bureau uses white for focus. [First-login defaults](archiso/airootfs/etc/tmpfiles.d/bureau.conf) select the Trivium theme and DB Browser's dark style. Applications with their own rendering may use different colors.
 - The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 

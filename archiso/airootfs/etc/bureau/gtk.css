@@ -83,3 +83,10 @@ menuitem image {
 VteTerminal {
     padding: 5px 7px;
 }
+
+/* Xfce 4.20 places a top-aligned OS image beside a centered System grid.
+   Size the image cell in text units and balance the wider gap on its right. */
+dialog .dialog-vbox > notebook > stack > box.horizontal:first-child > image:first-child:nth-last-child(2) {
+    min-height: 24em;
+    -gtk-icon-transform: translateX(1em);
+}

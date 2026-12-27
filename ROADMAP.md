@@ -4,11 +4,11 @@ Bureau is the workstation assigned to Investigator A in a fictional state bureau
 
 ## Current profile
 
-The [xfce branch](https://github.com/sumeshi/bureau/tree/xfce) runs Xfce on X11. LightDM signs in as `operator`. Xfwm4 provides window controls and side-by-side placement. The top panel holds Applications, the task list, four numbered workspaces and the UTC clock. A small bottom panel with five [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) hides when windows overlap it. Xfce builds the Applications menu from installed desktop entries. The menu and Rofi search both support single-click launch across all categories. Thunar starts in detailed list view. Dunst displays notifications. `Ctrl-I` toggles the full-width Xfce Terminal and `Super+/` opens the shortcut guide.
+Bureau runs Xfce on X11. LightDM signs in as `operator`. Xfwm4 provides window controls and side-by-side placement. The top panel holds Applications, the task list, four numbered workspaces and the UTC clock. A small bottom panel with five [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) hides when windows overlap it. Xfce builds the Applications menu from installed desktop entries. The menu and Rofi search both support single-click launch across all categories. Thunar starts in detailed list view. Dunst displays notifications. `Ctrl-I` toggles the full-width Xfce Terminal and `Super+/` opens the shortcut guide.
 
 Keep the desktop and editor close to the Trivium palette. Use neutral selections and reserve red, yellow and green for status. Check the theme preference schema before updating Trivium.
 
-The [Arch package list](archiso/packages.x86_64) uses a [dated archive snapshot](archiso/pacman.conf). The [tool lock file](manifests/tools.lock.toml) pins upstream Linux releases and checksums. Pushes to `xfce` build a `sipdep-bureau-xfce-*.iso` artifact in [GitHub Actions](https://github.com/sumeshi/bureau/actions?query=branch%3Axfce).
+The [Arch package list](archiso/packages.x86_64) uses a [dated archive snapshot](archiso/pacman.conf). The [tool lock file](manifests/tools.lock.toml) pins upstream Linux releases and checksums. Pushes to `develop` build a `sipdep-bureau-xfce-*.iso` artifact in [GitHub Actions](https://github.com/sumeshi/bureau/actions?query=branch%3Adevelop).
 
 ## Current tools
 
@@ -42,7 +42,7 @@ The ISO contains no container images. Docker starts manually and `operator` stay
 
 ## VM validation
 
-Earlier prototypes remain on [develop](https://github.com/sumeshi/bureau/tree/develop) (Plasma) and [i3](https://github.com/sumeshi/bureau/tree/i3). The Plasma prototype booted the kernel under BIOS and UEFI in QEMU. Its offline UEFI guest passed sign-in, desktop, F12 and Quilt checks. An offline i3 test guest passed sign-in, workspace switching, launcher and F12 checks.
+The earlier [Plasma prototype](https://github.com/sumeshi/bureau/tree/d94217f0e8eeb8c259e5860b2707a9a7b32f0fed) booted the kernel under BIOS and UEFI in QEMU. Its offline UEFI guest passed sign-in, desktop, F12 and Quilt checks. The [i3 prototype](https://github.com/sumeshi/bureau/tree/2bda6eb1f20a7685324c1783a7c9e989adf7c0d9) passed offline sign-in, workspace switching, launcher and F12 checks.
 
 - [ ] Boot the Xfce ISO under BIOS and UEFI. Check sign-in, window controls, shortcuts and the drop-down terminal.
 - [ ] Launch Trivium and VSCodium offline and open a sample log.
