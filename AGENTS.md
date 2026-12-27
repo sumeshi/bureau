@@ -1,5 +1,8 @@
 Keep repository content and the live environment in English. Use English for documentation, code comments, tests, interface text, terminal messages and commit messages.
 
+Make changes on `develop`. Fast-forward `main` to the tested commit for each release.
+Prepare GitHub Releases from `main` using the ISO's UTC build date (`YYYY.MM.DD`) as the tag. Keep releases in draft until redistribution review is complete.
+
 Use `make iso` for private testing only. CI must never upload images or bundled binaries.
 Run `make inventory ISO=build/private/<image>.iso` with xorriso and squashfs-tools to inspect the final packages, bundled tools, notices and assets.
 Review the actual terms of every component and embedded dependency. Remove unresolved components and rebuild.
