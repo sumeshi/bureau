@@ -7,17 +7,19 @@ It is designed for x86_64 virtual machines and focuses on examining existing dis
 
 ## Why Bureau?
 
-There are many more Linux distributions for digital forensics today than there used to be. While they support evidence collection across a wide range of hardware and offer a variety of analysis tools, relatively few focus on making day-to-day analysis more comfortable for investigators.
+There are many more Linux distributions for digital forensics today than there used to be. While they let you collect evidence from a wide range of hardware and analyze it with a variety of tools, I felt that relatively few focused on making day-to-day analysis comfortable for investigators.
 
-For day-to-day analysis, I need fast, convenient alternatives to traditional commands, such as `eza` for `ls`, `bat` for `cat`, `fd` for `find` and `ripgrep` for `grep`.
+Take, for example, modern, easy-to-use commands like `eza`, `bat`, `fd` and `ripgrep`, or fast, keyboard-friendly command suggestions with `fish` and `fzf`. Other examples include navigating directories with `zoxide`, switching quickly between the terminal and the GUI with a Quake-style drop-down window, and splitting the workspace into panes with `tmux`.
 
-To avoid retyping the same commands and paths, I rely on command suggestions in `fish`, history search with `fzf` and quick access to frequently used directories with `zoxide`. I also need a Quake-style drop-down terminal to switch quickly between the shell and the GUI, and `tmux` to split my workspace into panes.
+In the end, it takes a lot of work to *brew* a setup like this for yourself.
 
-In the end, you still have to *brew* your own setup, one tool at a time. That can be fun in its own right, but it’s also tedious. For those of us who reinstall an OS at least 100 times a year, it’s a recurring headache.
+There’s a certain pleasure in doing this, but it’s also very tedious. For those of us who reinstall an OS at least 100 times a year, it had become a real headache.
 
-Once you’ve customized a VM to your liking, it can be difficult to keep it up to date or move it to another environment. Sometimes a bug in the virtualization software can leave the virtual disk unbootable. Installing analysis tools directly on the host OS isn’t a safe alternative, either.
+Once you’ve customized a VM to your liking, it can be difficult to keep it up to date or move it to another environment. Sometimes a bug in the virtualization software can leave the virtual disk unbootable. Installing analysis tools on the host OS, however, is by no means safe.
 
-I built Bureau to solve these problems. I realize that the criteria I used to design Bureau are somewhat subjective. If yours are similar, you may find it useful.
+I built Bureau to solve these problems.
+
+I realize that the criteria I used to design Bureau are somewhat arbitrary. Still, if your selection criteria are the same as mine, you may find it helpful.
 
 ## Download
 
