@@ -45,4 +45,4 @@ I’m gradually expanding Bureau’s collection of preinstalled tools, with a fo
 
 ## License
 
-Bureau’s source code is licensed under the [MIT License](LICENSE). The logo and third-party software included in the ISO have their own terms. See the [third-party notices](branding/licenses) and [additional notices](archiso/airootfs/usr/share/licenses).
+Bureau’s source code is licensed under the [MIT License](LICENSE). The logo, icons and bundled software are subject to their respective terms. See [Third-party notices](THIRD_PARTY_NOTICES.md).

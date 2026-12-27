@@ -7,8 +7,9 @@ https://github.com/carbon-design-system/carbon/tree/472442bb88ab79334bf413b51665
 https://registry.npmjs.org/@carbon/icons/-/icons-11.94.0.tgz
 
 The SVGs were renamed and recolored for the dark desktop. Stroke weights
-and scaling were adjusted for small panel icons. No affiliation or
-endorsement is implied.
+and scaling were adjusted for small panel icons. The browser icon uses
+only the globe from network--public. No affiliation or endorsement is
+implied.
 
 Source SVGs from package/svg/32 and the corresponding theme names
 grid              bureau-menu
@@ -47,7 +48,7 @@ keyboard          org.xfce.settings.keyboard
 cursor--1         org.xfce.settings.mouse
 user--settings    org.xfce.session
 paint-brush       org.xfce.settings.appearance
-window--base      org.xfce.xfwm4
+watson-health/window--base  org.xfce.xfwm4
 settings--edit    org.xfce.xfwm4-tweaks
 split-screen      org.xfce.workspaces
 accessibility     org.xfce.settings.accessibility
