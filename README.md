@@ -29,7 +29,7 @@ The live session signs you in automatically as `operator`. Save your results to 
 
 ## Included Tools
 
-I’m gradually adding tools to Bureau. I don’t intend to cover every possible forensic task. I’d just like the tools we use most often to be there when we need them. Here’s what’s included so far.
+I’m gradually expanding Bureau’s collection of preinstalled tools, with a focus on those commonly used in forensic analysis. The table below lists the current selection.
 
 | Task | Tools |
 | --- | --- |
