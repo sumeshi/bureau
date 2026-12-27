@@ -7,11 +7,9 @@ It is designed for x86_64 virtual machines and focuses on examining existing dis
 
 ## Why Bureau?
 
-There are many more Linux distributions for digital forensics today than there used to be. They support evidence collection across a wide range of hardware and offer a variety of tools for analysis.
+There are many more Linux distributions for digital forensics today than there used to be. While they support evidence collection across a wide range of hardware and offer a variety of analysis tools, relatively few focus on making day-to-day analysis more comfortable for investigators.
 
-The choice is still limited when it comes to distributions that focus on making day-to-day analysis more comfortable for investigators.
-
-For example, modern command-line tools written in Rust can make routine tasks faster and easier. `eza` and `bat` are alternatives to `ls` and `cat` that make directory listings and file contents easier to read. `fd` and `ripgrep` are fast alternatives to `find` and `grep` for locating files and searching their contents.
+For example, modern command-line tools such as `eza`, `bat`, `fd` and `ripgrep` offer fast, convenient alternatives to traditional commands like `ls`, `cat`, `find` and `grep`.
 
 `fish` suggests commands as you type, `fzf` lets you search your command history with a few keystrokes, and `zoxide` lets you jump between directories. A Quake-style drop-down terminal lets you switch quickly between the shell and the GUI, and `tmux` lets you split your workspace into panes.
 
