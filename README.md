@@ -21,9 +21,7 @@ I built Bureau to solve these problems. I realize that the criteria I used to de
 
 ## Download
 
-There is currently no public ISO on [GitHub Releases](https://github.com/sumeshi/bureau/releases). Distribution is on hold while I check the licenses and prepare the required sources and notices.
-
-The live session signs you in automatically as `operator`. Save your results to a separate drive before shutting down.
+Download the ISO from [GitHub Releases](https://github.com/sumeshi/bureau/releases) and boot it in your virtual machine.
 
 ## Included Tools
 
@@ -45,8 +43,4 @@ I’m gradually expanding Bureau’s collection of preinstalled tools, with a fo
 
 ## License
 
-The [MIT License](LICENSE) covers Bureau’s own code. The logo has separate terms. Each program in the ISO retains its own license. If you redistribute the ISO, you must meet the terms of each component, including any requirements to provide corresponding source code and notices.
-
-For example, Arch Linux distributes [Wireshark and TShark](https://github.com/wireshark/wireshark/blob/v5.0.1/README.md#license) under [GPLv2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) and [DB Browser for SQLite](https://github.com/sqlitebrowser/sqlitebrowser/blob/v3.13.1/LICENSE) under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html).
-
-See the [third-party notices](branding/licenses) and [additional notices](archiso/airootfs/usr/share/licenses/bureau) in this repository. The live session also includes license files in `/usr/share/licenses/` and `/opt/bureau/`.
+Bureau’s source code is licensed under the [MIT License](LICENSE). The logo and third-party software included in the ISO have their own terms. See the [third-party notices](branding/licenses) and [additional notices](archiso/airootfs/usr/share/licenses).
