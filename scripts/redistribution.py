@@ -9,6 +9,7 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+from collections import defaultdict
 from pathlib import Path
 
 MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
@@ -24,6 +25,11 @@ TOOLS = "tools.lock.toml"
 EZTOOLS = "eztools.lock.toml"
 # Bureau requires source for these families even if an alternative might be available.
 SOURCE_TERMS = re.compile(r"GPL|GFDL|MPL|EPL|CDDL|CPL|EUPL|OSL|IPL|GNU |Mozilla Public", re.I)
+# Arch ships package-specific texts for these licenses instead of one common text.
+PACKAGE_TERMS = {
+    "0BSD", "BSD-2-Clause", "BSD-3-Clause", "HPND-sell-variant", "ISC", "MIT",
+    "MIT-open-group", "X11", "X11-distribute-modifications-variant", "Zlib",
+}
 
 
 def digest(path, algorithm="sha256"):
@@ -49,6 +55,9 @@ def packages(root, pkglist):
             "url": fields.get("%URL%", [""])[0],
             "declared": fields.get("%LICENSE%", []),
         }
+        mtree = desc.with_name("mtree")
+        if mtree.is_file() and not mtree.is_symlink() and mtree.stat().st_size:
+            result[name]["mtree_sha256"] = digest(mtree)
     installed = sorted(f"{name} {info['version']}" for name, info in result.items())
     if not installed or installed != sorted(pkglist.splitlines()):
         raise ValueError("ISO package list and installed pacman database disagree or are empty")
@@ -112,13 +121,15 @@ def inventory(iso, policy=None):
         report = {"image_sha256": digest(iso), "components": entries, "files": files}
         if policy is not None:
             check(report, policy, iso.parent / "materials", root)
+        else:
+            report["arch_candidates"] = arch_candidates(report)
         return report
 
 
 def review_text(value):
     return isinstance(value, str) and value.strip().lower() not in (
         "", "unknown", "none", "noassertion", "tbd", "todo", "n/a"
-    ) and not value.startswith("<")
+    ) and not value.lstrip().startswith("<")
 
 
 def verify_source(path, members):
@@ -134,11 +145,109 @@ def verify_source(path, members):
         raise ValueError(f"Missing source members in {path}")
 
 
+def arch_candidates(report):
+    """Pin the package manifest, metadata and installed credits for reuse."""
+    credits = defaultdict(dict)
+    for path, sha in report["files"].items():
+        match = re.match(r"usr/share/(licenses(?:/bureau)?|doc)/([^/]+)/", path)
+        if not match:
+            continue
+        if match[1] == "doc" and not re.match(
+            r"^(COPYING|LICEN[CS]E|NOTICE|COPYRIGHT)([._-]|$)", Path(path).name, re.I
+        ):
+            continue
+        credits[match[2]][path] = sha
+
+    candidates = {}
+    for name, entry in report["components"].items():
+        terms = entry.get("declared", [])
+        if not name.startswith("arch/") or not entry.get("mtree_sha256") or len(terms) != 1:
+            continue
+        term = terms[0]
+        if term.startswith("LicenseRef-") or not re.fullmatch(r"[A-Za-z0-9.+-]+", term):
+            continue
+        files = credits[name.removeprefix("arch/")].copy()
+        common = f"usr/share/licenses/spdx/{term}.txt"
+        if common in report["files"]:
+            files[common] = report["files"][common]
+        elif term not in PACKAGE_TERMS or not files:
+            continue
+        record = json.dumps([name, entry, files], sort_keys=True).encode()
+        candidates[name] = {"pin": hashlib.sha256(record).hexdigest(), "notices": sorted(files)}
+    return candidates
+
+
+def arch_review_plan(report, policy):
+    """Print only new or changed pins. Never generate a review decision."""
+    existing = {name: pin for group in policy.get("arch_group", [])
+                for name, pin in group["packages"].items()}
+    groups = defaultdict(list)
+    for name, candidate in sorted(report["arch_candidates"].items()):
+        if name in policy["review"] or existing.get(name) == candidate["pin"]:
+            continue
+        entry = report["components"][name]
+        groups[entry["declared"][0]].append((name, candidate["pin"], entry["version"]))
+    yield "# Draft only. Review each group and replace stale pins before merging."
+    for term, packages in sorted(groups.items()):
+        yield ""
+        yield "[[arch_group]]"
+        yield f'license = {json.dumps(term)}'
+        yield 'basis = "<review the packages, credits and redistribution terms>"'
+        if not SOURCE_TERMS.search(term):
+            yield 'source_exemption = "<document the exemption or remove this line and supply source>"'
+        yield "[arch_group.packages]"
+        for name, pin, version in packages:
+            yield f'{json.dumps(name)} = "{pin}"  # {json.dumps(version)}'
+
+
+def expand_reviews(report, policy, candidates):
+    """Only previously reviewed package identities can use a shared decision."""
+    reviews = dict(policy["review"])
+    groups = policy.get("arch_group", [])
+    if not isinstance(groups, list):
+        raise ValueError("Arch review groups must be an array")
+    fields = {"license", "basis", "notices", "source_exemption", "packages"}
+    for group in groups:
+        if (not isinstance(group, dict) or not isinstance(group.get("packages"), dict)
+                or not group["packages"] or group.keys() - fields):
+            raise ValueError("Invalid Arch review group")
+        if not isinstance(group.get("notices", []), list):
+            raise ValueError("Invalid Arch group notices")
+        for name, pin in group["packages"].items():
+            if name in reviews:
+                raise ValueError(f"Duplicate review for {name}")
+            candidate = candidates.get(name)
+            if not candidate or candidate["pin"] != pin:
+                raise ValueError(f"Stale or ineligible Arch review for {name}")
+            entry = report["components"][name]
+            if entry["declared"] != [group.get("license")]:
+                raise ValueError(f"License mismatch for {name}")
+            review = {"basis": group.get("basis"), "license": group["license"],
+                      "notices": candidate["notices"] + group.get("notices", [])}
+            if "source_exemption" in group:
+                review["source_exemption"] = group["source_exemption"]
+            else:
+                base, version = entry["base"], entry["version"]
+                archive = f"materials/arch/{base}-{version}.src.tar.gz"
+                review["sources"] = {archive: f"{base}/PKGBUILD"}
+            reviews[name] = review
+    return reviews
+
+
 def check(report, policy, materials, root):
-    entries, reviews = report["components"], policy["review"]
+    candidates = arch_candidates(report)
+    entries, reviews = report["components"], expand_reviews(report, policy, candidates)
     missing = entries.keys() - reviews.keys()
     if missing:
-        raise ValueError(f"{len(missing)} unreviewed components including {', '.join(sorted(missing)[:5])}")
+        grouped = missing.intersection(candidates)
+        terms = {entries[name]["declared"][0] for name in grouped}
+        individual = sum(name.startswith("arch/") for name in missing - grouped)
+        other = len(missing) - len(grouped) - individual
+        raise ValueError(
+            f"Still unreviewed: {len(grouped)} Arch packages eligible for {len(terms)} license groups, "
+            f"{individual} other Arch packages, {other} non-Arch entries. "
+            f"Run make arch-review ISO=... for draft groups. Examples: {', '.join(sorted(missing)[:5])}"
+        )
     if not entries or entries.keys() != reviews.keys() or policy["image_sha256"] != report["image_sha256"]:
         raise ValueError("Review does not match this exact ISO and component set")
     for lock in (TOOLS, EZTOOLS):
@@ -190,7 +299,7 @@ def check(report, policy, materials, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["inventory", "release-check"])
+    parser.add_argument("action", choices=["inventory", "arch-review", "release-check"])
     parser.add_argument("iso", type=Path)
     args = parser.parse_args()
     if not args.iso.is_file():
@@ -198,8 +307,12 @@ def main():
     if args.action == "inventory":
         report = inventory(args.iso.resolve())
         print(json.dumps(report, sort_keys=True, indent=2))
+        return
+    policy = tomllib.loads((MANIFESTS / "redistribution.toml").read_text())
+    if args.action == "arch-review":
+        for line in arch_review_plan(inventory(args.iso.resolve()), policy):
+            print(line)
     else:
-        policy = tomllib.loads((MANIFESTS / "redistribution.toml").read_text())
         inventory(args.iso.resolve(), policy)
         print("Review records and file digests match. Human verification is required. Nothing was published.")
 

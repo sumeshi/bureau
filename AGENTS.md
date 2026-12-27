@@ -5,6 +5,7 @@ Prepare GitHub Releases from `main` using the ISO's UTC build date (`YYYY.MM.DD`
 
 Use `make iso` for private testing only. CI must never upload images or bundled binaries.
 Run `make inventory ISO=build/private/<image>.iso` with xorriso and squashfs-tools to inspect the final packages, bundled tools, notices and assets.
-Review the actual terms of every component and embedded dependency. Remove unresolved components and rebuild.
+Review the terms of the components and dependencies shipped in the image. Remove unresolved components and rebuild.
+Use `make arch-review ISO=...` to draft groups for new and changed Arch packages. Reuse decisions only for unchanged packages with matching notices.
 Record the exact image, evidence and accompanying materials in `manifests/redistribution.toml` and run `make release-check ISO=...` before redistribution.
 This check validates review coverage and file digests. A human must verify the rights, notices and completeness of the corresponding source and ship all reviewed materials together.

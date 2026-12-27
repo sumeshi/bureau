@@ -7,7 +7,7 @@ image_sha256 = ""
 # Ship this exact materials directory alongside the reviewed image.
 
 [review]
-# Add one [review."<component ID>"] table for every item, including the image.
+# Add one [review."<component ID>"] table per item outside an Arch group, including the image.
 # license = "<applicable terms, including bundled dependencies>"
 # basis = "<reviewer, upstream evidence, redistribution rights and obligations met>"
 # notices = ["<embedded or materials/ path to license and copyright notices>"]
@@ -17,3 +17,19 @@ image_sha256 = ""
 # Only when no source duty applies, replace sources with a documented source_exemption.
 # Bureau conservatively requires source for families listed in SOURCE_TERMS.
 # Remove components with unresolved terms and rebuild before considering distribution.
+
+# A reviewed set of Arch packages can share one decision per license.
+# Run make arch-review ISO=... for draft groups of new and changed packages.
+# Review the notices in inventory.arch_candidates and document each decision.
+# Replace obsolete pins. Use individual reviews for packages outside the draft.
+# Keep the existing [review] entries for exceptions and all non-Arch components.
+# Include shared notices in notices. Package-specific notices are detected automatically.
+# Without source_exemption, list materials/arch/<base>-<version>.src.tar.gz
+# in [materials]. The archive must contain <base>/PKGBUILD.
+#
+# [[arch_group]]
+# license = "MIT"
+# basis = "<reviewer, snapshot, verified credits and conditions>"
+# source_exemption = "<reviewed reason>"
+# [arch_group.packages]
+# "arch/<name>" = "<pin from the reviewed inventory>"
