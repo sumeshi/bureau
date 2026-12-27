@@ -51,3 +51,21 @@ libffi-3.4.6-LICENSE.txt covers libffi. rust-COPYRIGHT-library.html.gz
 contains the Rust 1.101.0 standard library notices.
 https://github.com/libffi/libffi/tree/v3.4.6
 https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-unknown-linux-gnu.tar.xz
+
+AppImage runtimes
+-----------------
+
+The appimage/ directory contains the runtime license and the copyright
+notice from src/runtime/runtime.c. The AppImages identify these revisions.
+
+ImHex 1.38.1
+https://github.com/AppImage/type2-runtime/tree/caf24f9f712084686bfc24a70b75e50df0aefb9c
+
+Trivium 0.8.0
+https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef
+
+Both revisions build with Squashfuse 0.5.2 and libfuse 3.15.0. Their
+build scripts apply patches/libfuse/mount.c.diff to libfuse. See
+squashfuse-LICENSE and libfuse/ for the upstream terms.
+https://github.com/vasi/squashfuse/tree/0.5.2
+https://github.com/libfuse/libfuse/releases/tag/fuse-3.15.0

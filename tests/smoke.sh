@@ -61,8 +61,9 @@ echo "langscan OK"
 "$bin/magika" --version
 [[ $("$bin/magika" --format '%l' airootfs/usr/share/backgrounds/bureau.png) == png ]]
 cmp airootfs/opt/bureau/magika/RUST-NOTICES.txt "$repo/branding/licenses/magika/RUST-NOTICES.txt"
-"$bin/imhex" --appimage-version
-"$bin/trivium" --appimage-version
+# Recheck the runtime licenses and static dependencies when an AppImage changes.
+"$bin/imhex" --appimage-version 2>&1 | grep -F 'https://github.com/AppImage/type2-runtime/commit/caf24f9'
+"$bin/trivium" --appimage-version 2>&1 | grep -F 'https://github.com/AppImage/type2-runtime/commit/fedfad5'
 locales=(airootfs/opt/bureau/vscodium/locales/*.pak)
 [[ ${#locales[@]} == 2 ]]
 test -s airootfs/opt/bureau/vscodium/locales/en-US.pak
