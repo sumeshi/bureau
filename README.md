@@ -1,77 +1,39 @@
 # SIPDEP Bureau
 
 SIPDEP Bureau is an Arch Linux live ISO for forensic analysis and log review.
-Use it in an x86_64 virtual machine to examine existing disk images, Windows artifacts and packet captures.
+It is designed for x86_64 virtual machines and focuses on examining existing disk images, Windows artifacts and packet captures.
 
-![SIPDEP Bureau desktop with the Xfce panel and application launcher](docs/desktop.png)
+![SIPDEP Bureau desktop](docs/desktop.png)
+
+## Why Bureau?
+
+Many forensic Linux distributions focus on acquiring evidence across a wide range of hardware. I built Bureau for the work that follows.
+
+A separate VM helps me keep case files and command history apart from my everyday work, especially when the data comes from a potentially compromised system. It also gives me a place to install tools without changing my host OS.
+
+I want that VM to feel familiar every time I boot it. In Bureau, I can search a directory of logs with ripgrep, open a file in VSCodium and press **Ctrl+I** to bring up a terminal over the editor. Fish suggests commands as I type, and tmux keeps several searches running side by side.
+
+SIPDEP stands for [Sumeshi Information Preservation Department](https://sumeshi.github.io/). I pictured a quiet office with a row of identical desks, one for each investigator. Bureau is the desk assigned to you.
 
 ## Download
 
-**[Download a development image from GitHub Actions](https://github.com/sumeshi/bureau/actions/workflows/iso.yml?query=branch%3Adevelop)**
+**[Download from GitHub Releases](https://github.com/sumeshi/bureau/releases)**
 
-Sign in to GitHub and open the latest successful **Build live ISO** run. Under **Artifacts**, download the ISO and `bureau-metadata` from the same run. Downloads are available for seven days.
-
-<details>
-<summary>Verify the ISO</summary>
-
-Extract `bureau-metadata` into the directory containing the ISO. On Linux, run the following command from that directory.
-
-```sh
-sha256sum -c sipdep-bureau-xfce-*.iso.sha256
-```
-
-</details>
-
-## Getting Started
-
-1. Create a virtual machine with 2 vCPUs and at least 4 GiB of RAM. Use BIOS or UEFI with Secure Boot disabled.
-2. Attach the ISO as a virtual DVD and boot from it. Bureau signs you in to Xfce as `operator`. The clock uses UTC.
-3. Press **Super+D** to find an application, **Ctrl+I** to open the terminal or **Super+/** to view keyboard shortcuts. Super is the Windows or Command key.
-
-> [!IMPORTANT]
-> The live session is temporary. Save your results to a separate work disk before shutting down or restarting.
-
-On VMware Workstation and Fusion, you can enable clipboard sharing and drag and drop in the VM's isolation settings.
-
-## Review a Windows Event Log
-
-Open a terminal in a writable directory containing a copy of `System.evtx`. Convert the log to JSON Lines with [evtx2json](https://github.com/sumeshi/evtx2es).
-
-```sh
-evtx2json System.evtx --format jsonl -o events.jsonl
-```
-
-Open [Trivium](https://github.com/sumeshi/trivium) from the bottom panel. Click **Choose files**, select `events.jsonl` and click **Import and open**. You can filter events, add notes and export selected rows to CSV.
-
-For a quick preview in the terminal, print the timestamp, event ID and hostname of the first ten records.
-
-```sh
-head -n 10 events.jsonl | jq -r '[.["@timestamp"], .winlog.event_id, .winlog.computer_name] | @tsv'
-```
+The live session signs you in automatically as `operator`. Save your results to a separate drive before shutting down.
 
 ## Included Tools
 
 | Task | Tools |
 | --- | --- |
-| Review logs and timelines | [Trivium](https://github.com/sumeshi/trivium), VSCodium |
-| Filter and query tabular data | [Quilt](https://github.com/sumeshi/quilt) (`qlt`), DuckDB, DB Browser for SQLite |
+| Review logs and timelines | [Trivium](https://github.com/sumeshi/trivium), [Quilt](https://github.com/sumeshi/quilt), VSCodium |
 | Inspect disk images | The Sleuth Kit, libewf, [ntfsfind](https://github.com/sumeshi/ntfsfind), [ntfsdump](https://github.com/sumeshi/ntfsdump) |
-| Convert Windows artifacts to JSON | [evtx2json](https://github.com/sumeshi/evtx2es), [mft2json](https://github.com/sumeshi/mft2es), [prefetch2json](https://github.com/sumeshi/prefetch2es), [reg2json](https://github.com/sumeshi/reg2es) |
-| Inspect files and metadata | ImHex, ExifTool, Magika, YARA-X |
+| Analyze Windows artifacts | EvtxECmd, MFTECmd, RECmd, RLA, PECmd, AppCompatCacheParser, AmcacheParser, LECmd, JLECmd, RBCmd |
+| Export Windows artifacts to JSON or Elasticsearch | [evtx2es](https://github.com/sumeshi/evtx2es), [mft2es](https://github.com/sumeshi/mft2es), [prefetch2es](https://github.com/sumeshi/prefetch2es), [reg2es](https://github.com/sumeshi/reg2es) and their `*2json` commands |
+| Search text and inspect binaries | ripgrep, ripgrep-all, bstrings, ImHex, YARA-X |
+| Identify files and inspect metadata | Magika, ExifTool, `file` |
+| Query databases and structured data | DuckDB, SQLite, DB Browser for SQLite, jq, yq |
 | Analyze memory images | Volatility 3 |
 | Review packet captures | Wireshark, TShark |
-
-### Eric Zimmerman's EZ Tools
-
-| Artifact | Command |
-| --- | --- |
-| Event logs and NTFS records | `EvtxECmd`, `MFTECmd` |
-| Registry hives and transaction logs | `RECmd`, `rla` |
-| Prefetch, ShimCache and Amcache | `PECmd`, `AppCompatCacheParser`, `AmcacheParser` |
-| Shortcuts, Jump Lists and Recycle Bin metadata | `LECmd`, `JLECmd`, `RBCmd` |
-| ASCII and UTF-16LE strings | `bstrings` |
-
-The [EZ Tools](https://ericzimmerman.github.io/) commands also work in lowercase, for example `evtxecmd --help`. Event maps, Registry plugins and batch files are available offline. External crash reporting is disabled for these tools.
 
 ## License
 
