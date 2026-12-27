@@ -104,6 +104,15 @@ class ReviewTests(unittest.TestCase):
         self.report["components"]["arch/sample"]["declared"] = ["MIT"]
         self.check()
 
+    def test_sleepycat_requires_the_berkeley_db_source(self):
+        self.report["components"]["arch/sample"]["declared"] = ["Sleepycat"]
+        self.review.update(license="Sleepycat")
+        self.check()
+        self.review.pop("sources")
+        self.review["source_exemption"] = "No modifications"
+        with self.assertRaisesRegex(ValueError, "corresponding source"):
+            self.check()
+
     def test_missing_changed_or_unlisted_material(self):
         self.archive.write_text("different content")
         with self.assertRaisesRegex(ValueError, "changed"):

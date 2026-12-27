@@ -51,11 +51,37 @@ def asset(spec, download=False):
     return path
 
 
+def install_imhex(archive, dest, root):
+    """Keep the native editor, plugins and patterns in the inventoried tool tree."""
+    with tempfile.TemporaryFile() as raw:
+        subprocess.run(["zstd", "-dc", archive], check=True, stdout=raw)
+        raw.seek(0)
+        with tarfile.open(fileobj=raw) as bundle:
+            for entry in bundle:
+                # These upstream submodules ship without their own license declarations.
+                if entry.name.startswith(("usr/share/imhex/patterns/ffx/", "usr/share/imhex/patterns/bastion/")):
+                    continue
+                if not entry.isfile():
+                    continue
+                if (entry.name == "usr/bin/imhex" or
+                        entry.name.startswith(("usr/lib/", "usr/share/imhex/", "usr/share/licenses/imhex/"))):
+                    bundle.extract(entry, dest, filter="data")
+
+    # The editor looks for plugins, resources and its shared library in the system prefix.
+    library, = (dest / "usr/lib").glob("libimhex.so.*")
+    for target in (library, dest / "usr/lib/imhex", dest / "usr/share/imhex"):
+        link = root / target.relative_to(dest)
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(os.path.relpath(target, link.parent))
+
+
 def install(name, tool, root):
     archive = asset(tool)
     dest = root / "opt/bureau" / name
     dest.mkdir(parents=True)
-    if "file" in tool:
+    if name == "imhex" and tool["url"].endswith(".pkg.tar.zst"):
+        install_imhex(archive, dest, root)
+    elif "file" in tool:
         shutil.copyfile(archive, dest / tool["file"])
     elif tool["url"].endswith(".zip"):
         with zipfile.ZipFile(archive) as bundle:

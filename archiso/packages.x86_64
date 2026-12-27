@@ -54,6 +54,13 @@ libxkbfile
 libsecret
 xdg-utils
 
+# ImHex (upstream Arch build)
+fmt
+glfw
+mbedtls3
+md4c
+yara
+
 # Interactive shell and terminal editor
 fish
 tmux

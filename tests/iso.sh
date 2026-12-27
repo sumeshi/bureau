@@ -69,11 +69,14 @@ for link in "$profile"/usr/local/bin/*; do
     [[ $(readlink "$work/image/usr/local/bin/${link##*/}") == "$target" ]]
 done
 # Check both commands in each converter bundle, langscan and the desktop AppImage.
-for name in {evtx,mft,prefetch,reg}2{es,json} ntfsfind ntfsdump langscan trivium; do
+for name in {evtx,mft,prefetch,reg}2{es,json} ntfsfind ntfsdump langscan trivium imhex; do
     link="usr/local/bin/$name"
     [[ $(readlink "$work/image/$link") == "$(readlink "$profile/$link")" ]]
     binary=$(realpath -e --relative-to="$profile" "$profile/$link")
     check_file "$binary" "$profile/$binary"
+done
+for file in lib/libimhex.so.1.38.1 lib/imhex/plugins/builtin.hexplug; do
+    check_file "opt/bureau/imhex/usr/$file" "$profile/opt/bureau/imhex/usr/$file"
 done
 for file in LICENSE RUST-NOTICES.txt COPYRIGHT-library.html.gz SHA256SUMS langscan-0.5.0-Sources.tar.gz; do
     check_file "opt/bureau/langscan/$file" "$profile/opt/bureau/langscan/$file"

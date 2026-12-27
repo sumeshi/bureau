@@ -24,7 +24,7 @@ ASSETS = (
 TOOLS = "tools.lock.toml"
 EZTOOLS = "eztools.lock.toml"
 # Bureau requires source for these families even if an alternative might be available.
-SOURCE_TERMS = re.compile(r"GPL|GFDL|MPL|EPL|CDDL|CPL|EUPL|OSL|IPL|GNU |Mozilla Public", re.I)
+SOURCE_TERMS = re.compile(r"GPL|GFDL|MPL|EPL|CDDL|CPL|EUPL|OSL|IPL|GNU |Mozilla Public|Sleepycat", re.I)
 # Arch ships package-specific texts for these licenses instead of one common text.
 PACKAGE_TERMS = {
     "0BSD", "BSD-2-Clause", "BSD-3-Clause", "HPND-sell-variant", "ISC", "MIT",

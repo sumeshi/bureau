@@ -86,10 +86,12 @@ class Desktop(unittest.TestCase):
             "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd", "chromium",
             "wireshark-cli", "wireshark-qt", "libewf", "fuse2", "sleuthkit", "volatility3", "dotnet-runtime-10.0",
             "duckdb", "sqlitebrowser", "perl-image-exiftool", "docker", "docker-compose",
+            "fmt", "glfw", "mbedtls3", "md4c", "yara",
         }
         self.assertFalse(required - packages)
         self.assertFalse(any(name.startswith("dotnet-sdk") for name in packages))
-        self.assertFalse({"plasma-desktop", "kwin", "i3-wm", "polybar", "alacritty", "yara"} & packages)
+        self.assertFalse({"plasma-desktop", "kwin", "i3-wm", "polybar", "alacritty"} & packages)
+        self.assertIn("NoExtract = usr/bin/yara usr/bin/yarac", (PROFILE / "pacman.conf").read_text().splitlines())
 
     def channel(self, name):
         directory = ROOT / "etc/bureau/xfce4/xfconf/xfce-perchannel-xml"

@@ -29,7 +29,7 @@ jobs:
       - name: Install wordmark rendering tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends inkscape python3-pil
+          sudo apt-get install -y --no-install-recommends inkscape python3-pil zstd
 
       - name: Test the profile
         run: make test
