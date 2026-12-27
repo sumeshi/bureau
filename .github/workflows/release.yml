@@ -1,0 +1,36 @@
+name: Build release draft
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'manifests/redistribution.toml'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bureau-release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-iso
+        with:
+          draft: 'true'
+
+      - name: Attach the checked image to an unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/draft_release.py "$RUNNER_TEMP/bureau"

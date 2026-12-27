@@ -1,0 +1,48 @@
+name: Build and inspect Bureau
+description: Test the profile and inspect the exact ISO produced by mkarchiso.
+inputs:
+  draft:
+    description: Keep the checked ISO and inventory on the main release runner.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Install wordmark rendering tools
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends inkscape python3-pil zstd
+
+    - name: Test the profile and run the pinned tools
+      shell: bash
+      env:
+        PYTHON: /usr/bin/python3
+      run: |
+        make test
+        make smoke
+
+    - name: Build and inspect the live image
+      shell: bash
+      env:
+        KEEP_DRAFT: ${{ inputs.draft }}
+      run: |
+        output=()
+        if [[ $KEEP_DRAFT == true ]]; then
+          test "$GITHUB_REF" = refs/heads/main
+          mkdir "$RUNNER_TEMP/bureau"
+          output=(--volume "$RUNNER_TEMP/bureau:/private")
+        fi
+        docker run --rm --privileged "${output[@]}" \
+          --volume "$GITHUB_WORKSPACE:/src:ro" --workdir /src \
+          archlinux:base@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334 \
+          bash -euo pipefail -c '
+            {
+              pacman --config archiso/pacman.conf -Syu --needed --noconfirm archiso archlinux-keyring diffutils python
+              mkarchiso -v -r -w /work -o /private /src/build/profile
+              images=(/private/*.iso)
+              test "${#images[@]}" -eq 1
+              bash tests/iso.sh "${images[0]}"
+            } >&2
+            python scripts/redistribution.py inventory "${images[0]}" | tee /private/inventory.json
+            chmod 644 "${images[0]}" /private/inventory.json
+          ' | jq -er '"Image inventory covers \(.components | length) review items."' >> "$GITHUB_STEP_SUMMARY"

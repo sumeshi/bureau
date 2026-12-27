@@ -25,8 +25,14 @@ class InventoryTests(unittest.TestCase):
     def test_ci_keeps_private_images_in_the_disposable_container(self):
         workflow = (audit.MANIFESTS.parent / ".github/workflows/iso.yml").read_text()
         self.assertIn("contents: read", workflow)
-        self.assertIn("bash tests/iso.sh", workflow)
-        self.assertIn("scripts/redistribution.py inventory", workflow)
+        self.assertIn("uses: ./.github/actions/build-iso", workflow)
+        self.assertNotIn("draft:", workflow)
+        build = (audit.MANIFESTS.parent / ".github/actions/build-iso/action.yml").read_text()
+        self.assertIn("bash tests/iso.sh", build)
+        self.assertIn("scripts/redistribution.py inventory", build)
+        self.assertIn("default: 'false'", build)
+        self.assertIn("refs/heads/main", build)
+        self.assertNotRegex(build, r"upload-artifact|gh release|github.token")
         self.assertNotRegex(workflow, r"upload-artifact|gh release|contents: write|action-gh-release")
 
 
