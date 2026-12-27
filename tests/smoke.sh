@@ -14,6 +14,30 @@ for command in evtx2es evtx2json mft2es mft2json prefetch2es prefetch2json reg2e
     echo "$command OK"
 done
 
+# The installer runs each .NET command with --help before staging its guest launcher.
+ez=airootfs/opt/bureau/eztools
+cmp airootfs/opt/bureau/eztools.lock.toml ../../manifests/eztools.lock.toml
+for name in EvtxECmd MFTECmd RECmd PECmd LECmd JLECmd RBCmd AmcacheParser; do
+    app="$ez/$name/$name"
+    [[ -x $app && -s $app.dll && -s $app.deps.json && -s $app.runtimeconfig.json ]]
+    bash -n "$app"
+    for alias in "$bin/$name" "$bin/${name,,}"; do
+        [[ -L $alias && $(readlink "$alias") != /* && $alias -ef $app ]]
+    done
+done
+if grep -Ei '"(Exceptionless|ServiceStack\.Text)(/|")' "$ez"/*/*.deps.json; then
+    echo 'Unexpected EZ Tools dependency' >&2
+    exit 1
+fi
+maps=("$ez"/EvtxECmd/Maps/*.map)
+batches=("$ez"/RECmd/BatchExamples/*.reb)
+plugins=("$ez"/RECmd/Plugins/RegistryPlugin.*.dll)
+licenses=(airootfs/usr/share/licenses/eztools/*.LICENSE)
+[[ ${#maps[@]} == 474 && ${#batches[@]} == 20 && ${#plugins[@]} == 12 && ${#licenses[@]} == 9 ]]
+for file in "${maps[@]}" "${batches[@]}" "${plugins[@]}" "${licenses[@]}" airootfs/usr/share/licenses/eztools/{NOTICE,packages.tsv}; do
+    test -s "$file"
+done
+
 record=$(echo '{"host":"operator","count":1}' |
     "$bin/qlt" load --stdin-format jsonl - select host - show --format jsonl)
 [[ $record == '{"host":"operator"}' ]]

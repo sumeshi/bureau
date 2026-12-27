@@ -1,0 +1,93 @@
+# Build host only. The guest uses the shared Arch Linux .NET runtime.
+[sdk]
+url = "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz"
+sha256 = "503f51433c556f1e9c7dacfd2f30d0c77fa4a4d0d9fb0d80859255a15f7fd56f"
+
+[source.evtx]
+commit = "d1364c1e59cc124d24643106cae7615476946372"
+sha256 = "b8e092bce53ab358dbc0235064ebee84d63b8bb23fbd8a7afa6b13cb0e6fdcf5"
+
+[source.MFTECmd]
+commit = "b6b90ae1c613ac71842549d44fd09c678bad48f5"
+sha256 = "726ae869b270cf83ce6c109617a66d1a3d2afc66eba7f358f4b5996584260c0d"
+
+[source.RECmd]
+commit = "f44327c464c6e07bd40e345243197d3d1dbae782"
+sha256 = "21777630637ce9504227b25aaf97119abdc9de493ff57331ae3fa850131c3d04"
+
+[source.PECmd]
+commit = "c80db559ce3af28a481b8e2160d776edd621b941"
+sha256 = "96f2b94b1ec0f9dd7a8416581d143e6f71dd372985730acfd2e349c5971632d4"
+
+[source.LECmd]
+commit = "379f3dc2997c47c62e0454987c3d9cb158aa7686"
+sha256 = "3597ebf673f629f830ec51f45b01d96013e5da518495c2aa6571febdd1de753d"
+
+[source.JLECmd]
+commit = "6e0c84a74ee04d84a3cfa3f08355744e91d8949c"
+sha256 = "46c7bb78ae7cd326ab398998be0e7c6a89dc557c72bac9fb6cf59c1a6f46fab1"
+
+[source.RBCmd]
+commit = "404cd319d7d8760c5601be6873551b2aa4bbd6ad"
+sha256 = "b044063165091f512d5ee23a70109efb760d5309258b672c831ce9a1141509a9"
+
+[source.AmcacheParser]
+commit = "3906001e500c80f7b33e2592d0054746dd34f4c1"
+sha256 = "44e43950e765b093af058473273ae02f5b88e0473c39393aaad7883953e41d0f"
+
+[source.RegistryPlugins]
+commit = "76393bbefee571b2368f0a96f3134d9aebfca240"
+sha256 = "d739183a5cc57b5d7662b3240a26fc4048e7e08c82bbd9a64a89191cf9083541"
+
+# NuGet package ID/version and SHA-256 of the nupkg file.
+[runtime]
+"AlphaFS.New/2.3.0" = "1d41b1dfe16a835261d123e1459cfdc45eff46e0c2aeb40dde4d9e83160d0a5c"
+"Boot/2026.10.4" = "27c8aa027a106001962f8f9fa0b63d3736570c10d95860bfe1dca320ac52024e"
+"Crc32.NET/2.1.0" = "d5b5838f1f75c5c1bf9685c1f0800566669144c0c5613193f96c84dd2d60688a"
+"CsvHelper/34.1.0" = "f1ecccd82758dee0571fe9cfbed2a808a3989aaa5ddeff7474959405b221a272"
+"DeviceIOControlLib/0.1.6" = "217a7dd1e842fa180e60b86b5218b610a3c7fdab5377c2239bb6ee30abbb4c8b"
+"ERZHelpers/2026.10.0" = "bedf8fce58f06547c9461daedcb2fad0de4215d8dac20f8db5735fa51495abb8"
+"ExtensionBlocks/2026.10.9" = "3d5246eb833b8c6dc288a9ec51e417e0c8d81c220604ba327f275c9e96eef954"
+"FluentValidation/11.12.0" = "0405dc11a07e5ab5dc8fe7708ea44f439b3ac9f5dbb2493479895f6f8b83ef40"
+"GuidMapping/2026.10.2" = "499f2c35bf9204f50389f4c223a9a511ae504f5a0766761febc04eda44b75976"
+"I30/2026.10.4" = "c211ae6ba96dd644ede94072aa4d5f8d0cb09e1eb4f62e3037b2666491bff84b"
+"JumpList/2026.10.10" = "a736a3516fe2b4084e4582f7f2fb29d5f12c06a189b286313a900984dedc7889"
+"Lnk/2026.10.11" = "3a13501ff5a50b46220641218a7b8fe8d9942bd721dde0227b13681d9551cbc1"
+"LTRData.DiscUtils.Core/1.0.90" = "66894d8cdfc3023ff0fd5afa93605fa225e3e42ddb60fe643ec975a5db0a9b49"
+"LTRData.DiscUtils.Ntfs/1.0.90" = "4f9048d6d7cc229e598accaba8804489aac22fa1639f19632869a7598f982a17"
+"LTRData.DiscUtils.Streams/1.0.90" = "034526ec2797f7ba2f6090d7fabd9ea9a37fcdc184824484e44eca6a0b810e69"
+"LTRData.Extensions/1.0.23" = "752c78cc2a6984399a41386ecbe5a90dbff47153efee0c24b7ec8cda3d5999bb"
+"MFT.LogFile/2026.10.4" = "402c697ea182793e02f06c6c9a2c2ed7b584521a972e6606618e7a36e4d89e24"
+"MFT/2026.10.4" = "1b10b5fcbd074b720b35ee18021eb65d5c0f3f8bdd4f6aa5e33fd6b0363e1242"
+"Microsoft.Data.Sqlite.Core/10.0.15" = "56479098121b7d0feb2fed11bec4746b9ae4ae1410601ecb4a954c0b89f937c3"
+"Microsoft.Data.Sqlite/10.0.15" = "10ddeafedfdffa276f26867a400bdd9290a12a667551431ddb1aa9cc9669a79b"
+"OleCf/2026.10.1" = "6829d1ea98e5d39a8d1dad2a7ebe7fd02824e0fb7c26dd1a9cddeb9857f571cd"
+"Prefetch/2026.10.1" = "10e397c8f1e1b234288c83b62f4393558787a519ccd184243ee9f0de2ab3619e"
+"RawDiskLib/0.3.0" = "d6e73f04177e7b367112ed666030ca53c8a7ca8fdcf16462785cec064c97a367"
+"Registry/2026.10.1" = "1e772f02b89d2a6f3faedeffa1cc0b010723a5c20944c0cd8ad5227871049bbe"
+"RegistryPluginBase/2026.10.7" = "e8c3a4504eab118b2dd7ac9dc3a044c4debcd973b0f29bb74f2df93c91fac8e1"
+"Secure/2026.10.4" = "94f9b10da9a7bc0554ba5ca920b5d2cbb3af9d07742c8c58322b464aa1e3bf40"
+"Serilog.Sinks.Console/6.1.1" = "09f220e14b38912310027eab536aec01e136da0e8ca45899761a195b24a965e6"
+"Serilog.Sinks.File/7.0.0" = "2f165852850f9028c82156ab2629675e7a9088cac5349b68462966cd336d523a"
+"Serilog/4.4.0" = "b4fe17d3a4e170354be975ed60885d272c67e2e2fd8cb2f4b370d13ba1cd424f"
+"Serilog/4.4.1" = "3167bb23b3b52fc1e1eb3bd9fe862c26ed6f16f76c0032ed16d9bd1101120e99"
+"SharpZipLib/1.4.2" = "fe0895aa2930a2b1b65caa9f37db8bca35125ebdf9cc1b99d855f6afc5ff5946"
+"SQLitePCLRaw.bundle_e_sqlite3/2.1.13" = "89a216f8059d09cabcb45ab75ac2f180b733323c27d41cf9a981dc5f5b5c6c0f"
+"SQLitePCLRaw.core/2.1.13" = "d93d5f7ab3f864c47722a2d90048c31a1aac743e153d87b9f4a07589ee2f9daf"
+"SQLitePCLRaw.lib.e_sqlite3/2.1.13" = "d07d13b4779123cfa56b3348b504d57a2ab6fc10c764fb6e2c9d787987e39201"
+"SQLitePCLRaw.provider.e_sqlite3/2.1.13" = "513ef2ba5d01c14d1e8032d9d2ca2c8985df7ec7d351f0e40917476114ac1f9c"
+"System.CommandLine/2.0.13" = "bfc778fb438f511c79492fd448745dd2f531f8cd30246ac2da420ace9665d776"
+"System.CommandLine/3.0.0" = "214c8faaab3dbe6009d60d34cd7a093f758cf2a16228e00bc29feeedd108fd41"
+"System.Security.Permissions/4.5.0" = "15ae9d5fa1b2b1ed40fd10688a7f1c55a1d078f6df06fa7a8e35b15173e15ca4"
+"Usn/2026.10.4" = "7cfadbcbdb12cab6831b680fd4f404cedb83098822304bbeb960bf8e4f21a935"
+"WmiLight/4.0.0" = "15082426c4f89f01a37db40693641d965378477c483d27f04e8470ce78b96ddd"
+"YamlDotNet/18.1.2" = "96eaebf79675b8a13e6c4add85e1fa1e327adae950aceedcc008fd46d70d33cf"
+
+# NuGet package ID/version and SHA-256 of the nupkg file.
+[build]
+"Costura.Fody/6.0.0" = "e7546f21905e9ddb7d282e7d24beb6a0e3b07e71fc2bb8de38892a85fbeba05d"
+"Costura.Fody/6.2.0" = "904dac75efca414de096c1a273fd364eace5d24d655e28e14cd68d66563fccf7"
+"DotNet.ReproducibleBuilds/2.0.5" = "7c3a01799a850b253464145c6583c169b2107e746efa7d088557458d680c6719"
+"Fody/6.9.3" = "24ba26de66cee0d0945c31e853cea5ef6d105e5471e76f9139be70070702e673"
+"MinVer/8.0.0" = "35e9862126227b0071ba4fbd4d9d7a8f8701d5b0f87c9ad72bb4cf92519a1c4c"
+"System.IO.FileSystem.AccessControl/4.5.0" = "724e3860143433ed889b9770d158c18050f5b345ee639e1cba3ae87638d204bf"

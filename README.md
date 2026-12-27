@@ -13,7 +13,7 @@ Bureau uses Xfce on X11. Development takes place on [`develop`](https://github.c
 Each push to `develop` starts a [GitHub Actions build](https://github.com/sumeshi/bureau/actions?query=branch%3Adevelop). Sign in to GitHub with read access to the repository, open a successful **Build live ISO** run and scroll to **Artifacts**. Downloads expire after seven days.
 
 - Download `sipdep-bureau-xfce-*.iso` directly. Its name contains the UTC build date and the first 12 characters of the commit ID.
-- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, installed Arch package versions, tool lock file and upstream ImHex source archive.
+- Download `bureau-metadata` from the same run. It contains the SHA-256 checksum, installed Arch package versions, both tool lock files, the EZ Tools dependency inventory and the upstream ImHex source archive.
 
 Extract the metadata beside the ISO and verify the download.
 
@@ -84,6 +84,32 @@ For command-line tools, press **Ctrl-I** and run `ls /usr/local/bin` to list pin
 
 Volatility 3 needs matching symbols for offline analysis. Docker Engine and Compose are installed. The daemon stays off and `operator` has no privileged socket access. No container images or Elasticsearch server are bundled.
 
+### Eric Zimmerman's EZ Tools
+
+Use these commands on local working copies. Each accepts `--help` and a lowercase command name such as `evtxecmd`.
+
+| Artifact | Command |
+| --- | --- |
+| Windows event logs | `EvtxECmd` |
+| NTFS records and journals | `MFTECmd` |
+| Registry hives | `RECmd` |
+| Prefetch | `PECmd` |
+| Shortcuts and Jump Lists | `LECmd`, `JLECmd` |
+| Recycle Bin metadata | `RBCmd` |
+| Amcache inventory | `AmcacheParser` |
+
+From a directory containing a copy of `System.evtx` and the `SYSTEM` hive, run the following commands. Keep matching Registry transaction logs next to the hive. Review the terminal messages for skipped records before using the results.
+
+```sh
+mkdir -p ./reports
+EvtxECmd -f ./System.evtx --csv ./reports
+RECmd -f ./SYSTEM --bn /opt/bureau/eztools/RECmd/BatchExamples/BasicSystemInfo.reb --csv ./reports
+```
+
+EvtxECmd loads 474 local maps. RECmd includes 20 batch examples and [12 plugins](scripts/eztools.py). It can apply transaction logs in memory. The separate RLA export utility is outside this build.
+
+Bureau builds the eight commands without Exceptionless crash reporting. Errors stay local. The image supplies the maps, plugins and batch files, so `--sync` is disabled. See [EZ Tools redistribution](docs/eztools-licenses.md) for the build changes and notices.
+
 ### Terminal and search
 
 Run `fastfetch` to show the SIPDEP Bureau wordmark above the system details. The two-color ASCII logo fits the default 80-column terminal. Run `cat /etc/os-release` for the image ID and build date. The live profile keeps shell startup quiet. **About Xfce** shows SIPDEP Bureau as the OS name and Arch Linux as the distributor of the packaged Xfce build.
@@ -143,13 +169,13 @@ On Ubuntu 24.04, install `make`, `python3`, `inkscape` and `python3-pil` to run 
 
 | Target | Result |
 | --- | --- |
-| `make test` | Check the lock file, extraction and desktop settings offline. |
+| `make test` | Check both lock files, extraction, reporting removal and desktop settings offline. |
 | `make fetch` | Download missing Linux releases and notices and verify their SHA-256 digests. |
 | `make verify` | Check the cached files offline. |
 | `make profile` | Fetch and verify the tools, then stage a fresh profile in `build/profile/`. |
 | `make smoke` | Run pinned commands, process JSONL with Quilt, identify a PNG with Magika, check both AppImage runtimes and verify permissions. |
 | `make iso` | Stage the profile and run `mkarchiso` in a fresh work directory. The image goes in `out/`. |
-| `make check-iso ISO=path/to/image.iso` | Report the size and check both boot entries, the live filesystem checksum, package list, tool lock file and desktop settings. |
+| `make check-iso ISO=path/to/image.iso` | Report the size and check both boot entries, the live filesystem checksum, package list, tool lock files, EZ Tools launchers and desktop settings. |
 | `make wallpaper` | Regenerate the checked-in wallpaper with Inkscape. |
 
 The ISO check compares generated files with the matching `build/profile/` from the build. It uses `xorriso`, `unsquashfs` and `cmp` and needs temporary space roughly equal to the ISO size. The smoke test runs on x86_64 Linux and needs the shared libraries used by VSCodium. Test the desktop and boot loaders separately in a VM.
@@ -182,6 +208,7 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 - The profile omits the Mail Reader shortcut and the Qt webcam capture and test utilities. The English VM profile also omits non-English message catalogs, most regional fonts, development headers, static libraries, man and info pages, Wi-Fi and hardware capture drivers. Some scripts may lack font coverage. Keep licenses and notices when changing the exclusions in `pacman.conf`.
 - Trivium uses its bundled WebKit. Check that the AppImage opens offline after updating it. Keep the sandbox helpers installed.
 - [tools.lock.toml](manifests/tools.lock.toml) pins release URLs, SHA-256 digests and command names. Check upstream digests and redistribution terms on each update, then run `make smoke`.
+- [eztools.lock.toml](manifests/eztools.lock.toml) pins Eric Zimmerman's sources, the Linux x86_64 .NET SDK and every NuGet download by SHA-256. The builder needs glibc, ICU, OpenSSL and zlib. It restores from a local package feed and runs the commands before discarding the SDK. Only the shared .NET runtime is installed in the guest.
 - [packages.x86_64](archiso/packages.x86_64) lists guest packages. [pacman.conf](archiso/pacman.conf) pins both core and extra to the same [Arch Linux Archive](https://archive.archlinux.org/) snapshot. Update them together.
 - The staging script installs each release in `/opt/bureau/<name>/`, keeps its bundled notices and source files, and links the commands into `/usr/local/bin/`. A copy of the lock file lives in `/opt/bureau/`.
 - Xfce uses [Horizon](branding/horizon.svg) as its default wallpaper. Run `make wallpaper` to render the 4K PNG. The design pairs the [SIPDEP wordmark](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) with a gray BUREAU subtitle above three overlapping blue planes.

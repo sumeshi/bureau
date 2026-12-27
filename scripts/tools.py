@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -13,9 +14,9 @@ from urllib.request import urlopen
 import zipfile
 
 if __package__:
-    from . import fastfetch, wallpaper, xfwm
+    from . import eztools, fastfetch, wallpaper, xfwm
 else:
-    import fastfetch, wallpaper, xfwm
+    import eztools, fastfetch, wallpaper, xfwm
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "manifests/tools.lock.toml"
@@ -99,6 +100,7 @@ def stage(tools):
         logo.parent.mkdir(parents=True, exist_ok=True)
         logo.write_bytes(wallpaper.wordmark())
         fastfetch.generate(logo, root / "etc/xdg/fastfetch/bureau.txt")
+        eztools.install(root, asset)
         for name, tool in tools.items():
             print(f"Staging {name}", flush=True)
             install(name, tool, root)
@@ -125,6 +127,8 @@ def main(action):
             for spec in [tool, *tool.get("files", {}).values(), *tool.get("sources", {}).values()]:
                 asset(spec, download=action == "fetch")
             print(f"Verified {name}")
+        eztools.assets(eztools.read_lock(), asset, download=action == "fetch")
+        print("Verified EZ Tools")
     elif action == "sources":
         for tool in tools.values():
             for filename, spec in tool.get("sources", {}).items():
@@ -139,5 +143,5 @@ def main(action):
 if __name__ == "__main__":
     try:
         main(sys.argv[1])
-    except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile, subprocess.SubprocessError) as exc:
         raise SystemExit(f"tools: {exc}") from exc

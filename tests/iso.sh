@@ -43,6 +43,20 @@ check_file() {
 }
 
 check_file opt/bureau/tools.lock.toml manifests/tools.lock.toml
+check_file opt/bureau/eztools.lock.toml manifests/eztools.lock.toml
+check_file usr/share/licenses/eztools/NOTICE branding/licenses/eztools/NOTICE
+unsquashfs -lln "$work/airootfs.sfs" opt/bureau/eztools usr/local/bin >"$work/eztools"
+for name in EvtxECmd MFTECmd RECmd PECmd LECmd JLECmd RBCmd AmcacheParser; do
+    app="opt/bureau/eztools/$name/$name"
+    grep -Eq "^-rwxr-xr-x +0/0 +.*/$app$" "$work/eztools"
+    for alias in "$name" "${name,,}"; do
+        target=$(readlink "build/profile/airootfs/usr/local/bin/$alias")
+        grep -Fq "/usr/local/bin/$alias -> $target" "$work/eztools"
+    done
+    grep -Eq "/$app[.]dll$" "$work/eztools"
+    grep -Eq "/$app[.]deps[.]json$" "$work/eztools"
+    grep -Eq "/$app[.]runtimeconfig[.]json$" "$work/eztools"
+done
 for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     usr/share/fonts/noto/NotoSans-Regular.ttf usr/share/fonts/TTF/HackNerdFontMono-Regular.ttf; do
     unsquashfs -cat "$work/airootfs.sfs" "$path" >"$work/resource"
@@ -95,6 +109,9 @@ fi
 for path in usr/bin/{xfwm4,xfce4-popup-applicationsmenu,xfce4-terminal,chromium,wireshark,tshark,sqlitebrowser,duckdb,vol,docker} \
     usr/bin/{mmls,fls,ewfinfo,ewfmount,ewfexport,ewfverify,vendor_perl/exiftool} \
     usr/bin/{fastfetch,lsb_release,xfce4-session-logout,vmtoolsd,vmware-vmblock-fuse,vmware-user-suid-wrapper} \
+    usr/bin/dotnet usr/share/dotnet/dotnet usr/share/licenses/eztools/packages.tsv \
+    opt/bureau/eztools/EvtxECmd/Maps/Security_Microsoft-Windows-Security-Auditing_4624.map \
+    opt/bureau/eztools/RECmd/{BatchExamples/BasicSystemInfo.reb,Plugins/RegistryPlugin.MountedDevices.dll} \
     usr/lib/open-vm-tools/plugins/vmusr/{libdndcp,libresolutionSet}.so \
     etc/systemd/system/multi-user.target.wants/{vmtoolsd,vmware-vmblock-fuse}.service \
     usr/share/icons/Bureau/scalable/apps/xfsm-{logout,reboot,shutdown,suspend,hibernate,switch-user}.svg \

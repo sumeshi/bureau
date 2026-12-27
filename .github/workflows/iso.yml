@@ -70,7 +70,8 @@ jobs:
           iso="${images[0]%-x86_64.iso}-${GITHUB_SHA:0:12}-x86_64.iso"
           mv -- "${images[0]}" "$iso"
           sha256sum "$iso" > "$iso.sha256"
-          cp ../manifests/tools.lock.toml .
+          cp ../manifests/{tools,eztools}.lock.toml .
+          cp ../build/profile/airootfs/usr/share/licenses/eztools/packages.tsv eztools-packages.tsv
           "$PYTHON" ../scripts/tools.py sources
           echo "iso=$iso" >> "$GITHUB_OUTPUT"
 
@@ -92,6 +93,8 @@ jobs:
             out/*.sha256
             out/packages.x86_64.txt
             out/tools.lock.toml
+            out/eztools.lock.toml
+            out/eztools-packages.tsv
             out/*-Sources.tar.gz
           if-no-files-found: error
           retention-days: 7

@@ -17,6 +17,8 @@ The [Arch package list](archiso/packages.x86_64) uses a [dated archive snapshot]
 | Inspect partitions, file systems and existing E01 images | The Sleuth Kit (`mmls`, `fls`, `icat`), libewf (`ewfinfo`, `ewfverify`, `ewfmount`, `ewfexport`) and FUSE 2 |
 | Find and extract files from NTFS images | ntfsfind, ntfsdump |
 | Convert EVTX, MFT, Prefetch and Registry records | evtx2es, mft2es, prefetch2es, reg2es and their `*2json` commands |
+| Review Windows event logs, NTFS records, Registry hives and Prefetch | EvtxECmd, MFTECmd, RECmd and PECmd |
+| Examine shortcuts, Jump Lists, Recycle Bin metadata and Amcache | LECmd, JLECmd, RBCmd and AmcacheParser |
 | Transform CSV and JSONL data | Quilt (`qlt`) |
 | Read logs, annotate events and review timelines | Trivium |
 | Search paths, text and documents | fd, ripgrep, ripgrep-all |
@@ -59,22 +61,16 @@ The earlier [Plasma prototype](https://github.com/sumeshi/bureau/tree/d94217f0e8
 | Search indexed events | Pin an Elasticsearch version compatible with the `*2es` commands. Require a local, authenticated single node, a separate work disk and manual startup. Review Elastic License 2.0. |
 | Improve VM integration | Compare scaling, resizing and graphics performance on other hypervisors before adding guest packages. |
 
-## EZ Tools preparation
+## EZ Tools follow-up
 
-Keep EZ Tools and .NET out of the initial image. Use the following projects to test the Linux build process when a sample calls for information missing from an existing parser.
+The [eight installed commands](README.md#eric-zimmermans-ez-tools) use the [pinned Eric Zimmerman sources](manifests/eztools.lock.toml). Review [redistribution terms](docs/eztools-licenses.md) and compare sample output with upstream before updating the image.
 
-| Command | Source | Build target |
-| --- | --- | --- |
-| EvtxECmd | [sumeshi/evtx](https://github.com/sumeshi/evtx) | `EvtxECmd/EvtxECmd.csproj` |
-| MFTECmd | [EricZimmerman/MFTECmd](https://github.com/EricZimmerman/MFTECmd) | `MFTECmd/MFTECmd.csproj` |
-| PECmd | [EricZimmerman/PECmd](https://github.com/EricZimmerman/PECmd) | `PECmd/PECmd.csproj` |
-| RECmd | [EricZimmerman/RECmd](https://github.com/EricZimmerman/RECmd) | `RECmd/RECmd.csproj` |
-
-1. Pin the upstream commit, .NET SDK and NuGet dependencies. Keep Linux build changes small.
-2. Try a framework-dependent publish for `net10.0` and `linux-x64`. Check how each tool locates maps, plugins and batch files.
-3. Compare results, test offline operation and review redistribution terms for each artifact before adding it to the lock file.
-
-Other candidates include AmcacheParser, AppCompatCacheParser, JLECmd, LECmd, RBCmd, SBECmd, SrumECmd, WxTCmd, bstrings and RecentFileCacheParser.
+| Candidate | Task to evaluate |
+| --- | --- |
+| [bstrings](https://github.com/EricZimmerman/bstrings) | Filter strings by encoding and built-in patterns. |
+| [RLA](https://github.com/EricZimmerman/RECmd/tree/master/rla) | Save a working copy of a hive after replaying its transaction logs for another parser. |
+| [SQLECmd](https://github.com/EricZimmerman/SQLECmd) | Run mapped queries against local SQLite databases. |
+| [AppCompatCacheParser](https://github.com/EricZimmerman/AppCompatCacheParser) | Extract ShimCache entries from the SYSTEM hive. |
 
 ## Deferred or excluded
 

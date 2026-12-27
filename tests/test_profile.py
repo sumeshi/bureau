@@ -84,10 +84,11 @@ class Desktop(unittest.TestCase):
             "xfce4-panel", "xfce4-terminal", "xfdesktop", "xfce4-settings", "xorg-xrandr",
             "thunar", "rofi", "dunst", "fish", "tmux", "neovim", "fd", "eza", "ripgrep",
             "fzf", "bat", "zoxide", "lazygit", "superfile", "ttf-hack-nerd", "chromium",
-            "wireshark-cli", "wireshark-qt", "libewf", "fuse2", "sleuthkit", "volatility3",
+            "wireshark-cli", "wireshark-qt", "libewf", "fuse2", "sleuthkit", "volatility3", "dotnet-runtime-10.0",
             "duckdb", "sqlitebrowser", "perl-image-exiftool", "docker", "docker-compose",
         }
         self.assertFalse(required - packages)
+        self.assertFalse(any(name.startswith("dotnet-sdk") for name in packages))
         self.assertFalse({"plasma-desktop", "kwin", "i3-wm", "polybar", "alacritty", "yara"} & packages)
 
     def channel(self, name):

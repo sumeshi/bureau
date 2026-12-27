@@ -1,0 +1,113 @@
+SIPDEP Bureau • EZ Tools
+========================
+
+Bureau builds AmcacheParser, EvtxECmd, JLECmd, LECmd, MFTECmd, PECmd,
+RBCmd and RECmd from source. The application licenses in this directory
+also cover their companion libraries (Amcache, evtx and RecycleBin).
+RegistryPlugins.LICENSE covers the RECmd plugins, including MountedDevices.
+See packages.tsv for the NuGet package versions used by the applications.
+Arch Linux supplies the shared .NET runtime as a separate package.
+
+The notices below include libraries embedded in the application assemblies
+by Costura. Keep these notices with the software when redistributing it.
+
+MIT License
+-----------
+
+AlphaFS.New
+Copyright (c) 2008-2018 Peter Palotas, Jeffrey Jangli, Alexandr Normuradov
+
+Boot, I30, MFT, MFT.LogFile, Secure, Usn
+ExtensionBlocks, JumpList, Lnk, RegistryPluginBase
+Copyright (c) Eric R. Zimmerman 2027
+
+Bureau integration and JSON adapter
+Copyright (c) 2026 S.Nakano
+
+Costura.Fody (embedded Costura runtime)
+Copyright (c) 2012 Simon Cropp and contributors
+
+Crc32.NET
+Copyright (c) 2016 force
+Copyright by Force 2016-2026
+
+DeviceIOControlLib, RawDiskLib
+Copyright (c) 2016 Michael Bisbjerg
+RawDiskLib copyright Michael Bisbjerg 2026
+
+ERZHelpers
+Copyright Eric Zimmerman
+
+GuidMapping
+Copyright (c) 2026 Eric Zimmerman
+
+LTRData.DiscUtils.Core, LTRData.DiscUtils.Ntfs, LTRData.DiscUtils.Streams
+Copyright (c) 2008-2011, Kenneth Bell
+Copyright (c) 2014, Quamotion
+Contributors include LordMike, Bianco Veigel and Olof Lagerkvist.
+
+LTRData.Extensions
+Copyright 2011 - 2026, Olof Lagerkvist, LTR Data
+
+Microsoft.Data.Sqlite, Microsoft.Data.Sqlite.Core, System.CommandLine,
+System.Security.Permissions
+Copyright (c) .NET Foundation and Contributors
+© Microsoft Corporation. All rights reserved.
+See System.Security.Permissions-NOTICES.txt for additional notices.
+
+OleCf, Prefetch
+Copyright (c) 2016 Eric
+Copyright Eric Zimmerman
+
+Registry
+Copyright (c) 2015 Eric Zimmerman
+
+SharpZipLib
+Copyright © 2000-2018 SharpZipLib Contributors
+Copyright © 2000-2022 SharpZipLib Contributors
+
+WmiLight
+Copyright (c) 2021 Martin Kuschnik
+Copyright 2022 Martin Kuschnik
+
+YamlDotNet
+Copyright (c) 2008, 2009, 2010, 2011, 2012, 2013, 2014 Antoine Aubry and contributors
+Includes code derived from LibYAML
+Copyright (c) 2006 Kirill Simonov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Apache License, Version 2.0
+---------------------------
+
+The full license is in Apache-2.0.txt.
+
+CsvHelper (Apache-2.0 option)
+Copyright © 2009-2026 Josh Close
+
+FluentValidation
+Copyright (c) Jeremy Skinner, .NET Foundation, and contributors 2008-2023
+
+Serilog, Serilog.Sinks.Console, Serilog.Sinks.File
+Copyright © Serilog Contributors
+
+SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core, SQLitePCLRaw.lib.e_sqlite3,
+SQLitePCLRaw.provider.e_sqlite3
+Copyright 2014-2024 SourceGear, LLC
+See SQLitePCLRaw-NOTICE.txt for the upstream notices and SQLite blessing.

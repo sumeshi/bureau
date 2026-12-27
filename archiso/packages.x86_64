@@ -87,6 +87,7 @@ sleuthkit
 libewf
 perl-image-exiftool
 volatility3
+dotnet-runtime-10.0
 wireshark-qt
 wireshark-cli
 
