@@ -3,15 +3,16 @@
     "type": "file",
     "source": "/etc/xdg/fastfetch/bureau.txt",
     "color": { "1": "light_white", "2": "light_black" },
-    "padding": { "left": 1, "right": 3, "top": 2 }
+    "position": "top",
+    "padding": { "left": 6, "right": 0, "top": 0, "bottom": 1 }
   },
   "display": {
     "color": { "keys": "light_black", "title": "white", "separator": "light_black" },
     "separator": "  ",
-    "key": { "width": 10 }
+    "key": { "paddingLeft": 24, "width": 34 }
   },
   "modules": [
-    "title",
+    { "type": "title", "format": "                        {user-name-colored}{at-symbol-colored}{host-name-colored}" },
     "break",
     { "type": "os", "format": "{name} ({arch})" },
     { "type": "custom", "key": "Base", "format": "Arch Linux" },

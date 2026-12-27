@@ -3,35 +3,53 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from PIL import Image
-
 from scripts import fastfetch, wallpaper
 
 
 class Fastfetch(unittest.TestCase):
-    def test_braille_dot_order(self):
-        dots = Image.new("L", (2, 4))
-        self.assertEqual(fastfetch.braille(dots.load(), 0, 0), " ")
-        for index, bit in enumerate((1, 8, 2, 16, 4, 32, 64, 128)):
-            dots.putpixel((index % 2, index // 2), 255)
-            self.assertEqual(fastfetch.braille(dots.load(), 0, 0), chr(0x2800 + bit))
-            dots.putpixel((index % 2, index // 2), 0)
+    def test_stroke_direction_and_density(self):
+        for tile, stroke in [
+            ((0, 0, 0, 0), " "),
+            ((255, 255, 255, 255), "#"),
+            ((180, 180, 180, 180), "X"),
+            ((255, 0, 0, 255), "\\"),
+            ((0, 255, 255, 0), "/"),
+            ((255, 0, 255, 0), "|"),
+            ((255, 255, 0, 0), "="),
+        ]:
+            with self.subTest(tile=tile):
+                self.assertEqual(fastfetch.symbol(*tile), stroke)
 
-    def test_two_color_wordmark_fits_80_columns(self):
-        source = wallpaper.ROOT / "archiso/airootfs/etc/xdg/fastfetch/config.jsonc"
-        config = loads(source.read_text())
-        logo = config["logo"]
-        self.assertEqual(logo["color"], {"1": "light_white", "2": "light_black"})
+    def test_two_color_ascii_wordmark(self):
         with tempfile.TemporaryDirectory() as tmp:
             icon = Path(tmp) / "icon.svg"
             icon.write_bytes(wallpaper.wordmark())
             output = Path(tmp) / "bureau.txt"
             fastfetch.generate(icon, output)
-            lines = output.read_text(encoding="utf-8").splitlines()
-        self.assertEqual([line[:2] for line in lines], ["$1"] * 4 + ["$2"] * 2)
-        for line in lines:
-            self.assertRegex(line[2:], r"^[ \u2801-\u28ff]*[\u2801-\u28ff]$")
-        width = max(len(line[2:]) for line in lines)
+            lines = output.read_text(encoding="ascii").split("\n")
+
+        self.assertEqual([line[:2] for line in lines], ["$1"] * 7 + ["$2"] * 3)
+        for line in lines[:7]:
+            self.assertEqual(len(line[2:]), 68)
+            self.assertRegex(line[2:], r"^[ #X|=/\\+-]+$")
+            self.assertIn("#", line)
+        subtitle = [line[2:] for line in lines[7:]]
+        self.assertEqual(subtitle, [" " * 10 + row for row in
+                                    fastfetch.SUBTITLE.read_text(encoding="ascii").splitlines()])
+
+    def test_profile_fits_80_by_23_tmux_pane(self):
+        source = wallpaper.ROOT / "archiso/airootfs/etc/xdg/fastfetch/config.jsonc"
+        config = loads(source.read_text())
+        logo = config["logo"]
+        self.assertEqual(logo["color"], {"1": "light_white", "2": "light_black"})
+        self.assertEqual(logo["position"], "top")
         padding = logo["padding"]
-        prefix = padding["left"] + width + padding["right"] + config["display"]["key"]["width"]
-        self.assertLessEqual(prefix + len("1023.99 MiB / 1023.99 GiB"), 80)
+        self.assertEqual(2 * padding["left"] + fastfetch.WIDTH, 80)
+        self.assertLessEqual(padding["left"] + fastfetch.WIDTH + padding["right"], 80)
+        key = config["display"]["key"]
+        title = config["modules"][0]["format"]
+        self.assertEqual(len(title) - len(title.lstrip()), key["paddingLeft"])
+        self.assertLessEqual(key["width"] + len("1023.99 MiB / 1023.99 GiB"), 80)
+        # Leave one line each for the invocation and the next shell prompt.
+        rows = padding["top"] + 10 + padding["bottom"] + len(config["modules"])
+        self.assertLessEqual(rows + 2, 23)

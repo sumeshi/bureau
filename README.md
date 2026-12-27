@@ -6,7 +6,7 @@ An Arch Linux live ISO for forensic analysis and log review in an x86_64 virtual
 
 [Applications](docs/applications.png) | [File manager](docs/windows.png) | [Search](docs/launcher.png) | [Terminal and Fastfetch](docs/terminal.png) | [Log out](docs/logout.png) | [Trivium](docs/trivium.png) | [VSCodium](docs/vscodium.png) | [4K wallpaper](branding/wallpaper.png) | [Tools and roadmap](ROADMAP.md)
 
-Bureau uses Xfce on X11. Development takes place on [`develop`](https://github.com/sumeshi/bureau/tree/develop). The screenshots show a QEMU guest with the profile's packages and settings on a test disk. Some show an earlier wallpaper and Fastfetch logo.
+Bureau uses Xfce on X11. Development takes place on [`develop`](https://github.com/sumeshi/bureau/tree/develop). The screenshots show Bureau in QEMU. The terminal screenshot previews the current layout on a live ISO. Some other screenshots show an earlier wallpaper.
 
 ## Download a development image
 
@@ -86,7 +86,7 @@ Volatility 3 needs matching symbols for offline analysis. Docker Engine and Comp
 
 ### Terminal and search
 
-Run `fastfetch` to show the SIPDEP Bureau wordmark, Arch Linux base and current system details. Run `cat /etc/os-release` for the image ID and build date. The live profile keeps shell startup quiet. **About Xfce** shows SIPDEP Bureau as the OS name and Arch Linux as the distributor of the packaged Xfce build.
+Run `fastfetch` to show the SIPDEP Bureau wordmark above the system details. The two-color ASCII logo fits the default 80-column terminal. Run `cat /etc/os-release` for the image ID and build date. The live profile keeps shell startup quiet. **About Xfce** shows SIPDEP Bureau as the OS name and Arch Linux as the distributor of the packaged Xfce build.
 
 Use `fd` to find files, `rg` to search text and `rga` to search documents. Inspect a file with `bat`, browse directories with `spf` (Superfile) and review Git changes with `lazygit`. Edit with `nvim` or `codium`.
 
@@ -187,7 +187,7 @@ For UEFI, select OVMF firmware in your VM settings. Leave Secure Boot disabled. 
 - Xfce uses [Horizon](branding/horizon.svg) as its default wallpaper. Run `make wallpaper` to render the 4K PNG. The design pairs the [SIPDEP wordmark](https://github.com/sumeshi/sumeshi.github.io/blob/72792bdf39f903dc3f4aaa945be19952a774c445/img/sipdep.svg) with a gray BUREAU subtitle above three overlapping blue planes.
 - The [Bureau icon theme](archiso/airootfs/usr/share/icons/Bureau) uses [IBM Carbon icons](archiso/airootfs/usr/share/licenses/bureau-icons/NOTICE) under the [Apache License 2.0](archiso/airootfs/usr/share/licenses/bureau-icons/LICENSE) and falls back to Adwaita.
 - [xfwm.py](scripts/xfwm.py) generates native Xfwm4 frames with a 22 px title bar and a 4 px resize border. The [Xfce defaults](archiso/airootfs/etc/bureau/xfce4) set 16 px panel icons and 18 px launcher icons.
-- [os-release](archiso/airootfs/etc/os-release) identifies SIPDEP Bureau and declares `ID_LIKE=arch`. The upstream Arch metadata remains in `/usr/lib/os-release`. **About Xfce** and [Fastfetch](archiso/airootfs/etc/xdg/fastfetch) share the white and gray wordmark from Horizon. The build converts it to Unicode text for Fastfetch so the guest needs no rendering tools.
+- [os-release](archiso/airootfs/etc/os-release) identifies SIPDEP Bureau and declares `ID_LIKE=arch`. The upstream Arch metadata remains in `/usr/lib/os-release`. **About Xfce** uses the Horizon wordmark. The [Fastfetch renderer](scripts/fastfetch.py) samples the same SIPDEP lettering at build time and selects ASCII strokes by density and direction. The gray [BUREAU subtitle](branding/bureau.figlet) is pre-rendered with Lennert Stock's Cyberlarge font, converted to FIGlet by Kent Nassen. Regenerate it with `python3 -m pyfiglet -f cyberlarge BUREAU | head -n 3 > branding/bureau.figlet` using pyfiglet 1.0.4. Neither the normal build nor the guest needs pyfiglet.
 - The [Trivium palette](https://github.com/sumeshi/trivium/blob/b2bbd06dd713c8ce7d01cc209f634f8d16783a61/definitions/themes/trivium.json) supplies the dark surfaces, text and status colors. Bureau uses white for focus. [First-login defaults](archiso/airootfs/etc/tmpfiles.d/bureau.conf) select the Trivium theme and DB Browser's dark style. Applications with their own rendering may use different colors.
 - The Arch packages include the MIT notice for Superfile in `/usr/share/licenses/superfile/LICENSE` and the Hack Nerd Font terms in `/usr/share/licenses/ttf-hack-nerd/LICENSE.md`.
 
