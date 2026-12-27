@@ -1,11 +1,12 @@
 # SIPDEP Bureau 2026.12.27, x86_64. Technical evidence for the exact release candidate.
+# GitHub Actions build https://github.com/sumeshi/bureau/actions/runs/52154643827
 # Human verification of redistribution rights, notices and source completeness is required before publication.
 # Extract all four source ZIPs beside the ISO. Run make release-check ISO=<path to image>.
 # Use make arch-review ISO=<path to image> to identify new or changed Arch packages.
-image_sha256 = "77789120065077c0541143a0312d413965577a9e03a6bdd25ca203d98a3e5e20"
+image_sha256 = "8bafb3f3df83601d15014d80b0c53937b837d03a8f2406c1b5755080ec4cf4ad"
 
 [materials]
-"materials/NOTICE.txt" = "97ef3faaaffe987135be59e90a1ed79bfde97a04883f04fcb3009b91a97629e1"
+"materials/NOTICE.txt" = "2000d945fe91b45d726a37d66af87a9366b87e224ea0385de6554cb1de91880f"
 "materials/arch/7zip-26.06-1.src.tar.gz" = "47fd3e1f88af9d66183726d37c6e71a2419fce0b2044ef679378be59780411dd"
 "materials/arch/acl-2.4.0-1.src.tar.gz" = "1af75a0d8171e97df77deb0e5129421f0449eb51037b53daf66e7c8df1667c4e"
 "materials/arch/adwaita-icon-theme-51.0-1.src.tar.gz" = "a3d5bee475027febeec1cc6736d48b5d5072c482ab364d9d9797b14a78cdc86e"
@@ -252,7 +253,7 @@ image_sha256 = "77789120065077c0541143a0312d413965577a9e03a6bdd25ca203d98a3e5e20
 "materials/arch/xz-5.8.5-1.src.tar.gz" = "ce1e7f5d6f106b896b611d95911da535f242351d0e46df3c4acb7b19452ab0c4"
 "materials/arch/zeromq-4.3.5-3.src.tar.gz" = "63e209eebcd43ea10b4556839dd2c814935a73bf14aa8b0dd6b24dafd289a34e"
 "materials/arch/zstd-1.6.0-1.src.tar.gz" = "35ec8e0588cd3026311c711b729c24fef697632beae628106e0b433f029c69a0"
-"materials/bureau-8332fba.tar.gz" = "44b868c65216afe101996e7d2ed99e764cf56a8e5a911fd7cb9fe41e9dd8ea72"
+"materials/bureau-8617fa2.tar.gz" = "a5b7b798264f96c781aed315824a339ad9c2aa848b630bb683cbddfa744cbe56"
 "materials/notices/base/NOTICE.txt" = "72eaf7ad9c304573852f701460ade2cd9b926490c86ae7b4a891196844f9542c"
 "materials/notices/cli-credits.txt" = "53ec53f4331c9e2a9fed00d1f97b0adbf370932f53bf9ba24b822e4aa0fef781"
 "materials/notices/desktop-credits.txt" = "2282b914c185f7693ca99c684e7bcbe76f50f30f00d12f0b93993e67e3bd4cf7"
@@ -2392,37 +2393,37 @@ sources = { "materials/arch/zstd-1.6.0-1.src.tar.gz" = "zstd/PKGBUILD" }
 license = "Bureau project artwork and marks. MIT for rendering code."
 basis = "Project-supplied Horizon artwork and wordmark for this Bureau image. See branding/horizon.svg and the rendering scripts. No separate trademark grant."
 notices = ["usr/share/licenses/bureau/LICENSE", "usr/share/licenses/bureau/NOTICE"]
-sources = { "materials/bureau-8332fba.tar.gz" = "bureau/branding/horizon.svg" }
+sources = { "materials/bureau-8617fa2.tar.gz" = "bureau/branding/horizon.svg" }
 
 [review."asset/opt/bureau/vscodium/resources/app/extensions/theme-bureau"]
 license = "MIT for Bureau theme code. Project artwork retains its own terms."
 basis = "Project theme shipped by Bureau with the repository license. The Carbon icon theme has a separate attribution record."
 notices = ["usr/share/licenses/bureau/LICENSE", "usr/share/licenses/bureau/NOTICE"]
-sources = { "materials/bureau-8332fba.tar.gz" = "bureau/LICENSE" }
+sources = { "materials/bureau-8617fa2.tar.gz" = "bureau/LICENSE" }
 
 [review."asset/usr/share/backgrounds/bureau.png"]
 license = "Bureau project artwork and marks. MIT for rendering code."
 basis = "Project-supplied Horizon artwork and wordmark for this Bureau image. See branding/horizon.svg and the rendering scripts. No separate trademark grant."
 notices = ["usr/share/licenses/bureau/LICENSE", "usr/share/licenses/bureau/NOTICE"]
-sources = { "materials/bureau-8332fba.tar.gz" = "bureau/branding/horizon.svg" }
+sources = { "materials/bureau-8617fa2.tar.gz" = "bureau/branding/horizon.svg" }
 
 [review."asset/usr/share/icons/Bureau"]
 license = "Apache-2.0 for IBM Carbon icons"
 basis = "Carbon icons 11.94.0. Retain IBM copyright and Apache terms. The installed notice identifies originals and lists changes to names, colors, scale and strokes."
 notices = ["usr/share/licenses/bureau-icons/LICENSE", "usr/share/licenses/bureau-icons/NOTICE"]
-sources = { "materials/bureau-8332fba.tar.gz" = "bureau/LICENSE" }
+sources = { "materials/bureau-8617fa2.tar.gz" = "bureau/LICENSE" }
 
 [review."asset/usr/share/icons/hicolor/scalable/apps/sipdep-bureau-logo.svg"]
 license = "Bureau project artwork and marks. MIT for rendering code."
 basis = "Project-supplied Horizon artwork and wordmark for this Bureau image. See branding/horizon.svg and the rendering scripts. No separate trademark grant."
 notices = ["usr/share/licenses/bureau/LICENSE", "usr/share/licenses/bureau/NOTICE"]
-sources = { "materials/bureau-8332fba.tar.gz" = "bureau/branding/horizon.svg" }
+sources = { "materials/bureau-8617fa2.tar.gz" = "bureau/branding/horizon.svg" }
 
 [review."asset/usr/share/themes/Bureau"]
 license = "MIT for Bureau theme code. Project artwork retains its own terms."
 basis = "Project theme shipped by Bureau with the repository license. The Carbon icon theme has a separate attribution record."
 notices = ["usr/share/licenses/bureau/LICENSE", "usr/share/licenses/bureau/NOTICE"]
-sources = { "materials/bureau-8332fba.tar.gz" = "bureau/LICENSE" }
+sources = { "materials/bureau-8617fa2.tar.gz" = "bureau/LICENSE" }
 
 [review."eztools/app/AmcacheParser"]
 license = "MIT"
@@ -2800,13 +2801,13 @@ source_exemption = "MIT permits redistribution with the copyright and permission
 
 [review."image"]
 license = "MIT (Bureau code only). Bundled content retains its own terms."
-basis = "Bureau 2026.12.27, profile 8332fba. Arch Linux Archive 2026-12-20. The image aggregates separately licensed works. Boot media use Linux, Syslinux and systemd-boot. See materials/NOTICE.txt for source access and rebuild instructions."
+basis = "Bureau 2026.12.27, profile 8617fa2. Arch Linux Archive 2026-12-20. The image aggregates separately licensed works. Boot media use Linux, Syslinux and systemd-boot. See materials/NOTICE.txt for source access and rebuild instructions."
 notices = [
     "materials/NOTICE.txt",
     "usr/share/licenses/bureau/LICENSE",
     "usr/share/licenses/bureau/NOTICE",
 ]
-sources = { "materials/arch/linux-7.3.9.arch1-1.src.tar.gz" = "linux/PKGBUILD", "materials/arch/syslinux-6.04.pre3.r3.g05ac953c-5.src.tar.gz" = "syslinux/PKGBUILD", "materials/arch/systemd-262.2-1.src.tar.gz" = "systemd/PKGBUILD", "materials/bureau-8332fba.tar.gz" = "bureau/Makefile" }
+sources = { "materials/arch/linux-7.3.9.arch1-1.src.tar.gz" = "linux/PKGBUILD", "materials/arch/syslinux-6.04.pre3.r3.g05ac953c-5.src.tar.gz" = "syslinux/PKGBUILD", "materials/arch/systemd-262.2-1.src.tar.gz" = "systemd/PKGBUILD", "materials/bureau-8617fa2.tar.gz" = "bureau/Makefile" }
 
 [review."nuget/AlphaFS.New/2.3.0"]
 license = "MIT"
