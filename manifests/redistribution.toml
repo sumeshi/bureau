@@ -1,0 +1,19 @@
+# No image has completed redistribution review. Never publish a private build.
+# Use make inventory ISO=... to obtain the image hash, component IDs and embedded files.
+image_sha256 = ""
+
+[materials]
+# Map every file accompanying the ISO to its SHA-256, e.g. "materials/sources.tar.xz".
+# Ship this exact materials directory alongside the reviewed image.
+
+[review]
+# Add one [review."<component ID>"] table for every item, including the image.
+# license = "<applicable terms, including bundled dependencies>"
+# basis = "<reviewer, upstream evidence, redistribution rights and obligations met>"
+# notices = ["<embedded or materials/ path to license and copyright notices>"]
+# Supply complete corresponding source, patches and build instructions in tar archives.
+# Map each archive to one nonempty source member for an automated integrity check.
+# sources = { "<archive path>" = "<path to a source file in the archive>" }
+# Only when no source duty applies, replace sources with a documented source_exemption.
+# Bureau conservatively requires source for families listed in SOURCE_TERMS.
+# Remove components with unresolved terms and rebuild before considering distribution.

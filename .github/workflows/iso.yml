@@ -1,4 +1,4 @@
-name: Build live ISO
+name: Validate live profile
 
 on:
   push:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -35,87 +35,21 @@ jobs:
         run: make test
 
       - name: Stage and run the pinned tools
-        run: make smoke 2>&1 | tee "$RUNNER_TEMP/build.log"
+        run: make smoke
 
-      # pacstrap needs to mount the live filesystem in the disposable runner.
-      - name: Build and inspect the image
+      # Keep the private image inside the disposable container. Only report counts.
+      - name: Inspect a private test image
         run: |
-          mkdir -p out
           docker run --rm --privileged \
-            --volume "$GITHUB_WORKSPACE:/src:ro" --volume "$GITHUB_WORKSPACE/out:/out" \
-            --workdir /src \
+            --volume "$GITHUB_WORKSPACE:/src:ro" --workdir /src \
             archlinux:base@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334 \
             bash -euo pipefail -c '
-              pacman --config archiso/pacman.conf -Syu --needed --noconfirm archiso archlinux-keyring diffutils
-              mkarchiso -v -r -w /work -o /out /src/build/profile
-              images=(/out/*.iso)
-              test "${#images[@]}" -eq 1
-              bash tests/iso.sh "${images[0]}"
-              xorriso -osirrox on -indev "${images[0]}" -extract /bureau/pkglist.x86_64.txt /out/packages.x86_64.txt
-            ' 2>&1 | tee "$RUNNER_TEMP/build.log"
-
-      - name: Show the build failure in the check summary
-        if: failure()
-        run: |
-          log="$RUNNER_TEMP/build.log"
-          if [[ -s "$log" ]]; then
-            tail -n 12 "$log" | tr '\r' '\n' | cut -c1-240 | sed 's/%/%25/g; s/^/::error::/'
-          fi
-
-      - name: Prepare checksums and manifests
-        id: files
-        working-directory: out
-        run: |
-          images=(*.iso)
-          iso="${images[0]%-x86_64.iso}-${GITHUB_SHA:0:12}-x86_64.iso"
-          mv -- "${images[0]}" "$iso"
-          sha256sum "$iso" > "$iso.sha256"
-          cp ../manifests/{tools,eztools}.lock.toml .
-          cp ../build/profile/airootfs/usr/share/licenses/eztools/packages.tsv eztools-packages.tsv
-          # The ISO check compared these files with the ones in the finished image.
-          (
-            cd ../build/profile/airootfs
-            find opt/bureau/eztools opt/bureau/eztools.lock.toml usr/share/licenses/eztools -type f -print0 |
-              LC_ALL=C sort -z | xargs -0 sha256sum
-          ) > eztools.sha256
-          "$PYTHON" ../scripts/tools.py sources
-          echo "iso=$iso" >> "$GITHUB_OUTPUT"
-
-      - name: Upload the bootable ISO directly
-        id: image
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: out/${{ steps.files.outputs.iso }}
-          archive: false
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload the checksum and manifests
-        id: metadata
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: bureau-metadata
-          path: |
-            out/*.sha256
-            out/packages.x86_64.txt
-            out/tools.lock.toml
-            out/eztools.lock.toml
-            out/eztools-packages.tsv
-            out/*-Sources.tar.gz
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Link the downloads
-        env:
-          IMAGE_URL: ${{ steps.image.outputs.artifact-url }}
-          METADATA_URL: ${{ steps.metadata.outputs.artifact-url }}
-        run: |
-          {
-            echo "## SIPDEP Bureau"
-            echo "[Download ISO]($IMAGE_URL) | [Checksum and manifests]($METADATA_URL)"
-            echo
-            stat --format='ISO size in bytes: %s' out/*.iso
-            echo
-            sed "s/^/    /" out/*.iso.sha256
-            (cd out && sha256sum eztools.sha256) | sed "s/^/    /"
-          } >> "$GITHUB_STEP_SUMMARY"
+              {
+                pacman --config archiso/pacman.conf -Syu --needed --noconfirm archiso archlinux-keyring diffutils python
+                mkarchiso -v -r -w /work -o /private /src/build/profile
+                images=(/private/*.iso)
+                test "${#images[@]}" -eq 1
+                bash tests/iso.sh "${images[0]}"
+              } >&2
+              python scripts/redistribution.py inventory "${images[0]}"
+            ' | jq -er '"Private image inventory covers \(.components | length) review items."' >> "$GITHUB_STEP_SUMMARY"
