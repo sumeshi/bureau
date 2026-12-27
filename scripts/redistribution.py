@@ -156,7 +156,7 @@ def arch_candidates(report):
             r"^(COPYING|LICEN[CS]E|NOTICE|COPYRIGHT)([._-]|$)", Path(path).name, re.I
         ):
             continue
-        credits[match[2]][path] = sha
+        credits[match[2].lower()][path] = sha
 
     candidates = {}
     for name, entry in report["components"].items():
@@ -166,12 +166,14 @@ def arch_candidates(report):
         term = terms[0]
         if term.startswith("LicenseRef-") or not re.fullmatch(r"[A-Za-z0-9.+-]+", term):
             continue
-        files = credits[name.removeprefix("arch/")].copy()
+        files = credits[name.removeprefix("arch/").lower()].copy()
         common = f"usr/share/licenses/spdx/{term}.txt"
         if common in report["files"]:
             files[common] = report["files"][common]
         elif term not in PACKAGE_TERMS or not files:
             continue
+        # Split packages can share additional notices under the source package name.
+        files.update(credits[entry["base"].lower()])
         record = json.dumps([name, entry, files], sort_keys=True).encode()
         candidates[name] = {"pin": hashlib.sha256(record).hexdigest(), "notices": sorted(files)}
     return candidates

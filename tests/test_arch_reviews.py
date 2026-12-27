@@ -120,6 +120,16 @@ class ArchReviewTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.check()
 
+    def test_split_package_credits_and_original_directory_case(self):
+        self.entry["base"] = "suite"
+        paths = ["usr/share/licenses/Example/LICENSE.txt", "usr/share/doc/suite/COPYING"]
+        self.report["files"] = dict.fromkeys(paths, "a" * 64)
+        self.report["files"]["usr/share/doc/suite/README"] = "b" * 64
+        candidate = rd.arch_candidates(self.report)["arch/example"]
+        self.assertEqual(candidate["notices"], sorted(paths))
+        self.report["files"][paths[1]] = "c" * 64
+        self.assertNotEqual(rd.arch_candidates(self.report)["arch/example"]["pin"], candidate["pin"])
+
     def test_source_required_and_checked(self):
         self.entry["declared"] = ["GPL-2.0-only"]
         self.group["license"] = "GPL-2.0-only"
