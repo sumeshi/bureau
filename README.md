@@ -9,17 +9,17 @@ It is designed for x86_64 virtual machines and focuses on examining existing dis
 
 There are many more Linux distributions for digital forensics today than there used to be. They support evidence collection across a wide range of hardware and offer a variety of tools for analysis.
 
-In my experience, the tools and settings that make day-to-day analysis comfortable for me rarely came together in a default installation.
+The choice is still limited when it comes to distributions that focus on making day-to-day analysis more comfortable for investigators.
 
-For example, I like having command-line tools such as eza, bat, fd and ripgrep at hand. I use fish for suggestions as I type, fzf to search my command history and zoxide to jump between directories. A Quake-style drop-down terminal lets me switch between the shell and a graphical application with a single shortcut, and tmux lets me split my workspace into panes.
+For example, modern command-line tools written in Rust can make routine tasks faster and easier. `eza` and `bat` are alternatives to `ls` and `cat` that make directory listings and file contents easier to read. `fd` and `ripgrep` are fast alternatives to `find` and `grep` for locating files and searching their contents.
 
-I usually ended up installing and configuring all of this myself. That can be enjoyable in its own right, but for those of us who reinstall an OS at least 100 times a year, repeating the same setup gets tedious.
+`fish` suggests commands as you type, `fzf` lets you search your command history with a few keystrokes, and `zoxide` lets you jump between directories. A Quake-style drop-down terminal lets you switch quickly between the shell and the GUI, and `tmux` lets you split your workspace into panes.
 
-Once you’ve customized a VM to your liking, it can be difficult to keep it up to date or move it to another machine. Occasionally, a bug in the virtualization software can leave the virtual disk unbootable. I don’t feel safe installing analysis tools directly on my host OS and opening untrusted files there, either.
+In the end, you usually have to install and configure all of this yourself. That can be fun in its own right, but it’s also tedious. For those of us who reinstall an OS at least 100 times a year, it’s a recurring headache.
 
-That’s why I built Bureau. I realize that many of these choices come down to personal preference. If you have similar priorities, you might find it useful.
+Once you’ve customized a VM to your liking, it can be difficult to keep it up to date or move it to another environment. Sometimes a bug in the virtualization software can leave the virtual disk unbootable. Installing analysis tools directly on the host OS isn’t a safe alternative, either.
 
-SIPDEP stands for Sumeshi Information Preservation Department. I pictured a quiet office with a row of identical desks, one for each investigator. Bureau is the desk assigned to you.
+I built Bureau to solve these problems. I realize that the criteria I used to design Bureau are somewhat subjective. If yours are similar, you may find it useful.
 
 ## Download
 
