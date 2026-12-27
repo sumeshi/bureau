@@ -9,9 +9,9 @@ It is designed for x86_64 virtual machines and focuses on examining existing dis
 
 There are many more Linux distributions for digital forensics today than there used to be. While they support evidence collection across a wide range of hardware and offer a variety of analysis tools, relatively few focus on making day-to-day analysis more comfortable for investigators.
 
-For example, modern command-line tools such as `eza`, `bat`, `fd` and `ripgrep` offer fast, convenient alternatives to traditional commands like `ls`, `cat`, `find` and `grep`.
+For day-to-day analysis, I need fast, convenient alternatives to traditional commands, such as `eza` for `ls`, `bat` for `cat`, `fd` for `find` and `ripgrep` for `grep`.
 
-`fish` suggests commands as you type, `fzf` lets you search your command history with a few keystrokes, and `zoxide` lets you jump between directories. A Quake-style drop-down terminal lets you switch quickly between the shell and the GUI, and `tmux` lets you split your workspace into panes.
+To avoid retyping the same commands and paths, I rely on command suggestions in `fish`, history search with `fzf` and quick access to frequently used directories with `zoxide`. I also need a Quake-style drop-down terminal to switch quickly between the shell and the GUI, and `tmux` to split my workspace into panes.
 
 In the end, you still have to *brew* your own setup, one tool at a time. That can be fun in its own right, but it’s also tedious. For those of us who reinstall an OS at least 100 times a year, it’s a recurring headache.
 
