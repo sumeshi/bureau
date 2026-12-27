@@ -36,3 +36,18 @@ https://github.com/sqlitebrowser/sqlitebrowser/tree/5d84f53f85570a31767548cded89
 Upstream notices retain their original wording. Formatting changes cover
 line endings, trailing whitespace and the width of the QDarkStyle license
 heading underline.
+
+ntfsdump and ntfsfind
+---------------------
+
+The ntfs/ directory supplements the notices in each 3.4.1 release.
+Both tools use Nuitka 4.4.4. Its compiler license and Runtime Library
+Exception are included together. Nuitka-Zstd.txt covers the bundled
+Zstandard code.
+https://pypi.org/project/Nuitka/4.4.4/
+
+ntfsfind also includes libffi 3.4.6 and a Rust extension for MFT parsing.
+libffi-3.4.6-LICENSE.txt covers libffi. rust-COPYRIGHT-library.html.gz
+contains the Rust 1.101.0 standard library notices.
+https://github.com/libffi/libffi/tree/v3.4.6
+https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-unknown-linux-gnu.tar.xz

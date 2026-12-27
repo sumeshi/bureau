@@ -78,6 +78,9 @@ done
 for file in LICENSE RUST-NOTICES.txt COPYRIGHT-library.html.gz SHA256SUMS langscan-0.5.0-Sources.tar.gz; do
     check_file "opt/bureau/langscan/$file" "$profile/opt/bureau/langscan/$file"
 done
+for file in LICENSE LICENSE.electron LICENSES.chromium.html LICENSE.code-oss ThirdPartyNotices.code-oss-cli.txt; do
+    check_file "opt/bureau/vscodium/$file" "$profile/opt/bureau/vscodium/$file"
+done
 for path in opt/bureau/vscodium/locales/{en-US,en-GB}.pak \
     usr/share/fonts/noto/NotoSans-Regular.ttf usr/share/fonts/TTF/HackNerdFontMono-Regular.ttf; do
     unsquashfs -cat "$work/airootfs.sfs" "$path" >"$work/resource"

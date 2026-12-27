@@ -67,6 +67,10 @@ locales=(airootfs/opt/bureau/vscodium/locales/*.pak)
 [[ ${#locales[@]} == 2 ]]
 test -s airootfs/opt/bureau/vscodium/locales/en-US.pak
 test -s airootfs/opt/bureau/vscodium/locales/en-GB.pak
+grep -Fq 'Copyright (c) Electron contributors' airootfs/opt/bureau/vscodium/LICENSE.electron
+test -s airootfs/opt/bureau/vscodium/LICENSES.chromium.html
+test -s airootfs/opt/bureau/vscodium/LICENSE.code-oss
+test -s airootfs/opt/bureau/vscodium/ThirdPartyNotices.code-oss-cli.txt
 "$bin/codium" --version
 
 for executable in "$bin"/* airootfs/opt/bureau/vscodium/{codium,chrome_crashpad_handler}; do
