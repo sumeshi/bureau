@@ -7,17 +7,17 @@ It is designed for x86_64 virtual machines and focuses on examining existing dis
 
 ## Why Bureau?
 
-There are far more forensic Linux distributions today than there used to be. They let you collect evidence from a wide range of hardware and come with all sorts of tools for analyzing it. What I find frustrating is how few seem to consider what it’s like to spend an entire day working in one.
+There are many more Linux distributions for digital forensics today than there used to be. They support evidence collection across a wide range of hardware and offer a variety of tools for analysis.
 
-I rely on command-line tools like eza, bat, fd and ripgrep. I want fish to suggest commands as I type, fzf to help me find one I ran earlier and zoxide to take me back to a directory without typing out the whole path. I want a Quake-style drop-down terminal so I can switch between the shell and a graphical application with a keystroke, and tmux so I can split the terminal into panes.
+In my experience, the tools and settings that make day-to-day analysis comfortable for me rarely came together in a default installation.
 
-To me, these are the basics of a comfortable working environment. Yet I almost always end up installing and configuring them myself.
+For example, I like having command-line tools such as eza, bat, fd and ripgrep at hand. I use fish for suggestions as I type, fzf to search my command history and zoxide to jump between directories. A Quake-style drop-down terminal lets me switch between the shell and a graphical application with a single shortcut, and tmux lets me split my workspace into panes.
 
-I do enjoy tinkering with my setup. But for those of us who reinstall an OS at least 100 times a year, doing it all over again gets tedious.
+I usually ended up installing and configuring all of this myself. That can be enjoyable in its own right, but for those of us who reinstall an OS at least 100 times a year, repeating the same setup gets tedious.
 
-Once you’ve customized a VM to your liking, keeping it up to date or moving it to another machine can be a pain. Sometimes a bug in the virtualization software leaves you with a virtual disk that won’t boot. I don’t feel safe installing those tools on my host OS and opening untrusted files there, either.
+Once you’ve customized a VM to your liking, it can be difficult to keep it up to date or move it to another machine. Occasionally, a bug in the virtualization software can leave the virtual disk unbootable. I don’t feel safe installing analysis tools directly on my host OS and opening untrusted files there, either.
 
-That’s why I built Bureau. I’ll admit that some of my choices are fairly arbitrary. If you look for the same things I do in an analysis environment, you might find it useful.
+That’s why I built Bureau. I realize that many of these choices come down to personal preference. If you have similar priorities, you might find it useful.
 
 SIPDEP stands for Sumeshi Information Preservation Department. I pictured a quiet office with a row of identical desks, one for each investigator. Bureau is the desk assigned to you.
 
