@@ -15,7 +15,7 @@ For example, modern command-line tools written in Rust can make routine tasks fa
 
 `fish` suggests commands as you type, `fzf` lets you search your command history with a few keystrokes, and `zoxide` lets you jump between directories. A Quake-style drop-down terminal lets you switch quickly between the shell and the GUI, and `tmux` lets you split your workspace into panes.
 
-In the end, you usually have to install and configure all of this yourself. That can be fun in its own right, but it’s also tedious. For those of us who reinstall an OS at least 100 times a year, it’s a recurring headache.
+In the end, you still have to *brew* your own setup, one tool at a time. That can be fun in its own right, but it’s also tedious. For those of us who reinstall an OS at least 100 times a year, it’s a recurring headache.
 
 Once you’ve customized a VM to your liking, it can be difficult to keep it up to date or move it to another environment. Sometimes a bug in the virtualization software can leave the virtual disk unbootable. Installing analysis tools directly on the host OS isn’t a safe alternative, either.
 
