@@ -1,5 +1,6 @@
 import configparser
 import hashlib
+import io
 from json import loads
 from pathlib import Path
 import struct
@@ -7,6 +8,7 @@ import tempfile
 import tomllib
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -17,6 +19,34 @@ ROOT = PROFILE / "airootfs"
 
 
 class Assets(unittest.TestCase):
+    def test_503_retries_and_only_caches_verified_bytes(self):
+        url = "https://example.org/LICENSE"
+        spec = dict(url=url, sha256=hashlib.sha256(b"license").hexdigest())
+        busy = HTTPError(url, 503, "busy", {"Retry-After": "5"}, None)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(tools, "CACHE", Path(tmp)), \
+                patch.object(tools.time, "sleep") as sleep, \
+                patch.object(tools, "urlopen", side_effect=[busy, io.BytesIO(b"license")]) as fetch:
+            path = tools.asset(spec, download=True)
+            self.assertEqual(path.read_bytes(), b"license")
+            self.assertEqual(fetch.call_count, 2)
+            sleep.assert_called_once_with(5)
+
+    def test_download_retries_are_bounded_and_never_accept_a_digest_mismatch(self):
+        url = "https://example.org/LICENSE"
+        spec = dict(url=url, sha256="0" * 64)
+        for response, error, attempts in [
+            (io.BytesIO(b"wrong"), ValueError, 1),
+            (HTTPError(url, 404, "missing", {}, None), HTTPError, 1),
+            (TimeoutError(), TimeoutError, 4),
+        ]:
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(tools, "CACHE", Path(tmp)), patch.object(tools.time, "sleep"), \
+                    patch.object(tools, "urlopen", side_effect=[response] * attempts) as fetch:
+                with self.assertRaises(error):
+                    tools.asset(spec, download=True)
+                self.assertEqual(fetch.call_count, attempts)
+                self.assertEqual(list(Path(tmp).iterdir()), [])
+
     def test_locked_commands(self):
         commands = set()
         for tool in tomllib.loads(tools.LOCK.read_text()).values():

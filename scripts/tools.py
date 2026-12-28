@@ -1,6 +1,7 @@
 """Stage the locked Linux releases in a disposable archiso profile."""
 
 import hashlib
+from http.client import IncompleteRead
 import os
 from pathlib import Path
 import re
@@ -9,7 +10,9 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import tomllib
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 import zipfile
 
@@ -32,6 +35,30 @@ def verify(path, expected):
         raise ValueError(f"SHA-256 mismatch for {path.name}: {actual}")
 
 
+def fetch_asset(url, part):
+    """Retry transient transport failures. Each attempt starts with an empty file."""
+    for attempt in range(4):
+        delay = 2 ** (attempt + 1)
+        try:
+            with urlopen(url, timeout=90) as response, part.open("wb") as out:
+                shutil.copyfileobj(response, out)
+            return
+        except (URLError, ConnectionError, TimeoutError, IncompleteRead) as error:
+            if isinstance(error, HTTPError):
+                error.close()
+                if error.code not in (408, 429, 500, 502, 503, 504):
+                    raise
+                after = (error.headers or {}).get("Retry-After", "")
+                if after.isdecimal():
+                    delay = max(delay, int(after))
+            elif isinstance(error, URLError) and not isinstance(error.reason, (ConnectionError, TimeoutError)):
+                raise
+            if attempt == 3 or delay > 90:
+                raise
+            print(f"Temporary download failure for {url}. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
+
+
 def asset(spec, download=False):
     # The digest also distinguishes files with common names such as LICENSE.
     if not re.fullmatch(r"[0-9a-f]{64}", spec["sha256"]) or not spec["url"].startswith("https://"):
@@ -42,8 +69,7 @@ def asset(spec, download=False):
         CACHE.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
             part = Path(tmp) / "download"
-            with urlopen(spec["url"], timeout=90) as response, part.open("wb") as out:
-                shutil.copyfileobj(response, out)
+            fetch_asset(spec["url"], part)
             verify(part, spec["sha256"])
             part.replace(path)
     else:

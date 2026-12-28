@@ -22,6 +22,17 @@ gnu_parent=
 while read -r field equals spec; do
     [[ $field == source && $equals == = ]] || continue
     url=${spec#*::}
+    # gmplib.org intermittently times out on hosted runners. Seed the matching
+    # GNU release and signature, leaving both checks to the original recipe.
+    if [[ $url == https://gmplib.org/download/gmp/gmp-6.3.0.tar.lz ||
+          $url == https://gmplib.org/download/gmp/gmp-6.3.0.tar.lz.sig ]]; then
+        file=${url##*/}
+        if curl -qfsSL --proto '=https' --connect-timeout 15 --max-time 120 --retry 2 --remove-on-error \
+                "https://ftp.gnu.org/gnu/gmp/$file" -o "$file.part"; then
+            mv "$file.part" "$file"
+        fi
+        continue
+    fi
     # The GNU recipes name submodule repositories without a ref. Resolve each
     # gitlink from the pinned parent so we fetch the exact tree used in the build.
     if [[ -n $gnu_parent ]]; then
