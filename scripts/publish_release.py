@@ -93,6 +93,10 @@ def download_candidate(repo, release, folder, policy, *, preparing=False):
 def check_inventory(image, policy, digests):
     # Run the same offline checks as make release-check on the exact GitHub bytes.
     report = audit.inventory(image, policy)
+    compare_inventory(report, digests)
+
+
+def compare_inventory(report, digests):
     inventory = json.dumps(report, sort_keys=True, indent=2) + "\n"
     if hashlib.sha256(inventory.encode()).hexdigest() != digests["inventory.json"]:
         raise ValueError("Uploaded inventory does not match the image")

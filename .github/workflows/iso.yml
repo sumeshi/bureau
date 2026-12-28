@@ -34,3 +34,17 @@ jobs:
       - uses: ./.github/actions/build-iso
         with:
           test-only: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/') }}
+
+  sources:
+    if: github.ref == 'refs/heads/develop' || inputs.check_origins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Exercise source collection and verify the pinned notices
+        run: |
+          docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
+          /usr/bin/python3 -m scripts.check_collection

@@ -23,7 +23,8 @@ class OriginTests(unittest.TestCase):
         self.assertEqual(plan.keys(), policy["materials"].keys())
         self.assertEqual(plan[f"materials/bureau-{policy['build_commit'][:7]}.tar.gz"],
                          ("git", policy["build_commit"]))
-        self.assertEqual(plan["materials/NOTICE.txt"][0], "retain")
+        self.assertEqual(plan["materials/NOTICE.txt"][0], "assemble")
+        self.assertNotIn("retain", {method for method, _ in plan.values()})
 
     def test_untracked_ambiguous_and_unsafe_origins(self):
         name = "materials/source.tar"
@@ -72,10 +73,9 @@ class OriginTests(unittest.TestCase):
             prepare.acquire(path, "git", commit, hashlib.sha256(expected).hexdigest())
             self.assertEqual(path.read_bytes(), expected)
 
-    def test_missing_retained_inputs_stop_before_downloads(self):
+    def test_missing_retained_inputs_do_not_block_downloads(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(prepare, "acquire") as fetch:
             plan = {"materials/NOTICE": ("retain", "Edited notice"),
                     "materials/input": ("fetch", "https://example.org/input")}
-            with self.assertRaisesRegex(ValueError, "retained"):
-                prepare.restore(Path(tmp), plan, {})
-            fetch.assert_not_called()
+            prepare.restore(Path(tmp), plan, {"materials/input": "sha"})
+            fetch.assert_called_once_with(Path(tmp) / "materials/input", "fetch", "https://example.org/input", "sha")

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -101,7 +102,7 @@ def components(root, pkglist):
     return entries
 
 
-def inventory(iso, policy=None):
+def inventory(iso, policy=None, *, keep_tools=None):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         sfs, root = work / "root.sfs", work / "root"
@@ -128,6 +129,9 @@ def inventory(iso, policy=None):
         report["arch_candidates"] = arch_candidates(report)
         if policy is not None:
             check(report, policy, iso.parent / "materials", root)
+        if keep_tools is not None:
+            (keep_tools / "opt").mkdir(parents=True)
+            shutil.move(root / "opt/bureau", keep_tools / "opt/bureau")
         return report
 
 

@@ -1,6 +1,13 @@
 name: Prepare draft sources
 
 on:
+  workflow_call:
+    inputs:
+      draft_date:
+        required: true
+        type: string
+      reuse_date:
+        type: string
   workflow_dispatch:
     inputs:
       draft_date:
@@ -21,7 +28,7 @@ jobs:
   prepare:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 340
     permissions:
       contents: write
     steps:
@@ -36,7 +43,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends xorriso squashfs-tools
           make source-plan PYTHON=/usr/bin/python3
 
-      - name: Check the exact ISO and attach verified sources without publishing
+      - name: Build the disposable Arch source collector
+        run: docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
+
+      - name: Check the exact ISO and collect sources on the unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
           DRAFT_DATE: ${{ inputs.draft_date }}

@@ -94,11 +94,14 @@ def stage(folder):
     for path, sha in assets.items():
         if uploaded.get(path.name) != (path.stat().st_size, f"sha256:{sha}"):
             raise ValueError(f"Upload verification failed for {path.name}")
+    if output := os.getenv("GITHUB_OUTPUT"):
+        with Path(output).open("a") as stream:
+            print(f"date={tag}", file=stream)
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
         print(f'[Review the {tag} draft]({release["html_url"]}) for `{revision}`.\n', file=summary)
         image, = (p for p in assets if p.suffix == ".iso")
         print(f"ISO SHA-256 `{assets[image]}`\n", file=summary)
-        print("Record this build commit and ISO hash, attach retained files and run **Prepare draft sources**. "
+        print("Actions will collect source candidates on this draft. Review the proposed pins and any gaps. "
               "Push the date tag only after sign-off. "
               f"[Release procedure](https://github.com/{repo}/blob/{revision}/docs/release.md)", file=summary)
 

@@ -12,12 +12,11 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: bureau-release
-  cancel-in-progress: false
-
 jobs:
   draft:
+    concurrency: bureau-release
+    outputs:
+      date: ${{ steps.stage.outputs.date }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -33,11 +32,21 @@ jobs:
           draft: 'true'
 
       - name: Attach the checked image to an unpublished draft
+        id: stage
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/draft_release.py "$RUNNER_TEMP/bureau"
 
+  collect:
+    needs: draft
+    permissions:
+      contents: write
+    uses: ./.github/workflows/materials.yml
+    with:
+      draft_date: ${{ needs.draft.outputs.date }}
+
   publish:
+    concurrency: bureau-release
     if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
     runs-on: ubuntu-24.04
     timeout-minutes: 60

@@ -1,16 +1,18 @@
-"""Recreate verified materials on a clean runner. Only add ZIPs to an unpublished draft."""
+"""Collect materials on a clean runner. Only add ZIPs to an unpublished draft."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+import difflib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+import tomllib
 
 from . import draft_release as github
-from . import materials, source_plan
+from . import arch_sources, assemble_materials, collect_inputs, materials, source_files, source_plan
 from . import publish_release as release
 from . import redistribution as audit
 
@@ -34,45 +36,136 @@ def reuse(repo, earlier, folder, pins):
 
 
 def acquire(path, method, origin, sha):
+    if method != "git":
+        return collect_inputs.download(path, origin, sha)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-        file = Path(tmp) / "download"
-        if method == "git":
-            command = ["git", "archive", "--prefix=bureau/", "--format=tar.gz", origin]
-        else:
-            command = ["curl", "--proto", "=https", "--proto-redir", "=https", "--fail", "--silent",
-                       "--show-error", "--location", "--retry", "2", "--max-time", "600", origin]
-        with file.open("xb") as output:
-            subprocess.run(command, stdout=output, check=True,
-                           env={k: v for k, v in os.environ.items() if k != "GH_TOKEN"})
+        file = Path(tmp) / "archive"
+        subprocess.run(["git", "archive", "--prefix=bureau/", "--format=tar.gz", "-o", file, origin],
+                       check=True)
         actual = audit.digest(file)
-        if actual != sha:
+        if sha is not None and actual != sha:
             raise ValueError(f"SHA-256 mismatch, received {actual}")
         path.hardlink_to(file)
 
 
-def restore(folder, plan, pins):
+def restore(folder, plan, pins, checkpoint=lambda: None):
+    """A missing input must not prevent recovery of independent files."""
     missing = [name for name in plan if not (folder / name).exists()]
-    manual = [name for name in missing if plan[name][0] == "retain"]
-    if manual:
-        for name in manual:
-            print(f"Required draft ZIP input: {name} ({plan[name][1]})")
-        raise ValueError(f"Missing {len(manual)} retained files. Supply them before fetching archives.")
+    try:
+        index = source_plan.arch_index() if any(plan[n][0] == "arch" for n in missing) else set()
+    except OSError:
+        index = None  # Try each official URL before falling back to its versioned recipe.
 
     def fetch(name):
         method, origin = plan[name]
         try:
             acquire(folder / name, method, origin, pins[name])
-        except (OSError, ValueError, subprocess.CalledProcessError) as error:
-            fallback = f" Recipe: {source_plan.arch_recipe(name)}" if method == "arch" else ""
-            print(f"Cannot verify {name} from {origin}: {error}.{fallback}", flush=True)
-            return False
-        return True
+        except subprocess.CalledProcessError as error:
+            if method == "arch" and error.returncode == 22:
+                return name
+            print(f"Download failed for {name}: {error!r}", flush=True)
+        except assemble_materials.FAILURES as error:
+            print(f"Cannot verify {name} from {origin}: {error!r}", flush=True)
 
-    with ThreadPoolExecutor(max_workers=4) as workers:
-        failures = list(workers.map(fetch, missing)).count(False)
-    if failures:
-        raise ValueError(f"Could not verify {failures} archives. Supply matching files or review new sources.")
+    build, direct = [], []
+    for name in missing:
+        method = plan[name][0]
+        if method == "arch" and index is not None and Path(name).name not in index:
+            build.append(name)
+        elif method in ("arch", "fetch", "git"):
+            direct.append(name)
+    with ThreadPoolExecutor(max_workers=5) as workers:
+        build.extend(name for name in workers.map(fetch, direct) if name)
+    source_files.recover_notices(folder, plan, pins, acquire)
+    checkpoint()
+
+    def collect(name):
+        try:
+            arch_sources.collect(folder, name)
+        except assemble_materials.FAILURES as error:
+            print(f"Could not package {name} from {source_plan.arch_recipe(name)}: {error!r}", flush=True)
+
+    # Checkpoint completed batches on the draft so a runner timeout is recoverable.
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        for start in range(0, len(build), 18):
+            group = build[start:start+18]
+            print(f"Collecting Arch source packages {start+1}-{start+len(group)} of {len(build)}", flush=True)
+            list(workers.map(collect, group))
+            checkpoint()
+    if build:
+        source_files.recover_notices(folder, plan, pins, acquire)
+
+
+def candidate_inputs(draft, digests):
+    """Propose the new Bureau archive in memory. Only committed pins authorize publication."""
+    policy = tomllib.loads((audit.MANIFESTS / "redistribution.toml").read_text())
+    build = draft["target_commitish"]
+    if policy["build_commit"] == build:
+        return *release.review_inputs(draft), False
+    old = f"materials/bureau-{policy['build_commit'][:7]}.tar.gz"
+    new = f"materials/bureau-{build[:7]}.tar.gz"
+    policy["materials"].pop(old)
+    policy["materials"][new] = "0" * 64
+    for review in policy["review"].values():
+        sources = review.get("sources", {})
+        if old in sources:
+            sources[new] = sources.pop(old)
+    policy["build_commit"] = build
+    policy["image_sha256"] = digests[f"sipdep-bureau-xfce-{draft['tag_name']}-x86_64.iso"]
+    tools = tomllib.loads((audit.MANIFESTS / audit.TOOLS).read_text())
+    plan = source_plan.origins(policy, tools)
+    policy["materials"][new] = None
+    return policy, plan, True
+
+
+def proposal(policy, changed, tag):
+    """Produce an applicable review diff without editing the checkout or committing new pins."""
+    file = "manifests/redistribution.toml"
+    original = (audit.MANIFESTS / "redistribution.toml").read_text()
+    previous = tomllib.loads(original)
+    old, new = previous["build_commit"], policy["build_commit"]
+    text = original.replace(f"materials/bureau-{old[:7]}.tar.gz", f"materials/bureau-{new[:7]}.tar.gz")
+    if old != new:
+        text = text.replace(f'build_commit = "{old}"', f'build_commit = "{new}"')
+        text = text.replace(previous["image_sha256"], policy["image_sha256"])
+        text = re.sub(r"^# SIPDEP Bureau [0-9.]+,", f"# SIPDEP Bureau {tag},", text)
+        text = re.sub(r"^# GitHub Actions build .+$", f"# GitHub Actions draft {tag} at {new}", text, flags=re.M)
+    for path, sha in changed.items():
+        text = re.sub(rf'^"{re.escape(path)}" = "[a-f0-9]{{64}}"$', f'"{path}" = "{sha}"', text, flags=re.M)
+    parsed = tomllib.loads(text)
+    if (parsed["materials"] != {**policy["materials"], **changed} or parsed["build_commit"] != new
+            or parsed["image_sha256"] != policy["image_sha256"]):
+        raise ValueError("Could not prepare the review diff")
+    return "".join(difflib.unified_diff(original.splitlines(True), text.splitlines(True),
+                                        fromfile="a/" + file, tofile="b/" + file))
+
+
+def report_candidates(folder, plan, policy, fresh, tag):
+    pins = policy["materials"]
+    actual = {name: audit.digest(folder / name) for name in pins if (folder / name).is_file()}
+    missing = sorted(pins.keys() - actual.keys())
+    changed = {name: actual[name] for name in sorted(actual) if actual[name] != pins[name]}
+    unexpected = [name for name in changed if plan[name][0] in ("notice", "fetch", "git") and pins[name]]
+    if unexpected:
+        raise ValueError(f"Draft does not match pinned upstream inputs: {unexpected}")
+    lines = ["## Redistribution review", "",
+             f"{len(actual) - len(changed)} matching files, {len(changed)} proposed files, {len(missing)} missing.",
+             "Only the unpublished draft has the payloads. Check rights, source coverage and notices before tagging."]
+    if missing:
+        lines += ["", "### Unresolved inputs", ""]
+        lines += [f"- `{name}` ({plan[name][0]})" for name in missing]
+    if not missing and (fresh or changed):
+        lines += ["", "### Proposed review diff", "",
+                  "Review these changes and the draft ZIPs. No approval or repository changes were made.", "",
+                  "```diff", proposal(policy, changed, tag).rstrip("\n"), "```"]
+    print("\n".join(lines))
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(summary).open("a") as output:
+            print("\n".join(lines), file=output)
+    if missing:
+        raise ValueError(f"{len(missing)} unresolved materials. Re-run preparation after fixing the reported origins.")
+    return fresh or bool(changed)
 
 
 def prepare(repo, revision, tag, earlier, folder):
@@ -85,9 +178,9 @@ def prepare(repo, revision, tag, earlier, folder):
     build = draft["target_commitish"]
     github.require_draft(draft, tag, build)
     release.check_build(build, revision)
-    policy, plan = release.review_inputs(draft)
-    pins = policy["materials"]
     digests = release.asset_digests(draft)
+    policy, plan, fresh = candidate_inputs(draft, digests)
+    pins = policy["materials"]
 
     def recheck():
         head = github.gh("api", f"repos/{repo}/git/ref/heads/main", "--jq", ".object.sha").strip()
@@ -98,20 +191,37 @@ def prepare(repo, revision, tag, earlier, folder):
 
     recheck()
     image = release.download_candidate(repo, draft, folder, policy, preparing=True)
-    needed = [name for name in pins if not (folder / name).exists()]
+    root = folder / "image"
+    report = audit.inventory(image, keep_tools=root)
+    release.compare_inventory(report, digests)
+    needed = {name for name in pins if not (folder / name).exists()}
     if needed and earlier:
         reuse(repo, earlier, folder, pins)
-    restore(folder, plan, pins)
-    release.check_inventory(image, policy, digests)
-    if needed:
-        output = materials.bundle(folder, needed)
+
+    def checkpoint():
+        ready = {name for name in needed if (folder / name).is_file()}
+        if not ready:
+            return
+        output = materials.bundle(folder, ready)
         for path in sorted(output.glob("*.zip")):
             sha = audit.digest(path)
             asset = path.rename(output / f"sources-{sha}.zip")
             recheck()
             github.gh("release", "upload", tag, "--repo", repo, str(asset))
             digests[asset.name] = sha
+            asset.unlink()
+        output.rmdir()
+        needed.difference_update(ready)
+        recheck()
+
+    restore(folder, plan, pins, checkpoint)
+    assemble_materials.assemble(folder, root, policy, plan, checkpoint)
+    checkpoint()
     recheck()
+    if report_candidates(folder, plan, policy, fresh, tag):
+        print("Draft only. Commit reviewed pins and run preparation again before tagging.")
+        return
+    audit.check(report, policy, folder / "materials", root)
     print(f"Verified {len(pins)} materials for {tag}. Draft only. Human review is still required.")
 
 

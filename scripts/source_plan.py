@@ -11,6 +11,7 @@ from urllib.parse import quote, unquote, urlsplit
 from urllib.request import urlopen
 
 from . import redistribution as audit
+from .assemble_materials import GENERATORS
 
 
 def arch_recipe(path):
@@ -26,16 +27,24 @@ def check_recipe(path):
     url = arch_recipe(path).replace("/-/tree/", "/-/raw/") + "/.SRCINFO"
     with urlopen(url, timeout=30) as response:
         info = response.read().decode()
+    check_version(path, info)
+
+
+def check_version(path, info):
     fields = dict(re.findall(r"^\s*(pkgbase|pkgver|pkgrel|epoch) = (.*)$", info, re.M))
     version = (fields["epoch"] + ":" if "epoch" in fields else "") + fields["pkgver"]
     if Path(path).name != f"{fields['pkgbase']}-{version}-{fields['pkgrel']}.src.tar.gz":
-        raise ValueError(f"Package metadata mismatch at {url}")
+        raise ValueError(f"Package metadata mismatch for {path}")
+
+
+def arch_index():
+    with urlopen("https://sources.archlinux.org/sources/packages/", timeout=30) as response:
+        return {unquote(p) for p in re.findall(r'<a href="([^"]+)"', response.read().decode())}
 
 
 def check_arch(plan):
     """Advisory availability check. Never execute an upstream PKGBUILD."""
-    with urlopen("https://sources.archlinux.org/sources/packages/", timeout=30) as response:
-        index = {unquote(p) for p in re.findall(r'<a href="([^"]+)"', response.read().decode())}
+    index = arch_index()
     arch = [p for p, (method, _) in plan.items() if method == "arch"]
     missing = [p for p in arch if Path(p).name not in index]
     print(f"Arch archive names listed: {len(arch) - len(missing)}/{len(arch)}. "
@@ -93,12 +102,13 @@ def origins(policy, tools):
                 raise ValueError(f"Expected a public HTTPS source for {path}")
             plan[path] = ("fetch", urls[path])
         elif path in retain and audit.review_text(retain[path]):
-            plan[path] = ("retain", retain[path])
+            method = "assemble" if path.removeprefix("materials/") in GENERATORS else "retain"
+            plan[path] = (method, retain[path])
         elif re.fullmatch(r"materials/arch/[^/]+-[^-]+-[^-]+\.src\.tar\.gz", path):
             filename = quote(path.split("/")[-1], safe=":+")
             plan[path] = ("arch", "https://sources.archlinux.org/sources/packages/" + filename)
         elif notice and sha.startswith(notice[2]):
-            plan[path] = ("retain", f"{notice[1]} upstream notice {notice[3]} from the reviewed package sources")
+            plan[path] = ("notice", f"{notice[1]} upstream notice {notice[3]} from the reviewed package sources")
         else:
             raise ValueError(f"Record a material_urls or retain entry for {path}")
     return plan
