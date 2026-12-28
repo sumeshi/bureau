@@ -16,8 +16,10 @@ from pathlib import Path
 
 if __package__:
     from . import materials as zips
+    from . import trivium_licenses
 else:
     import materials as zips
+    import trivium_licenses
 
 MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
 ASSETS = (
@@ -348,6 +350,10 @@ def check(report, policy, materials, root):
             sources.setdefault(file, set()).add(member)
     if notices & sources.keys() or sidecars.keys() - notices - sources.keys():
         raise ValueError("Ambiguous or unreferenced distribution materials")
+    if "tool/trivium" in entries:
+        if not trivium_licenses.REQUIRED.issubset(reviews["tool/trivium"]["notices"]):
+            raise ValueError("Missing Trivium notice records")
+        trivium_licenses.verify(root, materials)
     for file, members in sources.items():
         verify_source((materials.parent if file in sidecars else root) / file, members)
 

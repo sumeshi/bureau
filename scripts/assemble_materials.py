@@ -10,12 +10,12 @@ import tarfile
 import tempfile
 
 from . import collect_inputs as inputs
-from . import desktop_sources
+from . import desktop_sources, trivium_licenses
 from . import redistribution as audit
 
 GENERATORS = {
     "NOTICE.txt", "arch/cargo-sources.tar.gz", "notices/base/NOTICE.txt",
-    "notices/cli-credits.txt", "notices/desktop-credits.txt", "notices/trivium-common-licenses.txt",
+    "notices/cli-credits.txt", "notices/desktop-credits.txt", trivium_licenses.MATERIAL,
     "notices/vscodium-credits.txt", "tools/cli-sources.tar", "tools/codium.tar",
     "tools/desktop-cargo.tar", "tools/editor-extensions.tar", "tools/electron-libs.tar",
     "tools/electron-tree.tar", "tools/ntfs.tar", "tools/trivium-libraries.tar",
@@ -61,20 +61,6 @@ def credits(root, policy, path, bundle):
             yield file, source.read_bytes()
     if bundle:
         yield from licenses(bundle)
-
-
-def common_licenses(notices):
-    names = {n.rstrip(".") for n in re.findall(r"/usr/share/common-licenses/([A-Za-z0-9.-]+)", notices)}
-    found = set()
-    for name in sorted(names):
-        path = Path("/usr/share/common-licenses") / name
-        if re.fullmatch("[A-Za-z][A-Za-z0-9.-]*", name) and path.is_file():
-            found.add(name)
-            yield str(path), path.read_bytes()
-    if not {"Apache-2.0", "GPL-2", "GPL-3", "LGPL-2.1", "LGPL-3"} <= found:
-        raise ValueError("Incomplete common licenses on this runner")
-    if names - found:
-        print("Check ambiguous common-license references:", sorted(names - found))
 
 
 def write_text(target, records):
@@ -123,8 +109,11 @@ def build(name, target, folder, root, work, policy):
         info = inputs.read_file(archive, ".SRCINFO")
         target.write_bytes(b"Arch Linux base metapackage\n\nThe metadata below is from " +
                            archive.name.encode() + b".\nDependencies have separate terms in inventory.json.\n\n" + info)
-    elif name == "notices/trivium-common-licenses.txt":
-        write_text(target, common_licenses((embedded / "trivium/THIRD_PARTY_LICENSES.txt").read_text()))
+    elif name == trivium_licenses.MATERIAL:
+        header = trivium_licenses.index((root / trivium_licenses.CREDITS).read_bytes())
+        archive = work / "base-files.tar.xz"
+        inputs.download(archive, trivium_licenses.SOURCE, trivium_licenses.SOURCE_SHA256)
+        target.write_bytes(header + trivium_licenses.texts(archive))
     elif name.startswith("notices/"):
         bundle = {"cli-credits.txt": tools / "cli-sources.tar",
                   "desktop-credits.txt": tools / "desktop-cargo.tar"}.get(target.name)

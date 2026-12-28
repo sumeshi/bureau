@@ -11,6 +11,7 @@ from urllib.parse import quote, unquote, urlsplit
 from urllib.request import urlopen
 
 from . import redistribution as audit
+from . import trivium_licenses
 from .assemble_materials import GENERATORS
 
 
@@ -131,6 +132,10 @@ def check_profile(root, policy):
             raise ValueError(f"Missing or invalid profile material: {path}")
     for path, members in sources.items():
         audit.verify_source(root / path, members)
+    if "tool/trivium" in policy["review"]:
+        if not trivium_licenses.REQUIRED.issubset(policy["review"]["tool/trivium"]["notices"]):
+            raise ValueError("Missing Trivium notice records")
+        trivium_licenses.index((root / trivium_licenses.CREDITS).read_bytes())
     return len(notices), len(sources)
 
 

@@ -11,7 +11,9 @@ For a full rehearsal on `develop`, include `[check-sources]` in the pushed commi
 
 `make source-plan` lists each required path, origin and reviewed hash. Actions reuses draft files, optionally imports matching files from a prior published release, and checks official archives first. For unavailable Arch archives it runs `makepkg --allsource` on the matching packaging tag in disposable unprivileged containers. Check the included trees, submodules and patches. The availability check in **Validate live profile** only checks recipes.
 
-Package notices are recovered by full SHA-256. For known entries in `[retain]`, Actions proposes credits, rebuild notes and dependency bundles using the image, versioned sources, locks and embedded package metadata. The bundles include download records. Review desktop library coverage, Ubuntu package mappings, ambiguous license references and relinking instructions in particular. Generated files and new hashes have no automatic approval.
+Package notices are recovered by full SHA-256. For known entries in `[retain]`, Actions proposes credits, rebuild notes and dependency bundles using the image, versioned sources, locks and embedded package metadata. The bundles include download records. Review desktop library coverage, Ubuntu package mappings and relinking instructions in particular. Generated files and new hashes have no automatic approval.
+
+`materials/notices/trivium-common-licenses.txt` lists the original line and license declaration for each corrected file reference. Actions uses the Ubuntu `base-files` version named in Trivium's credits. Unknown references, changed source bytes and stale supplements fail validation.
 
 Re-run **Prepare draft sources** with the same date after interruption. It checkpoints ZIPs on the draft, skips existing paths and regenerates the review diff. To replace a rejected candidate, remove its ZIP from the draft and supply corrected files at the same paths in a ZIP under `materials/` before retrying. Each path must occur once. Keep irreplaceable inputs on the draft. Never use public Actions artifacts for unreviewed files.
 

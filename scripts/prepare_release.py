@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 
 from . import draft_release as github
-from . import arch_sources, assemble_materials, collect_inputs, materials, source_files, source_plan
+from . import arch_sources, assemble_materials, collect_inputs, materials, source_files, source_plan, trivium_licenses
 from . import publish_release as release
 from . import redistribution as audit
 
@@ -195,8 +195,12 @@ def prepare(repo, revision, tag, earlier, folder):
     report = audit.inventory(image, keep_tools=root)
     release.compare_inventory(report, digests)
     needed = {name for name in pins if not (folder / name).exists()}
+    supplement = "materials/" + trivium_licenses.MATERIAL
+    if supplement in pins and supplement not in needed:
+        trivium_licenses.verify(root, folder / "materials")
     if needed and earlier:
-        reuse(repo, earlier, folder, pins)
+        # Regenerate the small reference index from this ISO's credits.
+        reuse(repo, earlier, folder, {name: sha for name, sha in pins.items() if name != supplement})
 
     def checkpoint():
         ready = {name for name in needed if (folder / name).is_file()}

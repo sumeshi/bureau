@@ -79,6 +79,23 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unreviewed"):
             self.check()
 
+    def test_trivium_requires_a_current_supplement_even_when_pins_match(self):
+        self.report["components"]["tool/trivium"] = {}
+        review = self.policy["review"]["tool/trivium"] = dict(self.review)
+        with self.assertRaisesRegex(ValueError, "Missing Trivium notice records"):
+            self.check()
+        credits = audit.trivium_licenses.CREDITS
+        supplement = "materials/" + audit.trivium_licenses.MATERIAL
+        review["notices"] = [credits, supplement]
+        for name in (credits, supplement):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("Old notices")
+        self.report["files"][credits] = audit.digest(self.root / credits)
+        self.policy["materials"][supplement] = audit.digest(self.root / supplement)
+        with self.assertRaisesRegex(ValueError, "base-files version"):
+            self.check()
+
     def test_changed_image_and_stale_lock(self):
         self.policy["image_sha256"] = ""
         with self.assertRaisesRegex(ValueError, "exact ISO"):
