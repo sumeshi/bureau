@@ -100,8 +100,8 @@ while read -r field equals spec; do
             remote=https://github.com/GitMirroring/libtool.git
             fetch=(--depth=1 --tags)
             ;;
-        https://git.savannah.gnu.org/git/*.git#refs/tags/*)
-            if [[ $spec == *'?signed'* && $local_name =~ ^(coreutils|diffutils|findutils|gzip|tar)$ ]]; then
+        https://git.savannah.gnu.org/git/*.git#refs/tags/*|https://git.savannah.nongnu.org/git/*.git#refs/tags/*)
+            if [[ $spec == *'?signed'* && $local_name =~ ^(acl|attr|coreutils|diffutils|findutils|gzip|tar)$ ]]; then
                 remote="https://github.com/GitMirroring/$local_name.git"
             fi
             ;;
