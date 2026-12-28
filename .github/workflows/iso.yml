@@ -2,7 +2,7 @@ name: Validate live profile
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, 'feature/**']
   workflow_dispatch:
 
 permissions:
@@ -23,3 +23,5 @@ jobs:
 
       # No output mount. The disposable build container owns the entire image.
       - uses: ./.github/actions/build-iso
+        with:
+          test-only: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/') }}

@@ -1,7 +1,7 @@
 # SIPDEP Bureau 2026.12.27, x86_64. Technical evidence for the exact release candidate.
 # GitHub Actions build https://github.com/sumeshi/bureau/actions/runs/52154643827
 # Human verification of redistribution rights, notices and source completeness is required before publication.
-# Extract all four source ZIPs beside the ISO. Run make release-check ISO=<path to image>.
+# Extract all source ZIPs beside the ISO. Run make release-check ISO=<path to image>.
 # Use make arch-review ISO=<path to image> to identify new or changed Arch packages.
 image_sha256 = "8bafb3f3df83601d15014d80b0c53937b837d03a8f2406c1b5755080ec4cf4ad"
 

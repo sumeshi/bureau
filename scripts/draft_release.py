@@ -35,17 +35,25 @@ def files_for_draft(folder):
                  checksums: hashlib.sha256(checksums.read_bytes()).hexdigest()}
 
 
+def find_release(repo, tag):
+    releases = f"repos/{repo}/releases"
+    ids = gh("api", f"{releases}?per_page=100", "--paginate", "--jq",
+             f'.[] | select(.tag_name == "{tag}") | .id').splitlines()
+    if not ids:
+        return None
+    release_id, = ids
+    return json.loads(gh("api", f"{releases}/{release_id}"))
+
+
 def draft(repo, tag, revision):
     api = f"repos/{repo}"
     if gh("api", f"{api}/git/ref/heads/main", "--jq", ".object.sha").strip() != revision:
         raise ValueError("This run is no longer at the tip of main")
     releases = f"{api}/releases"
-    ids = gh("api", f"{releases}?per_page=100", "--paginate", "--jq",
-             f'.[] | select(.tag_name == "{tag}") | .id').splitlines()
+    current = find_release(repo, tag)
     payload = {"tag_name": tag, "target_commitish": revision, "draft": True}
-    if ids:
-        release_id, = ids
-        current = json.loads(gh("api", f"{releases}/{release_id}"))
+    if current:
+        release_id = current["id"]
         if not current["draft"] or current["published_at"] or current["assets"]:
             raise ValueError("The dated release is published or already has assets")
         old = current["target_commitish"]
@@ -88,7 +96,8 @@ def stage(folder):
             raise ValueError(f"Upload verification failed for {path.name}")
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
         print(f'[Review the {tag} draft]({release["html_url"]}) for `{revision}`.\n', file=summary)
-        print("Verify the source materials and complete redistribution review before publication.", file=summary)
+        print("Review this exact ISO, attach the source ZIPs and update the review on main. "
+              "Push its date tag only after sign-off. See AGENTS.md.", file=summary)
 
 
 if __name__ == "__main__":

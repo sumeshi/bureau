@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: test fetch verify profile smoke iso check-iso inventory arch-review release-check wallpaper
+.PHONY: test fetch verify profile smoke iso check-iso inventory review-plan reuse-materials arch-review release-check release-bundle wallpaper
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
@@ -27,8 +27,14 @@ iso: profile
 check-iso:
 	bash tests/iso.sh "$(ISO)"
 
-inventory arch-review release-check:
+inventory arch-review release-check release-bundle:
 	@$(PYTHON) scripts/redistribution.py $@ "$(ISO)"
+
+reuse-materials:
+	@$(PYTHON) scripts/redistribution.py $@ "$(ISO)" $(if $(ZIPS),--zips "$(ZIPS)")
+
+review-plan:
+	@$(PYTHON) scripts/redistribution.py $@ "$(ISO)" $(if $(PREVIOUS),--previous "$(PREVIOUS)")
 
 wallpaper:
 	$(PYTHON) scripts/wallpaper.py

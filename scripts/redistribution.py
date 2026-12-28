@@ -9,8 +9,14 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import zipfile
 from collections import defaultdict
 from pathlib import Path
+
+if __package__:
+    from . import materials as zips
+else:
+    import materials as zips
 
 MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
 ASSETS = (
@@ -119,10 +125,9 @@ def inventory(iso, policy=None):
             if not name.startswith("var/") and not path.is_symlink() and path.is_file() and path.stat().st_size:
                 files[name] = digest(path)
         report = {"image_sha256": digest(iso), "components": entries, "files": files}
+        report["arch_candidates"] = arch_candidates(report)
         if policy is not None:
             check(report, policy, iso.parent / "materials", root)
-        else:
-            report["arch_candidates"] = arch_candidates(report)
         return report
 
 
@@ -202,6 +207,41 @@ def arch_review_plan(report, policy):
             yield f'{json.dumps(name)} = "{pin}"  # {json.dumps(version)}'
 
 
+def review_plan(report, previous, policy, folder):
+    """Prioritize changes, including individually reviewed dependencies and notices."""
+    yield f"Candidate SHA-256: {report['image_sha256']}"
+    if report["image_sha256"] != policy["image_sha256"]:
+        yield "The policy identifies a different ISO."
+    entries = report["components"]
+    groups = {k: v for g in policy.get("arch_group", []) for k, v in g["packages"].items()}
+    candidates = arch_candidates(report)
+    for name in sorted(entries.keys() | groups.keys() | policy["review"].keys()):
+        if name not in entries:
+            yield f"Remove stale review: {name}"
+        elif name in groups and candidates.get(name, {}).get("pin") != groups[name]:
+            yield f"Review changed Arch package: {name}"
+        elif name not in groups and name not in policy["review"]:
+            yield f"Review new component: {name}"
+
+    if previous:
+        for section in ("components", "files"):
+            old, new = previous[section], report[section]
+            for key in sorted(old.keys() | new.keys()):
+                if old.get(key) != new.get(key):
+                    change = "added" if key not in old else "removed" if key not in new else "changed"
+                    yield f"{section} {change}: {key}"
+    else:
+        yield "No previous inventory supplied. Check all individual reviews."
+
+    for name, sha in sorted(policy["materials"].items()):
+        path = folder / name
+        if not path.is_file() or path.is_symlink():
+            yield f"Missing material: {name}"
+        elif digest(path) != sha:
+            yield f"Changed material: {name}"
+    yield "Check the boot media, licenses, notices and source completeness before signing off."
+
+
 def expand_reviews(report, policy, candidates):
     """Only previously reviewed package identities can use a shared decision."""
     reviews = dict(policy["review"])
@@ -268,8 +308,17 @@ def check(report, policy, materials, root):
         if not path.is_file() or not path.stat().st_size:
             raise ValueError(f"Invalid material {path}")
         sidecars["materials/" + path.relative_to(materials).as_posix()] = digest(path)
-    if sidecars != policy["materials"]:
-        raise ValueError("Missing, unlisted or changed redistribution materials")
+    expected = policy["materials"]
+    if sidecars != expected:
+        problems = []
+        for label, paths in (
+            ("missing", expected.keys() - sidecars.keys()),
+            ("unlisted", sidecars.keys() - expected.keys()),
+            ("changed", {p for p in expected.keys() & sidecars.keys() if sidecars[p] != expected[p]}),
+        ):
+            if paths:
+                problems.append(f"{len(paths)} {label} ({', '.join(sorted(paths)[:3])})")
+        raise ValueError("Missing, unlisted or changed redistribution materials: " + "; ".join(problems))
 
     notices, sources = set(), {}
     for name, entry in entries.items():
@@ -301,8 +350,11 @@ def check(report, policy, materials, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["inventory", "arch-review", "release-check"])
+    parser.add_argument("action", choices=["inventory", "arch-review", "review-plan", "reuse-materials",
+                                           "release-check", "release-bundle"])
+    parser.add_argument("--zips", type=Path, help="Directory of source ZIPs for reuse-materials")
     parser.add_argument("iso", type=Path)
+    parser.add_argument("--previous", type=Path, help="Previous inventory.json for review-plan")
     args = parser.parse_args()
     if not args.iso.is_file():
         parser.error("Set ISO to a private Bureau image")
@@ -311,16 +363,28 @@ def main():
         print(json.dumps(report, sort_keys=True, indent=2))
         return
     policy = tomllib.loads((MANIFESTS / "redistribution.toml").read_text())
-    if args.action == "arch-review":
+    if args.action == "reuse-materials":
+        if not args.zips or not (archives := sorted(args.zips.glob("*.zip"))):
+            parser.error("Set ZIPS to a directory containing source ZIPs")
+        for path in archives:
+            zips.unpack(path, args.iso.resolve().parent, policy["materials"], reuse=True)
+        print("Restored matching materials only. Run make review-plan to see what is missing.")
+    elif args.action == "review-plan":
+        previous = json.loads(args.previous.read_text()) if args.previous else None
+        for line in review_plan(inventory(args.iso.resolve()), previous, policy, args.iso.resolve().parent):
+            print(line)
+    elif args.action == "arch-review":
         for line in arch_review_plan(inventory(args.iso.resolve()), policy):
             print(line)
     else:
         inventory(args.iso.resolve(), policy)
+        if args.action == "release-bundle":
+            print(zips.bundle(args.iso.resolve().parent, policy["materials"]))
         print("Review records and file digests match. Human verification is required. Nothing was published.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         sys.exit(f"Redistribution check failed: {error}")

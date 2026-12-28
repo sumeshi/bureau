@@ -1,6 +1,9 @@
 name: Build and inspect Bureau
 description: Test the profile and inspect the exact ISO produced by mkarchiso.
 inputs:
+  test-only:
+    description: Stop after the unit tests on feature branch pushes.
+    default: 'false'
   draft:
     description: Keep the checked ISO and inventory on the main release runner.
     default: 'false'
@@ -13,15 +16,19 @@ runs:
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends inkscape python3-pil zstd
 
-    - name: Test the profile and run the pinned tools
+    - name: Test the profile
+      shell: bash
+      run: make test PYTHON=/usr/bin/python3
+
+    - name: Run the pinned tools
+      if: inputs.test-only != 'true'
       shell: bash
       env:
         PYTHON: /usr/bin/python3
-      run: |
-        make test
-        make smoke
+      run: make smoke
 
     - name: Build and inspect the live image
+      if: inputs.test-only != 'true'
       shell: bash
       env:
         KEEP_DRAFT: ${{ inputs.draft }}
