@@ -32,6 +32,29 @@ REFERENCES = {
 }
 
 
+def verify_project(trivium, source):
+    """Check the license and dependency inputs recorded by Trivium's own notice generator."""
+    credits = (trivium / "THIRD_PARTY_LICENSES.txt").read_bytes()
+    header, _, rest = credits.partition(b"\nBody SHA256: ")
+    expected, _, body = rest.partition(b"\n")
+    if not body or sha256(body).hexdigest().encode() != expected:
+        raise ValueError("Trivium notice body checksum mismatch")
+    pins = dict(re.findall(r"^([\w./-]+) SHA256: ([a-f0-9]{64})$", header.decode(), re.M))
+    if not {"Cargo.lock", "package-lock.json", "scripts/third_party_licenses.py"} <= pins.keys():
+        raise ValueError("Incomplete Trivium notice header")
+    pins["LICENSE"] = sha256((trivium / "LICENSE").read_bytes()).hexdigest()
+    with tarfile.open(source, "r|gz") as archive:
+        for item in archive:
+            name = item.name.partition("/")[2]
+            if name in pins:
+                if not item.isfile() or sha256(archive.extractfile(item).read()).hexdigest() != pins[name]:
+                    raise ValueError(f"Trivium notice and source disagree for {name}")
+                del pins[name]
+    if pins:
+        raise ValueError(f"Missing Trivium notice inputs: {sorted(pins)}")
+    print("Trivium: verified original license, notice body and dependency inputs against project sources")
+
+
 def index(credits):
     """Keep the original credits intact. Explain each exceptional path in the supplement."""
     lines = credits.decode().splitlines()

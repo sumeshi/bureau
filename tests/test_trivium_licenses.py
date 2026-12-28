@@ -6,7 +6,62 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import collect_inputs, trivium_licenses as licenses
+from scripts import collect_inputs, trivium_appimage as app, trivium_licenses as licenses, ubuntu_sources
+
+
+class AppImageInputs(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.trivium = self.root / "opt/bureau/trivium"
+        self.trivium.mkdir(parents=True)
+        (self.trivium / "sample.AppImage").write_bytes(b"hsqs" + bytes(24) + b"\x04\x00\x00\x00")
+        (self.trivium / "LICENSE").write_bytes(b"license")
+        self.credits = "sample-bin:amd64 1: https://launchpad.net/ubuntu/+source/sample/1\n"
+        (self.trivium / "THIRD_PARTY_LICENSES.txt").write_text(self.credits)
+        self.paths = {"usr/lib/loader.a", "usr/lib/Example.typelib", "usr/share/glib-2.0/schemas/example.xml"}
+
+    def test_include_data_and_static_libraries_and_compare_embedded_notices(self):
+        files = self.paths | app.APPLICATION | app.GENERATED.keys() | {"usr/share/doc/sample/copyright"}
+        listing = "".join(f"-rw-r--r-- squashfs-root/{path}\n" for path in files)
+        with patch.object(app.subprocess, "check_output", side_effect=[b"license", self.credits.encode(), listing]):
+            paths = app.inputs(self.trivium)
+        self.assertEqual(paths, self.paths)
+        contents = [f"{path} libs/sample-bin" for path in paths]
+        self.assertEqual(len(list(ubuntu_sources.mapping(paths, self.credits, contents))), 3)
+        with patch.object(app.subprocess, "check_output", side_effect=[b"license", b"stale"]):
+            with self.assertRaisesRegex(ValueError, "THIRD_PARTY_LICENSES.txt differ"):
+                app.inputs(self.trivium)
+
+    def test_reused_ubuntu_sources_must_cover_every_input_and_match_the_dsc(self):
+        table = f"{app.PREFIX}/evidence/ubuntu/libraries.tsv"
+        folder = f"{app.PREFIX}/sources/ubuntu/sample/"
+        source = folder + "sample-1.tar"
+        header = "# source\nappimage_file\tbinary\tsource\tversion\n"
+        rows = [f"{name}\tsample-bin\tsample\t1\n" for name in sorted(self.paths)]
+        digest = sha256(b"data").hexdigest()
+        entries = {
+            table: (header + "".join(rows)).encode(),
+            f"{app.PREFIX}/RELINK.md": b"instructions",
+            folder + "sample_1.dsc": f"Source: sample\nVersion: 1\nChecksums-Sha256:\n {digest} 4 sample-1.tar\n".encode(),
+            source: b"data",
+        }
+        path = self.root / app.MATERIAL
+        path.parent.mkdir()
+        for change, message in [({}, None), ({source: b"wrong"}, "Changed Trivium dependency"),
+                                ({source: b""}, "Missing Trivium dependency"),
+                                ({table: (header + rows[0]).encode()}, "Unmapped Trivium inputs"),
+                                ({table: entries[table] + rows[0].encode()}, "Unexpected Trivium Ubuntu record")]:
+            with self.subTest(message=message), patch.object(app, "inputs", return_value=self.paths.copy()), \
+                    patch.object(app, "GENERATED", {"test.cache": "sample"}):
+                path.unlink(missing_ok=True)
+                collect_inputs.tarball(path, {**entries, **change})
+                if message:
+                    with self.assertRaisesRegex(ValueError, message):
+                        app.verify(self.root, self.root)
+                else:
+                    app.verify(self.root, self.root)
 
 
 class TriviumLicenses(unittest.TestCase):
@@ -45,6 +100,21 @@ License: GPL-any
             licenses.index(self.base.replace("12ubuntu4.7", "12ubuntu4.8").encode())
         with self.assertRaisesRegex(ValueError, "coverage"):
             licenses.index(self.base.replace("GPL-1.", "GPL-2.").encode())
+
+    def test_source_must_match_the_original_notice_and_dependency_hashes(self):
+        project = self.root / "trivium.tar.gz"
+        pins = ("Cargo.lock", "package-lock.json", "scripts/third_party_licenses.py")
+        collect_inputs.tarball(project, {f"project/{name}": name.encode() for name in (*pins, "LICENSE")})
+        (self.credits.parent / "LICENSE").write_bytes(b"LICENSE")
+        header = "".join(f"{name} SHA256: {sha256(name.encode()).hexdigest()}\n" for name in pins)
+        self.credits.write_text(header + f"Body SHA256: {sha256(b'body').hexdigest()}\nbody")
+        licenses.verify_project(self.credits.parent, project)
+        (self.credits.parent / "LICENSE").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "disagree for LICENSE"):
+            licenses.verify_project(self.credits.parent, project)
+        self.credits.write_text(self.credits.read_text() + "changed")
+        with self.assertRaisesRegex(ValueError, "body checksum"):
+            licenses.verify_project(self.credits.parent, project)
 
     def test_offline_check_binds_full_texts_to_unchanged_credits(self):
         self.credits.write_text(self.base)

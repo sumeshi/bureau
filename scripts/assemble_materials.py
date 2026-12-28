@@ -110,6 +110,7 @@ def build(name, target, folder, root, work, policy):
         target.write_bytes(b"Arch Linux base metapackage\n\nThe metadata below is from " +
                            archive.name.encode() + b".\nDependencies have separate terms in inventory.json.\n\n" + info)
     elif name == trivium_licenses.MATERIAL:
+        trivium_licenses.verify_project(embedded / "trivium", source("trivium"))
         header = trivium_licenses.index((root / trivium_licenses.CREDITS).read_bytes())
         archive = work / "base-files.tar.xz"
         inputs.download(archive, trivium_licenses.SOURCE, trivium_licenses.SOURCE_SHA256)

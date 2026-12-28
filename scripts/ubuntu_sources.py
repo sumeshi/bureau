@@ -3,40 +3,24 @@
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import gzip
+from pathlib import Path
 import re
-import subprocess
-from urllib.parse import unquote
 
 from . import collect_inputs as inputs
 from . import redistribution as audit
+from . import trivium_appimage
 
 CONTENTS = "https://archive.ubuntu.com/ubuntu/dists/jammy/Contents-amd64.gz"
 
 
-def libraries(image):
-    # AppImage runtimes can themselves contain the magic. Check the SquashFS version.
-    with image.open("rb") as file:
-        header = file.read(4 * 1024**2)
-    offset, = (m.start() for m in re.finditer(b"hsqs", header)
-               if header[m.start()+28:m.start()+32] == b"\x04\x00\x00\x00")
-    listing = subprocess.check_output(["unsquashfs", "-lln", "-o", str(offset), image], text=True)
-    # The two WebKit helper executables are Ubuntu ELF inputs too.
-    return re.findall(r"^-.*?squashfs-root/(usr/lib/.*?(?:\.so(?:\.[0-9.]+)?|WebKit(?:Network|Web)Process))$",
-                      listing, re.M)
-
-
 def mapping(paths, credits, contents):
     # Contents identifies the binary package, the shipped credit identifies the source version.
-    packages = {}
-    for binary, package, version in re.findall(
-            r"^([\w.+-]+)(?::amd64)? [^ ]+: https://launchpad.net/ubuntu/\+source/([^/\s]+)/(\S+)$",
-            credits, re.M):
-        packages[binary] = unquote(package), unquote(version)
+    packages = trivium_appimage.packages(credits)
     names = {path.rsplit("/", 1)[-1] for path in paths}
     names.update(re.sub(r"(\.so\.\d+)\.\d+\.\d+$", r"\1", name) for name in names.copy())
     matches = defaultdict(set)
     for line in contents:
-        if ".so" not in line and "WebKit" not in line:
+        if not line.strip():
             continue
         file, owners = line.rstrip().rsplit(None, 1)
         key = file.rsplit("/", 1)[-1]
@@ -71,22 +55,21 @@ def source_index(work, package, version):
 
 
 def build(target, trivium, work):
-    image, = trivium.glob("*.AppImage")
-    paths = libraries(image)
-    if not paths:
-        raise ValueError("Empty Trivium library inventory")
+    paths = trivium_appimage.inputs(trivium)
     index = work / "Contents.gz"
     inputs.download(index, CONTENTS)
     with gzip.open(index, "rt", errors="replace") as contents:
         rows = list(mapping(paths, (trivium / "THIRD_PARTY_LICENSES.txt").read_text(), contents))
     packages = sorted({(pkg, version) for _, _, pkg, version in rows})
+    print(f"Trivium: mapped {len(rows)} AppImage files to {len(packages)} Ubuntu sources", flush=True)
     origins = {}
     with ThreadPoolExecutor(max_workers=5) as workers:
         for group in workers.map(lambda pair: source_index(work, *pair), packages):
             origins.update(group)
     files, evidence = inputs.gather(work, origins)
-    prefix = "trivium-libraries"
+    prefix = trivium_appimage.PREFIX
     entries = {f"{prefix}/sources/ubuntu/{key}": path for key, path in files.items()}
+    entries[f"{prefix}/RELINK.md"] = Path(__file__).with_name("trivium-relink.md")
     entries[f"{prefix}/evidence/ubuntu/downloads.tsv"] = evidence
     entries[f"{prefix}/evidence/ubuntu/libraries.tsv"] = (
         f"# {CONTENTS} sha256={audit.digest(index)}\n"

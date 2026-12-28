@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 import zipfile
 
-from . import assemble_materials, materials, prepare_release, source_plan, trivium_licenses
+from . import assemble_materials, materials, prepare_release, source_plan, trivium_appimage, trivium_licenses
 from . import redistribution as audit
 
 
@@ -88,8 +88,9 @@ def check(folder, *, shard=None, full=False):
     summary = ", ".join(f"{key} {value}" for key, value in sorted(counts.items()))
     if full and outputs:
         check_bundles(folder, outputs)
-        if "materials/" + trivium_licenses.MATERIAL in outputs:
-            trivium_licenses.verify(root, folder / "materials")
+        for check in (trivium_licenses, trivium_appimage):
+            if "materials/" + check.MATERIAL in outputs:
+                check.verify(root, folder / "materials")
         summary += f", verified ZIP entries {len(outputs)}"
     summary += f", missing {len(missing)}"
     print(summary)

@@ -16,9 +16,10 @@ from pathlib import Path
 
 if __package__:
     from . import materials as zips
-    from . import trivium_licenses
+    from . import trivium_appimage, trivium_licenses
 else:
     import materials as zips
+    import trivium_appimage
     import trivium_licenses
 
 MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
@@ -354,6 +355,11 @@ def check(report, policy, materials, root):
         if not trivium_licenses.REQUIRED.issubset(reviews["tool/trivium"]["notices"]):
             raise ValueError("Missing Trivium notice records")
         trivium_licenses.verify(root, materials)
+        project, = (materials / "tools").glob("trivium-*.tar.gz")
+        trivium_licenses.verify_project(root / "opt/bureau/trivium", project)
+        if "materials/" + trivium_appimage.MATERIAL not in reviews["tool/trivium"].get("sources", {}):
+            raise ValueError("Missing Trivium AppImage source record")
+        trivium_appimage.verify(root, materials)
     for file, members in sources.items():
         verify_source((materials.parent if file in sidecars else root) / file, members)
 
