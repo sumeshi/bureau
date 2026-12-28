@@ -22,15 +22,28 @@ gnu_parent=
 while read -r field equals spec; do
     [[ $field == source && $equals == = ]] || continue
     url=${spec#*::}
-    # gmplib.org intermittently times out on hosted runners. Seed the matching
-    # GNU release and signature, leaving both checks to the original recipe.
-    if [[ $url == https://gmplib.org/download/gmp/gmp-6.3.0.tar.lz ||
-          $url == https://gmplib.org/download/gmp/gmp-6.3.0.tar.lz.sig ]]; then
+    # Seed only known release files. makepkg still enforces the recipe's
+    # checksums and signatures and uses its own URL if the mirrors are down.
+    mirrors=()
+    case $url in
+        https://gmplib.org/download/gmp/gmp-6.3.0.tar.lz|https://gmplib.org/download/gmp/gmp-6.3.0.tar.lz.sig)
+            # gmplib.org intermittently times out on hosted runners.
+            mirrors=(https://ftp.gnu.org/gnu/gmp)
+            ;;
+        https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2)
+            # GitLab sometimes returns gzip at this bzip2 URL.
+            mirrors=(https://distfiles.gentoo.org/distfiles/2f https://distfiles.macports.org/shared-mime-info)
+            ;;
+    esac
+    if (( ${#mirrors[@]} )); then
         file=${url##*/}
-        if curl -qfsSL --proto '=https' --connect-timeout 15 --max-time 120 --retry 2 --remove-on-error \
-                "https://ftp.gnu.org/gnu/gmp/$file" -o "$file.part"; then
-            mv "$file.part" "$file"
-        fi
+        for base in "${mirrors[@]}"; do
+            if curl -qfsSL --proto '=https' --connect-timeout 15 --max-time 120 --retry 2 --remove-on-error \
+                    "$base/$file" -o "$file.part"; then
+                mv "$file.part" "$file"
+                break
+            fi
+        done
         continue
     fi
     # The GNU recipes name submodule repositories without a ref. Resolve each
