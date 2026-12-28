@@ -2,8 +2,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts import eztools
-from scripts.eztools_offline import PROJECTS, prepare, project_paths
+from scripts.profile import eztools
+from scripts.profile.eztools_offline import PROJECTS, prepare, project_paths
 
 
 class BuildInputs(unittest.TestCase):

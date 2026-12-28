@@ -10,7 +10,7 @@ import tomllib
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import urlopen
 
-from . import redistribution as audit
+from ..release import redistribution as audit
 from . import trivium_licenses
 from .assemble_materials import GENERATORS
 
@@ -155,7 +155,7 @@ def main():
                 origin += " | recipe: " + arch_recipe(path)
             print(method, path, policy["materials"][path], origin, sep="\t")
     else:
-        sys.exit("Usage: python3 -m scripts.source_plan [--profile | --check-arch]")
+        sys.exit("Usage: python3 -m scripts.sources.source_plan [--profile | --check-arch]")
     print("Planned inputs (availability unverified):", dict(Counter(m for m, _ in plan.values())), file=sys.stderr)
 
 

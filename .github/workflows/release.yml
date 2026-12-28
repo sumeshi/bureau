@@ -35,7 +35,7 @@ jobs:
         id: stage
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/draft_release.py "$RUNNER_TEMP/bureau"
+        run: python3 -m scripts.release.draft_release "$RUNNER_TEMP/bureau"
 
   collect:
     needs: draft
@@ -70,4 +70,4 @@ jobs:
       - name: Verify and publish the reviewed draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: /usr/bin/python3 -m scripts.publish_release
+        run: /usr/bin/python3 -m scripts.release.publish_release

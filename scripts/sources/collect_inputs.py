@@ -10,10 +10,11 @@ import re
 import subprocess
 import tarfile
 import tempfile
+from threading import Lock
 import tomllib
 from urllib.parse import urlsplit
 
-from . import redistribution as audit
+from ..release import redistribution as audit
 from . import source_files
 
 
@@ -113,13 +114,18 @@ def dependencies(locks):
     return inputs
 
 
+# Different bundles often use the same URL. Serialize only the writers of that cache entry.
+_download_locks = {}
+
+
 def gather(work, inputs):
     """Capture a mapping of archive members to their exact origins and digests."""
     def fetch(item):
         name, (url, sha) = item
         path = work / hashlib.sha256(url.encode()).hexdigest()
-        if not path.exists():
-            download(path, url, sha)
+        with _download_locks.setdefault(path, Lock()):
+            if not path.exists():
+                download(path, url, sha)
         actual = audit.digest(path)
         if sha is not None and actual != sha:
             raise ValueError(f"Conflicting digest for {url}")

@@ -1,5 +1,6 @@
 """Stage the locked Linux releases in a disposable archiso profile."""
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from http.client import IncompleteRead
 import os
@@ -16,16 +17,11 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 import zipfile
 
-if __package__:
-    from . import eztools, fastfetch, wallpaper, xfwm
-else:
-    import eztools, fastfetch, wallpaper, xfwm
+from ..paths import BUILD, MANIFESTS, PROFILE, ROOT
+from . import eztools, fastfetch, wallpaper, xfwm
 
-ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / "manifests/tools.lock.toml"
-BUILD = ROOT / "build"
+LOCK = MANIFESTS / "tools.lock.toml"
 CACHE = BUILD / "cache"
-PROFILE = BUILD / "profile"
 
 
 def verify(path, expected):
@@ -138,11 +134,19 @@ def install(name, tool, root):
         (bindir / command).symlink_to(os.path.relpath(target, bindir))
 
 
-def stage(tools):
+def copy_profile(profile, *, fast=False):
+    shutil.copytree(ROOT / "archiso", profile, symlinks=True)
+    if fast:
+        # Only the private validation profile gets lower compression levels.
+        override = profile / "airootfs/etc/mkinitcpio.conf.d/validation.conf"
+        override.write_text('COMPRESSION_OPTIONS=("-T1" "-1")\n')
+
+
+def stage(tools, *, fast=False):
     BUILD.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=BUILD) as work:
         profile = Path(work) / "profile"
-        shutil.copytree(ROOT / "archiso", profile, symlinks=True)
+        copy_profile(profile, fast=fast)
         root = profile / "airootfs"
         xfwm.generate(root / "usr/share/themes/Bureau/xfwm4")
         background = root / "usr/share/backgrounds/bureau.png"
@@ -172,15 +176,15 @@ def stage(tools):
 def main(action):
     with LOCK.open("rb") as stream:
         tools = tomllib.load(stream)
-    if action == "profile":
-        stage(tools)
+    if action in ("profile", "profile-fast"):
+        stage(tools, fast=action == "profile-fast")
     elif action in ("fetch", "verify"):
-        for name, tool in tools.items():
-            for spec in [tool, *tool.get("files", {}).values(), *tool.get("sources", {}).values()]:
-                asset(spec, download=action == "fetch")
-            print(f"Verified {name}")
-        eztools.assets(eztools.read_lock(), asset, download=action == "fetch")
-        print("Verified EZ Tools")
+        specs = [spec for tool in tools.values()
+                 for spec in (tool, *tool.get("files", {}).values(), *tool.get("sources", {}).values())]
+        specs.extend(spec for _, spec in eztools.inputs(eztools.read_lock()))
+        with ThreadPoolExecutor(max_workers=6) as workers:
+            list(workers.map(lambda spec: asset(spec, download=action == "fetch"), specs))
+        print(f"Verified {len(specs)} locked inputs")
     elif action == "sources":
         for tool in tools.values():
             for filename, spec in tool.get("sources", {}).items():
@@ -189,7 +193,7 @@ def main(action):
                 (ROOT / "out").mkdir(exist_ok=True)
                 shutil.copyfile(asset(spec), ROOT / "out" / filename)
     else:
-        raise SystemExit("Expected fetch, verify, profile or sources")
+        raise SystemExit("Expected fetch, verify, profile, profile-fast or sources")
 
 
 if __name__ == "__main__":

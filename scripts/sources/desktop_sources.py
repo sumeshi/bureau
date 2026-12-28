@@ -8,7 +8,7 @@ import tempfile
 
 from . import collect_inputs as inputs
 from . import ubuntu_sources
-from . import redistribution as audit
+from ..release import redistribution as audit
 
 # Pair the application version with peeled upstream commits. Changes require a new review.
 CODE = "e646868227c3e3a9e3f24277c8c7220be42c0be7"
@@ -101,7 +101,7 @@ def build(name, target, embedded, work, source):
         origins = {f"sources/code-oss-{CODE}.tar.gz": code,
                    f"sources/electron-43.7.7-{ELECTRON}.tar.gz": electron,
                    f"sources/node-v24.21.0-{NODE}.tar.gz": github("nodejs/node", NODE)}
-        extra["RELINK.md"] = Path(__file__).with_name("editor-relink.md").read_bytes()
+        extra["RELINK.md"] = (Path(__file__).parent / "relink/editor-relink.md").read_bytes()
     elif name == "tools/electron-tree.tar":
         origins = {f"sources/electron-{ELECTRON}.tar.gz": electron}
         tree, url = chromium(work)

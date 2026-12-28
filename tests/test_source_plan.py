@@ -10,9 +10,9 @@ import tomllib
 import unittest
 from unittest.mock import patch
 
-from scripts import prepare_release as prepare
-from scripts import redistribution as audit
-from scripts import source_plan as sources
+from scripts.sources import recovery
+from scripts.release import redistribution as audit
+from scripts.sources import source_plan as sources
 
 
 class OriginTests(unittest.TestCase):
@@ -68,14 +68,14 @@ class OriginTests(unittest.TestCase):
             commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
             expected = subprocess.check_output(["git", "archive", "--format=tar.gz", "--prefix=bureau/", commit])
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
-                prepare.acquire(path, "git", commit, "0" * 64)
+                recovery.acquire(path, "git", commit, "0" * 64)
             self.assertFalse(path.exists())
-            prepare.acquire(path, "git", commit, hashlib.sha256(expected).hexdigest())
+            recovery.acquire(path, "git", commit, hashlib.sha256(expected).hexdigest())
             self.assertEqual(path.read_bytes(), expected)
 
     def test_missing_retained_inputs_do_not_block_downloads(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(prepare, "acquire") as fetch:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(recovery, "acquire") as fetch:
             plan = {"materials/NOTICE": ("retain", "Edited notice"),
                     "materials/input": ("fetch", "https://example.org/input")}
-            prepare.restore(Path(tmp), plan, {"materials/input": "sha"})
+            recovery.restore(Path(tmp), plan, {"materials/input": "sha"})
             fetch.assert_called_once_with(Path(tmp) / "materials/input", "fetch", "https://example.org/input", "sha")

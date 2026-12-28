@@ -44,11 +44,11 @@ jobs:
           make source-plan PYTHON=/usr/bin/python3
 
       - name: Build the disposable Arch source collector
-        run: docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
+        run: make source-collector
 
       - name: Check the exact ISO and collect sources on the unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
           DRAFT_DATE: ${{ inputs.draft_date }}
           REUSE_DATE: ${{ inputs.reuse_date }}
-        run: /usr/bin/python3 -m scripts.prepare_release
+        run: /usr/bin/python3 -m scripts.release.prepare_release

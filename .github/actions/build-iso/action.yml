@@ -25,7 +25,14 @@ runs:
       shell: bash
       env:
         PYTHON: /usr/bin/python3
-      run: make smoke
+        KEEP_DRAFT: ${{ inputs.draft }}
+      run: |
+        if [[ $KEEP_DRAFT == true ]]; then
+          make smoke
+          test ! -e build/profile/airootfs/etc/mkinitcpio.conf.d/validation.conf
+        else
+          make smoke-fast
+        fi
 
     - name: Build and inspect the live image
       if: inputs.test-only != 'true'
@@ -44,12 +51,12 @@ runs:
           archlinux:base@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334 \
           bash -euo pipefail -c '
             {
-              pacman --config archiso/pacman.conf -Syu --needed --noconfirm archiso archlinux-keyring diffutils python
-              mkarchiso -v -r -w /work -o /private /src/build/profile
+              bash scripts/profile/retry-downloads.sh pacman --config archiso/pacman.conf -Syu --needed --noconfirm archiso archlinux-keyring diffutils python
+              bash scripts/profile/retry-downloads.sh mkarchiso -v -r -w /work -o /private /src/build/profile
               images=(/private/*.iso)
               test "${#images[@]}" -eq 1
               bash tests/iso.sh "${images[0]}"
             } >&2
-            python scripts/redistribution.py inventory "${images[0]}" | tee /private/inventory.json
+            python -m scripts.release.redistribution inventory "${images[0]}" | tee /private/inventory.json
             chmod 644 "${images[0]}" /private/inventory.json
           ' | jq -er '"Image inventory covers \(.components | length) review items."' >> "$GITHUB_STEP_SUMMARY"

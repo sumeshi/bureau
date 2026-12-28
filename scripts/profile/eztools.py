@@ -14,13 +14,10 @@ import tarfile
 import tempfile
 import tomllib
 
-if __package__:
-    from . import eztools_offline
-else:
-    import eztools_offline
+from ..paths import BUILD, MANIFESTS, ROOT
+from . import eztools_offline
 
-ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / "manifests/eztools.lock.toml"
+LOCK = MANIFESTS / "eztools.lock.toml"
 PROJECTS = eztools_offline.PROJECTS
 
 
@@ -50,7 +47,7 @@ def use_dotnet_json(directory):
         if "JsConfig" in text:
             raise ValueError(f"Unhandled JSON configuration in {path}")
         path.write_text(text, encoding="utf-8")
-    shutil.copyfile(ROOT / "scripts/ez/BureauJson.cs", directory / "BureauJson.cs")
+    shutil.copyfile(Path(__file__).with_name("BureauJson.cs"), directory / "BureauJson.cs")
 
 
 def prepare(src):
@@ -272,7 +269,7 @@ def install(root, asset):
     shutil.copytree(ROOT / "branding/licenses/eztools", notices)
     bindir = root / "usr/local/bin"
     bindir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT / "build") as tmp:
+    with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
         work = Path(tmp)
         src = unpack(work, lock, files, notices)
         prepare(src)

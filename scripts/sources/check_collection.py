@@ -9,8 +9,9 @@ import tempfile
 import tomllib
 import zipfile
 
-from . import assemble_materials, materials, prepare_release, source_plan, trivium_appimage, trivium_licenses
-from . import redistribution as audit
+from ..release import materials
+from . import assemble_materials, recovery, source_plan, trivium_appimage, trivium_licenses
+from ..release import redistribution as audit
 
 
 def select(plan, policy, *, shard=None, full=False):
@@ -54,7 +55,7 @@ def check(folder, *, shard=None, full=False):
     pins = policy["materials"]
     if not scope:
         raise ValueError("Empty collection check")
-    prepare_release.restore(folder, scope, pins)
+    recovery.restore(folder, scope, pins)
     if full:
         # Exercise the generators against the locked live profile without creating a release.
         policy["build_commit"] = os.environ["GITHUB_SHA"]

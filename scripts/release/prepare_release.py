@@ -1,19 +1,17 @@
 """Collect materials on a clean runner. Only add ZIPs to an unpublished draft."""
 
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 import difflib
 import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import tempfile
 import tomllib
 
+from ..sources import assemble_materials, recovery, source_plan, trivium_appimage, trivium_licenses
 from . import draft_release as github
-from . import arch_sources, assemble_materials, collect_inputs, materials, source_files, source_plan
-from . import trivium_appimage, trivium_licenses
+from . import materials
 from . import publish_release as release
 from . import redistribution as audit
 
@@ -34,68 +32,6 @@ def reuse(repo, earlier, folder, pins):
             release.download(repo, asset, path)
             materials.unpack(path, folder, pins, reuse=True)
             path.unlink()
-
-
-def acquire(path, method, origin, sha):
-    if method != "git":
-        return collect_inputs.download(path, origin, sha)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-        file = Path(tmp) / "archive"
-        subprocess.run(["git", "archive", "--prefix=bureau/", "--format=tar.gz", "-o", file, origin],
-                       check=True)
-        actual = audit.digest(file)
-        if sha is not None and actual != sha:
-            raise ValueError(f"SHA-256 mismatch, received {actual}")
-        path.hardlink_to(file)
-
-
-def restore(folder, plan, pins, checkpoint=lambda: None):
-    """A missing input must not prevent recovery of independent files."""
-    missing = [name for name in plan if not (folder / name).exists()]
-    try:
-        index = source_plan.arch_index() if any(plan[n][0] == "arch" for n in missing) else set()
-    except OSError:
-        index = None  # Try each official URL before falling back to its versioned recipe.
-
-    def fetch(name):
-        method, origin = plan[name]
-        try:
-            acquire(folder / name, method, origin, pins[name])
-        except subprocess.CalledProcessError as error:
-            if method == "arch" and error.returncode == 22:
-                return name
-            print(f"Download failed for {name}: {error!r}", flush=True)
-        except assemble_materials.FAILURES as error:
-            print(f"Cannot verify {name} from {origin}: {error!r}", flush=True)
-
-    build, direct = [], []
-    for name in missing:
-        method = plan[name][0]
-        if method == "arch" and index is not None and Path(name).name not in index:
-            build.append(name)
-        elif method in ("arch", "fetch", "git"):
-            direct.append(name)
-    with ThreadPoolExecutor(max_workers=5) as workers:
-        build.extend(name for name in workers.map(fetch, direct) if name)
-    source_files.recover_notices(folder, plan, pins, acquire)
-    checkpoint()
-
-    def collect(name):
-        try:
-            arch_sources.collect(folder, name)
-        except assemble_materials.FAILURES as error:
-            print(f"Could not package {name} from {source_plan.arch_recipe(name)}: {error!r}", flush=True)
-
-    # Checkpoint completed batches on the draft so a runner timeout is recoverable.
-    with ThreadPoolExecutor(max_workers=3) as workers:
-        for start in range(0, len(build), 18):
-            group = build[start:start+18]
-            print(f"Collecting Arch source packages {start+1}-{start+len(group)} of {len(build)}", flush=True)
-            list(workers.map(collect, group))
-            checkpoint()
-    if build:
-        source_files.recover_notices(folder, plan, pins, acquire)
 
 
 def candidate_inputs(draft, digests):
@@ -222,7 +158,7 @@ def prepare(repo, revision, tag, earlier, folder):
         needed.difference_update(ready)
         recheck()
 
-    restore(folder, plan, pins, checkpoint)
+    recovery.restore(folder, plan, pins, checkpoint)
     assemble_materials.assemble(folder, root, policy, plan, checkpoint)
     checkpoint()
     recheck()

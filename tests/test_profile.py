@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
 import zipfile
 
-from scripts import tools, wallpaper, xfwm
+from scripts.profile import tools, wallpaper, xfwm
 
 PROFILE = tools.ROOT / "archiso"
 ROOT = PROFILE / "airootfs"

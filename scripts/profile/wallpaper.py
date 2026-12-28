@@ -5,7 +5,8 @@ from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
+from ..paths import ROOT
+
 SVG = "http://www.w3.org/2000/svg"
 
 

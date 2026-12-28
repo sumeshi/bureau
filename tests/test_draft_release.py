@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import draft_release as release
+from scripts.release import draft_release as release
 
 
 class DraftTests(unittest.TestCase):

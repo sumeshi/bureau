@@ -14,15 +14,10 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path
 
-if __package__:
-    from . import materials as zips
-    from . import trivium_appimage, trivium_licenses
-else:
-    import materials as zips
-    import trivium_appimage
-    import trivium_licenses
+from ..paths import MANIFESTS
+from ..sources import trivium_appimage, trivium_licenses
+from . import materials as zips
 
-MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
 ASSETS = (
     "usr/share/backgrounds/bureau.png",
     "usr/share/icons/Bureau",

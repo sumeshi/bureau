@@ -7,7 +7,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from scripts import redistribution as rd
+from scripts.release import redistribution as rd
 
 
 class ArchReviewTests(unittest.TestCase):

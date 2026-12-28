@@ -10,9 +10,9 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from scripts import prepare_release as prepare
-from scripts import publish_release as publish
-from scripts import redistribution as audit
+from scripts.release import prepare_release as prepare
+from scripts.release import publish_release as publish
+from scripts.release import redistribution as audit
 
 
 def sha(data):

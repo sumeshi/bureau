@@ -1,18 +1,20 @@
 """Offline checks for draft-only source recovery and proposed material pins."""
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
+from threading import Barrier, get_ident
 import tomllib
 import unittest
 from unittest.mock import patch
 
-from scripts import arch_sources, assemble_materials, desktop_sources, source_files, ubuntu_sources
-from scripts import check_collection, source_plan
-from scripts import collect_inputs as inputs
-from scripts import prepare_release as prepare
-from scripts import redistribution as audit
+from scripts.sources import arch_sources, assemble_materials, desktop_sources, source_files, ubuntu_sources
+from scripts.sources import check_collection, recovery, source_plan
+from scripts.sources import collect_inputs as inputs
+from scripts.release import prepare_release as prepare
+from scripts.release import redistribution as audit
 
 
 class Collection(unittest.TestCase):
@@ -44,6 +46,51 @@ class Collection(unittest.TestCase):
         (self.root / path).write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "Unexpected ZIP content"):
             check_collection.check_bundles(self.root, {path: "0" * 64})
+
+    def test_parallel_sources_are_verified_before_credits_and_checkpointed_serially(self):
+        cli = "materials/tools/cli-sources.tar"
+        desktop = "materials/tools/desktop-cargo.tar"
+        credit = "materials/notices/cli-credits.txt"
+        plan = dict.fromkeys((credit, cli, desktop), ("assemble", "test"))
+        barrier = Barrier(2, timeout=5)
+        checkpoints = []
+
+        def build(name, target, *args):
+            if name.endswith("-credits.txt"):
+                for source in (cli, desktop):
+                    self.assertTrue((self.root / source).is_file())
+                target.write_bytes(b"license")
+            else:
+                barrier.wait()
+                with target.open("wb") as stream:
+                    stream.truncate(100 * 1024**2)
+
+        def checkpoint():
+            checkpoints.append(get_ident())
+            self.assertFalse((self.root / credit).exists())
+
+        with patch.object(assemble_materials, "build", build):
+            assemble_materials.assemble(self.root, self.root, {"review": {}}, plan, checkpoint)
+        self.assertEqual(checkpoints, [get_ident(), get_ident()])
+        self.assertEqual((self.root / credit).read_bytes(), b"license")
+
+    def test_concurrent_downloads_share_bytes_but_each_consumer_checks_its_pin(self):
+        url = "https://example.org/shared.tar"
+        digest = hashlib.sha256(b"source").hexdigest()
+
+        def gather(name):
+            return inputs.gather(self.root, {name: (url, digest)})
+
+        def download(path, *_):
+            with path.open("xb") as stream:
+                stream.write(b"source")
+
+        with patch.object(inputs, "download", side_effect=download) as fetch, ThreadPoolExecutor(2) as pool:
+            first, second = pool.map(gather, ("one", "two"))
+            fetch.assert_called_once()
+            self.assertEqual(first[0]["one"], second[0]["two"])
+            with self.assertRaisesRegex(ValueError, "Conflicting digest"):
+                inputs.gather(self.root, {"three": (url, "0" * 64)})
 
     def test_makepkg_identity_and_missing_upstream(self):
         name = "materials/arch/demo-1:2-4.src.tar.gz"
@@ -85,9 +132,9 @@ class Collection(unittest.TestCase):
             path.parent.mkdir(parents=True)
             path.write_bytes(b"verified")
 
-        with patch.object(prepare.source_plan, "arch_index", return_value={Path(n).name for n in names[1:]}), \
-                patch.object(prepare, "acquire", side_effect=acquire), patch.object(arch_sources, "collect") as build:
-            prepare.restore(self.root, plan, dict.fromkeys(names, "sha"))
+        with patch.object(source_plan, "arch_index", return_value={Path(n).name for n in names[1:]}), \
+                patch.object(recovery, "acquire", side_effect=acquire), patch.object(arch_sources, "collect") as build:
+            recovery.restore(self.root, plan, dict.fromkeys(names, "sha"))
             build.assert_called_once_with(self.root, names[0])
         self.assertTrue((self.root / names[2]).is_file())
 

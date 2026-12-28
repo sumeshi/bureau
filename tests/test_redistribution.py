@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import redistribution as audit
+from scripts.release import redistribution as audit
 
 
 class InventoryTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class InventoryTests(unittest.TestCase):
         self.assertNotIn("draft:", workflow)
         build = (audit.MANIFESTS.parent / ".github/actions/build-iso/action.yml").read_text()
         self.assertIn("bash tests/iso.sh", build)
-        self.assertIn("scripts/redistribution.py inventory", build)
+        self.assertIn("-m scripts.release.redistribution inventory", build)
         self.assertIn("default: 'false'", build)
         self.assertIn("refs/heads/main", build)
         self.assertNotRegex(build, r"upload-artifact|gh release|github.token")

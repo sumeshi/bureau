@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from . import collect_inputs as inputs
-from . import redistribution as audit
+from ..release import redistribution as audit
 from . import trivium_appimage
 
 CONTENTS = "https://archive.ubuntu.com/ubuntu/dists/jammy/Contents-amd64.gz"
@@ -69,7 +69,7 @@ def build(target, trivium, work):
     files, evidence = inputs.gather(work, origins)
     prefix = trivium_appimage.PREFIX
     entries = {f"{prefix}/sources/ubuntu/{key}": path for key, path in files.items()}
-    entries[f"{prefix}/RELINK.md"] = Path(__file__).with_name("trivium-relink.md")
+    entries[f"{prefix}/RELINK.md"] = Path(__file__).parent / "relink/trivium-relink.md"
     entries[f"{prefix}/evidence/ubuntu/downloads.tsv"] = evidence
     entries[f"{prefix}/evidence/ubuntu/libraries.tsv"] = (
         f"# {CONTENTS} sha256={audit.digest(index)}\n"

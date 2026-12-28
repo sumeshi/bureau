@@ -9,8 +9,13 @@ install_dir="bureau"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
+# The staged validation profile also uses lighter xz compression for the initramfs.
+squashfs_level=17
+if [[ -f airootfs/etc/mkinitcpio.conf.d/validation.conf ]]; then
+    squashfs_level=3
+fi
 airootfs_image_tool_options=(
-    '-comp' 'zstd' '-Xcompression-level' '17' '-b' '1M'
+    '-comp' 'zstd' '-Xcompression-level' "${squashfs_level}" '-b' '1M'
     # Both boot loaders already have the kernel by the time the live root is packed.
     '-wildcards' '-e' 'usr/lib/modules/*/vmlinuz'
 )

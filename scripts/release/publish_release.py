@@ -11,7 +11,8 @@ import tomllib
 from datetime import date
 
 from . import draft_release as github
-from . import materials, source_plan
+from ..sources import source_plan
+from . import materials
 from . import redistribution as audit
 
 

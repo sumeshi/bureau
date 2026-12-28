@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts import fastfetch, wallpaper
+from scripts.profile import fastfetch, wallpaper
 
 
 class Fastfetch(unittest.TestCase):

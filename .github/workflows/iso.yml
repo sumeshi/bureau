@@ -32,7 +32,7 @@ jobs:
 
       - name: Check Arch source locations
         if: inputs.check_origins
-        run: /usr/bin/python3 -m scripts.source_plan --check-arch
+        run: /usr/bin/python3 -m scripts.sources.source_plan --check-arch
 
       # No output mount. The disposable build container owns the entire image.
       - uses: ./.github/actions/build-iso
@@ -50,19 +50,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Prepare the locked live profile for material generation
-        if: env.FULL_CHECK == 'true'
+      - name: Prepare the source collector and any required profile
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends inkscape python3-pil zstd squashfs-tools
-          make profile PYTHON=/usr/bin/python3
+          if [[ $FULL_CHECK == true ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends inkscape python3-pil zstd squashfs-tools
+            make -j2 source-collector profile PYTHON=/usr/bin/python3
+          else
+            make source-collector
+          fi
 
       - name: Exercise source collection and verify the pinned notices
         run: |
-          docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
           args=()
           if [[ $FULL_CHECK == true ]]; then args+=(--materials); fi
-          /usr/bin/python3 -m scripts.check_collection "${args[@]}"
+          /usr/bin/python3 -m scripts.sources.check_collection "${args[@]}"
 
   arch-sources:
     if: github.ref == 'refs/heads/develop' && (inputs.check_sources || contains(github.event.head_commit.message, '[check-sources]'))
@@ -82,5 +84,5 @@ jobs:
           PART: ${{ matrix.part }}
           COUNT: ${{ strategy.job-total }}
         run: |
-          docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
-          /usr/bin/python3 -m scripts.check_collection --arch "$PART" "$COUNT"
+          make source-collector
+          /usr/bin/python3 -m scripts.sources.check_collection --arch "$PART" "$COUNT"

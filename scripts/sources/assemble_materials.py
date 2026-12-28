@@ -1,5 +1,6 @@
 """Assemble proposed notices and corresponding source for review on the ISO draft."""
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import gzip
 import hashlib
 import json
@@ -11,7 +12,7 @@ import tempfile
 
 from . import collect_inputs as inputs
 from . import desktop_sources, trivium_licenses
-from . import redistribution as audit
+from ..release import redistribution as audit
 
 GENERATORS = {
     "NOTICE.txt", "arch/cargo-sources.tar.gz", "notices/base/NOTICE.txt",
@@ -153,32 +154,45 @@ def build(name, target, folder, root, work, policy):
         extra["sources/Python-3.13.18.tar.xz"] = ("https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz",
                                                  "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68")
         inputs.locked_bundle(work, target, "ntfs", locks, extra,
-                             {"RELINK.md": (Path(__file__).with_name("ntfs-relink.md")).read_bytes()})
+                             {"RELINK.md": (Path(__file__).parent / "relink/ntfs-relink.md").read_bytes()})
     else:
         desktop_sources.build(name, target, embedded, work, source)
 
 
 def assemble(folder, root, policy, plan, checkpoint):
-    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+    pending = {p for p, (method, _) in plan.items() if method == "assemble" and not (folder / p).exists()}
+    credits = {p for p in pending if p.endswith("-credits.txt")}
+    # Overlap the slow Chromium checkout and Ubuntu collection with the other bundles.
+    large = {"materials/tools/electron-tree.tar", "materials/tools/trivium-libraries.tar"}
+
+    def stage(path):
+        print(f"Assembling {path}", flush=True)
+        candidate = work / path
+        candidate.parent.mkdir(parents=True, exist_ok=True)
+        build(path.removeprefix("materials/"), candidate, folder, root, work, policy)
+        if not candidate.stat().st_size:
+            raise ValueError("Empty candidate")
+        members = {r["sources"][path] for r in policy["review"].values() if path in r.get("sources", {})}
+        if members:
+            audit.verify_source(candidate, members)
+        return candidate
+
+    with tempfile.TemporaryDirectory(dir=folder) as tmp, ThreadPoolExecutor(max_workers=2) as workers:
         work = Path(tmp)
-        # Sources first. Credits include the actual license files from the dependency bundles.
-        for path, (method, _) in sorted(plan.items(), key=lambda p: ("-credits.txt" in p[0], p[0])):
-            target = folder / path
-            if method != "assemble" or target.exists():
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            print(f"Assembling {path}", flush=True)
-            try:
-                with tempfile.TemporaryDirectory(dir=work) as stage:
-                    candidate = Path(stage) / target.name
-                    build(path.removeprefix("materials/"), candidate, folder, root, work, policy)
-                    if not candidate.stat().st_size:
-                        raise ValueError("Empty candidate")
-                    members = {r["sources"][path] for r in policy["review"].values() if path in r.get("sources", {})}
-                    if members:
-                        audit.verify_source(candidate, members)
+        # Credits read licenses from the completed dependency bundles.
+        for batch in (pending - credits, credits):
+            ordered = sorted(batch, key=lambda path: (path not in large, path))
+            jobs = {workers.submit(stage, path): path for path in ordered}
+            for job in as_completed(jobs):
+                path = jobs[job]
+                target = folder / path
+                try:
+                    candidate = job.result()
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     target.hardlink_to(candidate)
-            except FAILURES as error:
-                print(f"Could not assemble {path}: {error!r}", flush=True)
-            if target.is_file() and target.stat().st_size >= 100 * 1024**2:
-                checkpoint()
+                except FAILURES as error:
+                    print(f"Could not assemble {path}: {error!r}", flush=True)
+                    continue
+                # Only this thread exposes complete files and updates the draft.
+                if target.stat().st_size >= 100 * 1024**2:
+                    checkpoint()

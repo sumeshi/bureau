@@ -1,14 +1,15 @@
 """Render the Horizon title and the Cyberlarge subtitle for Fastfetch."""
 
 from io import BytesIO
-from pathlib import Path
 import subprocess
 
 from PIL import Image
 
+from ..paths import ROOT
+
 WIDTH = 68
 HEIGHT = 7
-SUBTITLE = Path(__file__).resolve().parents[1] / "branding/bureau.figlet"
+SUBTITLE = ROOT / "branding/bureau.figlet"
 
 
 def spans(projection):

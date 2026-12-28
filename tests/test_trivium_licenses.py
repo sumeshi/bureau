@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import collect_inputs, trivium_appimage as app, trivium_licenses as licenses, ubuntu_sources
+from scripts.sources import collect_inputs, trivium_appimage as app, trivium_licenses as licenses, ubuntu_sources
 
 
 class AppImageInputs(unittest.TestCase):
