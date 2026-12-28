@@ -5,6 +5,10 @@ on:
     branches: [develop, 'feature/**']
   workflow_dispatch:
     inputs:
+      check_sources:
+        description: Fetch all Arch sources and assemble the full notice and dependency bundles on develop
+        type: boolean
+        default: false
       check_origins:
         description: Also check Arch source availability and versioned packaging metadata
         type: boolean
@@ -38,13 +42,45 @@ jobs:
   sources:
     if: github.ref == 'refs/heads/develop' || inputs.check_origins
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 120
+    env:
+      FULL_CHECK: ${{ github.ref == 'refs/heads/develop' && (inputs.check_sources || contains(github.event.head_commit.message, '[check-sources]')) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
+      - name: Prepare the locked live profile for material generation
+        if: env.FULL_CHECK == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends inkscape python3-pil zstd squashfs-tools
+          make profile PYTHON=/usr/bin/python3
+
       - name: Exercise source collection and verify the pinned notices
         run: |
           docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
-          /usr/bin/python3 -m scripts.check_collection
+          args=()
+          if [[ $FULL_CHECK == true ]]; then args+=(--materials); fi
+          /usr/bin/python3 -m scripts.check_collection "${args[@]}"
+
+  arch-sources:
+    if: github.ref == 'refs/heads/develop' && (inputs.check_sources || contains(github.event.head_commit.message, '[check-sources]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Fetch and inspect complete Arch source packages
+        env:
+          PART: ${{ matrix.part }}
+          COUNT: ${{ strategy.job-total }}
+        run: |
+          docker build -f scripts/arch-source/Dockerfile -t bureau-archive .
+          /usr/bin/python3 -m scripts.check_collection --arch "$PART" "$COUNT"

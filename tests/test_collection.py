@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import arch_sources, assemble_materials, desktop_sources, source_files, ubuntu_sources
+from scripts import check_collection, source_plan
 from scripts import collect_inputs as inputs
 from scripts import prepare_release as prepare
 from scripts import redistribution as audit
@@ -19,6 +20,30 @@ class Collection(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+
+    def test_partitions_cover_every_arch_source_once_and_all_materials(self):
+        policy = tomllib.loads((audit.MANIFESTS / "redistribution.toml").read_text())
+        tools = tomllib.loads((audit.MANIFESTS / audit.TOOLS).read_text())
+        plan = source_plan.origins(policy, tools)
+        paths = [name for i in range(1, 11) for name in check_collection.select(plan, policy, shard=(i, 10))]
+        self.assertCountEqual(paths, [name for name, (method, _) in plan.items() if method == "arch"])
+        with self.assertRaises(ValueError):
+            check_collection.select(plan, policy, shard=(0, 10))
+        full = check_collection.select(plan, policy, full=True)
+        for path, (method, _) in plan.items():
+            if method in ("notice", "assemble", "fetch", "retain"):
+                self.assertIn(path, full)
+        for review in policy["review"].values():
+            sources = review.get("sources", {})
+            if "materials/arch/cargo-sources.tar.gz" in sources:
+                self.assertLessEqual(sources.keys(), full.keys())
+
+    def test_material_zip_check_rejects_changed_bytes(self):
+        path = "materials/NOTICE.txt"
+        (self.root / "materials").mkdir()
+        (self.root / path).write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Unexpected ZIP content"):
+            check_collection.check_bundles(self.root, {path: "0" * 64})
 
     def test_makepkg_identity_and_missing_upstream(self):
         name = "materials/arch/demo-1:2-4.src.tar.gz"

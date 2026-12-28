@@ -7,6 +7,8 @@
 
 ## Collection and retries
 
+For a full rehearsal on `develop`, include `[check-sources]` in the pushed commit message or select **check_sources** in **Validate live profile**. Read-only jobs fetch every Arch source, generate materials from the locked profile, verify the ZIP entries and discard all files. Use the job summaries for counts and missing inputs. Review the actual ISO separately on the release draft.
+
 `make source-plan` lists each required path, origin and reviewed hash. Actions reuses draft files, optionally imports matching files from a prior published release, and checks official archives first. For unavailable Arch archives it runs `makepkg --allsource` on the matching packaging tag in disposable unprivileged containers. Check the included trees, submodules and patches. The availability check in **Validate live profile** only checks recipes.
 
 Package notices are recovered by full SHA-256. For known entries in `[retain]`, Actions proposes credits, rebuild notes and dependency bundles using the image, versioned sources, locks and embedded package metadata. The bundles include download records. Review desktop library coverage, Ubuntu package mappings, ambiguous license references and relinking instructions in particular. Generated files and new hashes have no automatic approval.
