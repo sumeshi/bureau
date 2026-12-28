@@ -5,6 +5,45 @@
 # Use make arch-review ISO=<path to image> to identify new or changed Arch packages.
 image_sha256 = "8bafb3f3df83601d15014d80b0c53937b837d03a8f2406c1b5755080ec4cf4ad"
 
+# Run make source-plan for the origin of every file. Use the exact draft build commit.
+build_commit = "8617fa2bd3652991778fd0f72c90882707e6a1e2"
+
+# Archive availability can change. Accept only the hashes in [materials].
+# Arch source packages use sources.archlinux.org. ImHex is in tools.lock.toml.
+[material_urls]
+"materials/tools/evtx2es-85c3ca1697e6a4df9532fd67d26df697c0fa6773.tar.gz" = "https://codeload.github.com/sumeshi/evtx2es/tar.gz/85c3ca1697e6a4df9532fd67d26df697c0fa6773"
+"materials/tools/fuse-3.15.0.tar.xz" = "https://github.com/libfuse/libfuse/releases/download/fuse-3.15.0/fuse-3.15.0.tar.xz"
+"materials/tools/magika-5e2f437fb7b7452368c8c1fa9354858f5487a5c4.tar.gz" = "https://codeload.github.com/google/magika/tar.gz/5e2f437fb7b7452368c8c1fa9354858f5487a5c4"
+"materials/tools/mft2es-605632ccce8c0cace21f596c63eee11924b2c410.tar.gz" = "https://codeload.github.com/sumeshi/mft2es/tar.gz/605632ccce8c0cace21f596c63eee11924b2c410"
+"materials/tools/ntfsdump-3.4.1-78f275a7bb1d.tar.gz" = "https://codeload.github.com/sumeshi/ntfsdump/tar.gz/78f275a7bb1dda046f0a6e8431e61dd47f9dd457"
+"materials/tools/ntfsfind-3.4.1-13c3d2e85c48.tar.gz" = "https://codeload.github.com/sumeshi/ntfsfind/tar.gz/13c3d2e85c4880a7becca76144104bab7ff764b4"
+"materials/tools/quilt-234c30a5a8c9d7097b527071ba2803c9faad5b95.tar.gz" = "https://codeload.github.com/sumeshi/quilt/tar.gz/234c30a5a8c9d7097b527071ba2803c9faad5b95"
+"materials/tools/reg2es-6554a4513f7f7f3976c0d3521cfe9a7e79575c5a.tar.gz" = "https://codeload.github.com/sumeshi/reg2es/tar.gz/6554a4513f7f7f3976c0d3521cfe9a7e79575c5a"
+"materials/tools/squashfuse-0.5.2.tar.gz" = "https://codeload.github.com/vasi/squashfuse/tar.gz/refs/tags/0.5.2"
+"materials/tools/trivium-0.8.0-b2bbd06dd713c8ce7d01cc209f634f8d16783a61.tar.gz" = "https://codeload.github.com/sumeshi/trivium/tar.gz/b2bbd06dd713c8ce7d01cc209f634f8d16783a61"
+"materials/tools/type2-runtime-fedfad51acc2860b2916a1eef32ba4a500ff31ef.tar.gz" = "https://codeload.github.com/AppImage/type2-runtime/tar.gz/fedfad51acc2860b2916a1eef32ba4a500ff31ef"
+"materials/tools/vscodium-1.143.17232-ca7f7b44b5e5c3faa663f6cdc043998f71936653.tar.gz" = "https://codeload.github.com/VSCodium/vscodium/tar.gz/ca7f7b44b5e5c3faa663f6cdc043998f71936653"
+"materials/tools/yara-x-ae2d36586f36726d268d634437ec23c701d941f2.tar.gz" = "https://codeload.github.com/VirusTotal/yara-x/tar.gz/ae2d36586f36726d268d634437ec23c701d941f2"
+
+# Keep these inputs in source ZIPs on the dated GitHub draft before tagging.
+# A digest alone cannot reproduce editorial decisions or assembled archives.
+[retain]
+"materials/NOTICE.txt" = "Distribution terms, source access and exact build instructions for this ISO."
+"materials/arch/cargo-sources.tar.gz" = "Cargo locks from the reviewed Arch sources and their matching vendored crates."
+"materials/notices/base/NOTICE.txt" = "Arch base metapackage notice and dependency scope."
+"materials/notices/cli-credits.txt" = "Credits from the shipped CLI bundles and their pinned Python and Cargo dependencies."
+"materials/notices/desktop-credits.txt" = "Credits from the Trivium AppImage and VSCodium desktop dependencies."
+"materials/notices/trivium-common-licenses.txt" = "License texts referenced by the Ubuntu packages embedded in Trivium."
+"materials/notices/vscodium-credits.txt" = "Credits for the shipped editor, Electron and built-in extensions."
+"materials/tools/cli-sources.tar" = "Sources for the Python and Rust dependencies of the shipped CLI builds."
+"materials/tools/codium.tar" = "Pinned Code OSS, Electron and editor build inputs with library replacement instructions."
+"materials/tools/desktop-cargo.tar" = "Desktop Cargo locks, matching crates and evidence/locked-dependencies.tsv."
+"materials/tools/editor-extensions.tar" = "Source trees matching the versions of the bundled VSCodium extensions."
+"materials/tools/electron-libs.tar" = "Electron third-party library sources at revisions pinned in Chromium DEPS."
+"materials/tools/electron-tree.tar" = "Matching Chromium source tree including DEPS and the Electron patches."
+"materials/tools/ntfs.tar" = "Sources for the embedded NTFS libraries and RELINK.md for library replacement."
+"materials/tools/trivium-libraries.tar" = "AppImage shared object mapping, matching Ubuntu sources and evidence/ubuntu/downloads.tsv."
+
 [materials]
 "materials/NOTICE.txt" = "2000d945fe91b45d726a37d66af87a9366b87e224ea0385de6554cb1de91880f"
 "materials/arch/7zip-26.06-1.src.tar.gz" = "47fd3e1f88af9d66183726d37c6e71a2419fce0b2044ef679378be59780411dd"

@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
+from scripts import prepare_release as prepare
 from scripts import publish_release as publish
 from scripts import redistribution as audit
 
@@ -37,6 +38,9 @@ class Publication(unittest.TestCase):
             (self.root / lock).write_bytes((audit.MANIFESTS / lock).read_bytes())
         (self.root / "redistribution.toml").write_text(f"""
 image_sha256 = "{sha(b'ISO')}"
+build_commit = "{'b' * 40}"
+[retain]
+"materials/NOTICE.txt" = "Reviewed fixture notice"
 [materials]
 "materials/NOTICE.txt" = "{sha(b'notice')}"
 [review.image]
@@ -106,6 +110,43 @@ source_exemption = "MIT"
         self.assertCountEqual(self.assets["SHA256SUMS"].decode().splitlines(),
                               [f"{sha(data)}  {name}" for name, data in self.assets.items()
                                if name != "SHA256SUMS"])
+
+    def test_review_must_identify_the_build_commit(self):
+        self.release["target_commitish"] = "c" * 40
+        with self.assertRaisesRegex(ValueError, "build_commit"):
+            self.run_release()
+        self.assertFalse(self.writes)
+
+    def test_prepare_adds_missing_sources_and_reruns_without_publishing(self):
+        del self.assets["source.zip"]
+
+        def gh(*args, payload=None):
+            if "/git/ref/heads/main" in args[1]:
+                return self.revision
+            if args[0] == "release":
+                self.assertEqual(args[:3], ("release", "upload", self.tag))
+                self.assertNotIn("--clobber", args)
+                asset = Path(args[5])
+                self.assets[asset.name] = asset.read_bytes()
+                self.writes.append("bundle")
+                return ""
+            self.assertIsNone(payload)
+            return self.gh(*args)
+
+        def reuse(repo, earlier, folder, pins):
+            self.assertEqual(earlier, "2026.12.26")
+            (folder / "materials").mkdir()
+            (folder / "materials/NOTICE.txt").write_bytes(b"notice")
+
+        with patch.object(publish.github, "gh", gh), patch.object(publish, "check_build"), \
+                patch.object(publish, "download", lambda repo, asset, path: path.write_bytes(self.assets[path.name])), \
+                patch.object(prepare, "reuse", reuse), patch.object(audit, "MANIFESTS", self.root), \
+                patch.object(audit, "inventory", return_value=self.report):
+            prepare.prepare("owner/repo", self.revision, self.tag, "2026.12.26", self.folder)
+            with tempfile.TemporaryDirectory() as clean:
+                prepare.prepare("owner/repo", self.revision, self.tag, "", Path(clean))
+        self.assertTrue(self.release["draft"])
+        self.assertEqual(self.writes, ["bundle"])
 
     def test_bad_ref_or_date(self):
         for ref in ("refs/heads/main", "refs/tags/2026.02.29", "refs/tags/2026.3.02"):

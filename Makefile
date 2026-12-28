@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: test fetch verify profile smoke iso check-iso inventory review-plan reuse-materials arch-review release-check release-bundle wallpaper
+.PHONY: test fetch verify profile smoke iso check-iso inventory source-plan review-plan reuse-materials arch-review release-check release-bundle wallpaper
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
@@ -16,6 +16,7 @@ profile: fetch
 
 smoke: profile
 	bash tests/smoke.sh build/profile
+	$(PYTHON) -m scripts.source_plan --profile
 
 iso: profile
 	@echo "Private testing only. Do not distribute the image without a full redistribution review." >&2
@@ -29,6 +30,9 @@ check-iso:
 
 inventory arch-review release-check release-bundle:
 	@$(PYTHON) scripts/redistribution.py $@ "$(ISO)"
+
+source-plan:
+	@$(PYTHON) -m scripts.source_plan
 
 reuse-materials:
 	@$(PYTHON) scripts/redistribution.py $@ "$(ISO)" $(if $(ZIPS),--zips "$(ZIPS)")

@@ -11,7 +11,7 @@ import tomllib
 from datetime import date
 
 from . import draft_release as github
-from . import materials
+from . import materials, source_plan
 from . import redistribution as audit
 
 
@@ -53,14 +53,24 @@ def download(repo, asset, path):
         raise ValueError(f"Download verification failed for {path.name}")
 
 
-def verify(repo, release, folder, policy):
+def review_inputs(release):
+    policy = tomllib.loads((audit.MANIFESTS / "redistribution.toml").read_text())
+    if policy["build_commit"] != release["target_commitish"]:
+        raise ValueError("Record this draft's exact build_commit in the review")
+    tools = tomllib.loads((audit.MANIFESTS / audit.TOOLS).read_text())
+    return policy, source_plan.origins(policy, tools)
+
+
+def download_candidate(repo, release, folder, policy, *, preparing=False):
     tag = release["tag_name"]
     image = f"sipdep-bureau-xfce-{tag}-x86_64.iso"
     digests = asset_digests(release)
     if digests.get(image) != policy["image_sha256"] or "inventory.json" not in digests:
         raise ValueError("Missing inventory or ISO does not match the date and reviewed SHA-256")
     bundles = digests.keys() - {image, "inventory.json", "SHA256SUMS"}
-    if not bundles or not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.zip", f) for f in bundles):
+    if not bundles and not preparing:
+        raise ValueError("Missing source ZIPs")
+    if not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.zip", f) for f in bundles):
         raise ValueError("Expected source ZIPs and no other assets")
 
     assets = {a["name"]: a for a in release["assets"]}
@@ -71,17 +81,28 @@ def verify(repo, release, folder, policy):
         materials.unpack(path, folder, policy["materials"])
         path.unlink()  # Keep only one ZIP on the runner at a time.
 
+    initial = f"{digests[image]}  {image}\n"
+    full = initial + "".join(f"{digests[f]}  {f}\n" for f in sorted(bundles | {"inventory.json"}))
+    if digests.get("SHA256SUMS") not in (hashlib.sha256(initial.encode()).hexdigest(),
+                                        hashlib.sha256(full.encode()).hexdigest()):
+        raise ValueError("Refusing to replace unexpected SHA256SUMS")
+    (folder / "SHA256SUMS").write_text(full)
+    return folder / image
+
+
+def check_inventory(image, policy, digests):
     # Run the same offline checks as make release-check on the exact GitHub bytes.
-    report = audit.inventory(folder / image, policy)
+    report = audit.inventory(image, policy)
     inventory = json.dumps(report, sort_keys=True, indent=2) + "\n"
     if hashlib.sha256(inventory.encode()).hexdigest() != digests["inventory.json"]:
         raise ValueError("Uploaded inventory does not match the image")
-    sums = folder / "SHA256SUMS"
-    initial = f"{digests[image]}  {image}\n"
-    sums.write_text(initial + "".join(f"{digests[f]}  {f}\n" for f in sorted(bundles | {"inventory.json"})))
-    if digests.get(sums.name) not in (hashlib.sha256(initial.encode()).hexdigest(), audit.digest(sums)):
-        raise ValueError("Refusing to replace unexpected SHA256SUMS")
-    return sums
+
+
+def verify(repo, release, folder, policy):
+    image = download_candidate(repo, release, folder, policy)
+    digests = asset_digests(release)
+    check_inventory(image, policy, digests)
+    return folder / "SHA256SUMS"
 
 
 def publish(repo, ref, revision, folder):
@@ -97,7 +118,7 @@ def publish(repo, ref, revision, folder):
     build = release["target_commitish"]
     github.require_draft(release, tag, build)
     check_build(build, revision)
-    policy = tomllib.loads((audit.MANIFESTS / "redistribution.toml").read_text())
+    policy, _ = review_inputs(release)
     sums = verify(repo, release, folder, policy)
     expected = asset_digests(release)
     endpoint = f"repos/{repo}/releases/{release['id']}"

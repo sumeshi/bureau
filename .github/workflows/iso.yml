@@ -4,6 +4,11 @@ on:
   push:
     branches: [develop, 'feature/**']
   workflow_dispatch:
+    inputs:
+      check_origins:
+        description: Also check Arch source availability and versioned packaging metadata
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +25,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+
+      - name: Check Arch source locations
+        if: inputs.check_origins
+        run: /usr/bin/python3 -m scripts.source_plan --check-arch
 
       # No output mount. The disposable build container owns the entire image.
       - uses: ./.github/actions/build-iso
